@@ -309,3 +309,8 @@ a.to-filters::before { content: "↑ "; }
   .ptag { width: 40px; height: 40px; }
   a.ext { display: inline-block; padding: 8px 4px; }
 }
+
+/* page banners (computed field images behind the page title) */
+.hero-page .hero-inner { padding-block: clamp(36px, 5vw, 64px) 22px; }
+.hero-page .page-head h1 { font-size: clamp(2rem, 4.4vw, 3.2rem); }
+.hero-page .hero-caption { margin-top: 28px; }
