@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Chemometrics · Thomas G. Mayerhöfer</title>
+<meta name="description" content="Complex-valued and physics-informed chemometrics: why calibration improves when it starts from the optics.">
+<link rel="canonical" href="https://www.thomas-g-mayerhoefer.de/chemometrics.html">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="index.html"><span class="brand-name">Thomas G. Mayerhöfer</span><span class="brand-tag">Infrared spectroscopy from wave optics and dispersion theory</span></a>
+    <nav class="nav" aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="field.html">The fragmented field</a></li><li><a href="theory.html">Theory</a></li><li><a href="chemometrics.html" aria-current="page">Chemometrics</a></li><li><a href="research.html">Research</a></li><li><a href="books.html">Books</a></li><li><a href="software.html">Software</a></li><li><a href="faq.html">FAQ</a></li><li><a href="about.html">About</a></li></ul></nav>
+  </div>
+  <div class="spectrum-rule" aria-hidden="true"></div>
+</header>
+
+<main class="wrap main">
+
+<header class="page-head"><p class="eyebrow">Chemometrics</p>
+<h1>Chemometrics reconsidered</h1>
+<p class="lede">Chemometrics extracts concentrations and classes from spectra with statistics. It works best when the spectra it is given behave the way its models assume. Optics decides whether they do.</p></header>
+
+<section class="prose">
+  <h2>The problem</h2>
+  <p>Classical least squares, principal component regression and partial least squares all assume, in one way or another, that the spectrum of a mixture is a linear combination of the spectra of its components. That is Beer's law in matrix form. Where it fails, because molecules interact, because the refractive index changes with composition, or because the sampling technique adds its own distortions, the algorithms compensate. They add latent variables, they absorb curvature, and the result looks good on the calibration set. It transfers poorly to another instrument, another ATR crystal or another concentration range.</p>
+  <p>The usual response is better algorithms. My approach is to give the algorithms better spectra.</p>
+</section>
+
+<section class="prose">
+  <h2>Complex-valued chemometrics</h2>
+  <p>Until recently, chemometrics in spectroscopy worked only with real-valued quantities such as absorbance or Raman intensity. These carry half of the optical information. The other half is in the refractive index, which responds to the same chemistry in a different way.</p>
+  <p>Complex-valued chemometrics uses both. Spectra are represented by the complex refractive index or the dielectric function, with its real and imaginary parts linked by the Kramers–Kronig relations, and the regression works on these complex quantities. I introduced the approach to spectroscopy, and in a series of papers from 2025 and 2026 my coworkers and I worked through the main methods: classical least squares, inverse least squares, principal component regression and partial least squares.</p>
+  <div class="callout"><p class="big">50 %<span> or more</span></p><p>In our first studies, using the complex refractive index instead of absorbance reduced the errors of classical and inverse least-squares regression by half or more.</p></div>
+  <p>The method is not limited to experiments that measure the refractive index. Via the Kramers–Kronig relations, ordinary absorbance spectra and Raman spectra can be turned into complex-valued spectra too, and benefit as well.</p>
+</section>
+
+<section class="prose">
+  <h2>Representation before regression</h2>
+  <p>Behind complex-valued chemometrics is a broader idea. Whether a calibration succeeds is often decided before any regression is run, by the quantity in which the spectra are expressed. The same mixture can look strongly nonlinear as absorbance and nearly linear as a refractive index, a dielectric function or an effective-medium quantity. Choosing that representation from physics, instead of hiding its effects with preprocessing, makes calibration models simpler, more transferable and easier to interpret.</p>
+  <p>The latest paper of the series asks this directly for inverse calibration. Minimum-norm inverse least squares (MILS) uses the whole spectrum and needs no rank or wavenumber selection, and how well it predicts is controlled by the optical representation. The <a href="mils-workbench.html">MILS Calibration Workbench</a> that accompanies the paper is <a href="https://doi.org/10.5281/zenodo.20728960" rel="noopener">freely available on Zenodo</a>, together with the data, so that every comparison can be repeated.</p>
+  <p>This is the subject of a book on physics-informed chemometrics in infrared spectroscopy that I am preparing. A free program will accompany it.</p>
+</section>
+
+<section class="prose">
+  <h2>Beyond Beer–Lambert</h2>
+  <p>A new DFG project, <i>Beyond Beer–Lambert: A Physics-Based Framework for Spectral Calibration and Variable Selection</i>, will start in June 2027 and run for three years. It will develop measures of how far a spectrum departs from linearity, use them to select the wavenumbers that carry reliable information, and compare real, imaginary and complex spectra as the basis for multivariate calibration.</p>
+</section>
+
+<section class="faq-teaser"><h2>Questions people ask</h2><details class="qa"><summary>Can a more powerful algorithm compensate for spectra that aren't linear in concentration?</summary><div class="a"><p>It can often make the fit look good. Partial least squares, for instance, uses additional latent variables to absorb the nonlinearity. But that compensation belongs to one data set. It transfers poorly to another instrument, another ATR crystal or another concentration range. It is better to remove the nonlinearity where it comes from, by choosing a representation of the spectra in which mixing is closer to linear.</p></div></details><details class="qa"><summary>Why would complex-valued spectra improve a calibration?</summary><div class="a"><p>Absorbance carries only half of the optical information. The other half, the refractive index, reacts to the same concentration changes in a different and partly complementary way. Using both together, as the complex refractive index or the dielectric function, gives the model physical information about how bands interact. In our first studies this reduced the errors of classical and inverse least-squares regression by half or more. Via the Kramers–Kronig relations, the approach also works for absorbance and Raman spectra.</p></div></details><details class="qa"><summary>Should preprocessing remove baselines and band shifts?</summary><div class="a"><p>Only if they are truly unwanted. Many so-called artifacts are optics: interference, ATR band shifts, reflection losses. They carry information about the sample, such as its refractive index or thickness. Empirical preprocessing, such as derivatives, normalization or baseline subtraction, removes them without knowing what they are, and can remove chemical information along with them. Correcting with wave optics first and calibrating afterwards is the more reliable order.</p></div></details><p class="more"><a href="faq.html">All questions and answers</a></p></section>
+
+</main>
+<footer class="site-foot">
+  <div class="spectrum-rule" aria-hidden="true"></div>
+  <div class="wrap foot-inner">
+    <p>PD Dr. Thomas G. Mayerhöfer · Leibniz Institute of Photonic Technology and Friedrich Schiller University, Jena</p>
+    <p><a href="about.html#contact">Contact</a> · <a href="impressum.html">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>
+  </div>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

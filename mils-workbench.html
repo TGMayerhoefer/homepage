@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>MILS Calibration Workbench · Thomas G. Mayerhöfer</title>
+<meta name="description" content="The MILS Calibration Workbench: full-spectrum calibration with minimum-norm inverse least squares, PLS and more on complex, real and imaginary spectra. Free download from Zenodo.">
+<link rel="canonical" href="https://www.thomas-g-mayerhoefer.de/mils-workbench.html">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="index.html"><span class="brand-name">Thomas G. Mayerhöfer</span><span class="brand-tag">Infrared spectroscopy from wave optics and dispersion theory</span></a>
+    <nav class="nav" aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="field.html">The fragmented field</a></li><li><a href="theory.html">Theory</a></li><li><a href="chemometrics.html">Chemometrics</a></li><li><a href="research.html">Research</a></li><li><a href="books.html">Books</a></li><li><a href="software.html" aria-current="page">Software</a></li><li><a href="faq.html">FAQ</a></li><li><a href="about.html">About</a></li></ul></nav>
+  </div>
+  <div class="spectrum-rule" aria-hidden="true"></div>
+</header>
+
+<main class="wrap main">
+
+<header class="page-head"><p class="eyebrow"><a href="software.html">Software</a></p>
+<h1>MILS Calibration Workbench</h1>
+<p class="lede">A program for full-spectrum calibration that lets you compare, on the same data and under the same validation, how much the choice of optical representation matters and how much the choice of regression method.</p>
+<p class="status">Free download from Zenodo. Accompanies the paper on minimum-norm inverse least squares in <i>Analytical Chemistry</i> (2026).</p>
+<p><a class="button" href="https://doi.org/10.5281/zenodo.20728960" rel="noopener">Download from Zenodo</a> <a class="more" href="https://doi.org/10.1021/acs.analchem.6c04207" rel="noopener">Read the paper</a></p>
+</header>
+
+<section class="prose">
+  <h2>The idea in brief</h2>
+  <p>Inverse least squares predicts a concentration directly from a spectrum. With a full spectrum there are far more wavenumbers than calibration samples, so the problem has infinitely many exact solutions. The usual way out is to throw information away: select a few wavenumbers, or compress the spectra into a few latent variables as partial least squares does, and then decide how many to keep.</p>
+  <p>Minimum-norm inverse least squares, MILS, takes the one solution that is smallest. It uses the whole spectrum, has no rank to choose and can be updated in closed form when a new calibration sample arrives. Whether it predicts well depends on how linear the spectra are, and that is decided by the optical representation. Expressed as the complex refractive index, the spectra of a mixture can behave far more linearly than as absorbance. How close MILS then comes to carefully tuned partial least squares, and where it falls short, is what the paper examines.</p>
+  <p>The workbench was written to test exactly this, openly and reproducibly. It reproduces the analyses of the paper and lets anyone repeat them with their own data.</p>
+</section>
+
+<section class="sw-detail">
+  <h2>What it does</h2>
+
+  <div class="step">
+    <div class="step-text">
+      <p class="num">1</p><h3>Load spectra and compositions</h3>
+      <p>One table holds the spectra of the calibration samples, complex or real. Compositions are read from a second file or generated for a binary series. Real absorbance or Raman spectra can be turned into complex ones with a Kramers–Kronig transform. All files are plain text.</p>
+    </div>
+    <figure class="shot"><a href="assets/img/mils-wb/spectra-imag.jpg"><img src="assets/img/mils-wb/spectra-imag.jpg" alt="Imaginary part of the complex refractive index of eleven benzene–toluene mixtures" loading="lazy" width="1600" height="1000"></a><figcaption>The bundled benzene–toluene series: imaginary part of the complex refractive index of eleven mixtures, colored by sample.</figcaption></figure>
+  </div>
+
+  <div class="step">
+    <div class="step-text">
+      <p class="num">2</p><h3>Choose representations and methods</h3>
+      <p>Each data set is analysed as the complete complex spectrum, its real part or its imaginary part. The methods are classical least squares, MILS, PLS1 and PLS2, principal component regression on complex spectra, PLS with a fixed rank, and ridge regression. Fixed-rank PLS and ridge are there as honest comparators: in the limit of vanishing penalty ridge reproduces MILS, so it shows what regularization adds or removes.</p>
+      <p>Optional empirical preprocessing, from SNV and MSC to Savitzky–Golay filtering and baseline correction, is off by default. It is fitted on the training samples only, so it cannot leak information into the validation.</p>
+    </div>
+    <figure class="shot"><a href="assets/img/mils-wb/methods.jpg"><img src="assets/img/mils-wb/methods.jpg" alt="Method selection with optional empirical preprocessing" loading="lazy" width="1600" height="1000"></a><figcaption>Method selection, error metric and the optional preprocessing chain.</figcaption></figure>
+  </div>
+
+  <div class="step">
+    <div class="step-text">
+      <p class="num">3</p><h3>Validate without leaks</h3>
+      <p>Leave-one-out validation, repeated random train–test splits (Monte Carlo) and fully nested validation, in which the number of PLS latent variables is chosen inside each training set. Results come with their spread, not as a single number.</p>
+    </div>
+    <div class="shot-row two">
+      <figure class="shot"><a href="assets/img/mils-wb/res-mae_vs_k.jpg"><img src="assets/img/mils-wb/res-mae_vs_k.jpg" alt="Results table, method comparison and error versus number of latent variables" loading="lazy" width="1600" height="1000"></a><figcaption>Results of a run: every method on every representation, with the error of PLS as a function of the number of latent variables.</figcaption></figure>
+      <figure class="shot"><a href="assets/img/mils-wb/res-mc_distribution.jpg"><img src="assets/img/mils-wb/res-mc_distribution.jpg" alt="Distribution of Monte-Carlo validation errors" loading="lazy" width="1600" height="1000"></a><figcaption>The distribution of errors over 100 random train–test splits.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-text">
+      <p class="num">4</p><h3>Test robustness</h3>
+      <p>A noise sweep adds noise of increasing strength to the spectra and runs the whole validation again at every level. Learning curves show how the error falls as more calibration samples become available.</p>
+    </div>
+    <figure class="shot wide"><a href="assets/img/mils-wb/noise.jpg"><img src="assets/img/mils-wb/noise.jpg" alt="Prediction error versus added noise for all methods and representations" loading="lazy" width="1600" height="1000"></a><figcaption>Noise robustness: prediction error against added noise, for every method and representation.</figcaption></figure>
+  </div>
+
+  <div class="step">
+    <div class="step-text">
+      <p class="num">5</p><h3>Measure speed fairly</h3>
+      <p>The benchmark times MILS against PLS separately for predicting a spectrum, fitting once, choosing the PLS rank and adding a calibration sample, because the two methods do not differ in the same direction at every stage. Six correctness checks run first, and no timing is shown if one fails.</p>
+    </div>
+    <figure class="shot"><a href="assets/img/mils-wb/benchmark.jpg"><img src="assets/img/mils-wb/benchmark.jpg" alt="Benchmark of MILS against PLS, stage by stage" loading="lazy" width="1600" height="1000"></a><figcaption>Stage-by-stage timing of MILS and PLS, with the program's own summary of what the numbers do and do not show.</figcaption></figure>
+  </div>
+
+  <div class="step">
+    <div class="step-text">
+      <p class="num">6</p><h3>Predict and export</h3>
+      <p>Calibrated models predict the composition of unknown samples. Tables go out as CSV or Excel files, figures as PNG, SVG or PDF.</p>
+    </div>
+  </div>
+</section>
+
+<section class="prose">
+  <h2>What the download contains</h2>
+  <ul>
+    <li>The workbench as Python source code with a graphical interface; it runs with Python 3.10 or later.</li>
+    <li>The data sets of the paper: complex refractive index spectra of benzene–toluene, benzene–cyclohexane and benzene–carbon tetrachloride mixtures from ATR measurements, Raman-derived complex spectra of benzene–cyclohexane and acetone–chloroform, the absorbance and Raman spectra they come from, and a synthetic three-component set.</li>
+    <li>Stand-alone scripts that repeat the timing comparison and the control analyses of the paper.</li>
+    <li>A test suite of more than 800 tests that checks the methods against their definitions.</li>
+  </ul>
+  <p>If you use the program or the data, please cite both the <a href="https://doi.org/10.1021/acs.analchem.6c04207" rel="noopener">paper</a> and the <a href="https://doi.org/10.5281/zenodo.20728960" rel="noopener">Zenodo archive</a>.</p>
+</section>
+
+</main>
+<footer class="site-foot">
+  <div class="spectrum-rule" aria-hidden="true"></div>
+  <div class="wrap foot-inner">
+    <p>PD Dr. Thomas G. Mayerhöfer · Leibniz Institute of Photonic Technology and Friedrich Schiller University, Jena</p>
+    <p><a href="about.html#contact">Contact</a> · <a href="impressum.html">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>
+  </div>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

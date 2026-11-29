@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Software · Thomas G. Mayerhöfer</title>
+<meta name="description" content="Programs that put wave optics and dispersion theory into practice: Anisotropic Dispersion Workbench, ATR Workbench and MILS Calibration Workbench.">
+<link rel="canonical" href="https://www.thomas-g-mayerhoefer.de/software.html">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="index.html"><span class="brand-name">Thomas G. Mayerhöfer</span><span class="brand-tag">Infrared spectroscopy from wave optics and dispersion theory</span></a>
+    <nav class="nav" aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="field.html">The fragmented field</a></li><li><a href="theory.html">Theory</a></li><li><a href="chemometrics.html">Chemometrics</a></li><li><a href="research.html">Research</a></li><li><a href="books.html">Books</a></li><li><a href="software.html" aria-current="page">Software</a></li><li><a href="faq.html">FAQ</a></li><li><a href="about.html">About</a></li></ul></nav>
+  </div>
+  <div class="spectrum-rule" aria-hidden="true"></div>
+</header>
+
+<main class="wrap main">
+
+<header class="page-head"><p class="eyebrow">Software</p>
+<h1>Software that does the optics</h1>
+<p class="lede">Wave optics only helps in the laboratory if it is easy to apply. These programs put the theory of the books into tools with a graphical interface.</p></header>
+
+<article class="sw-item" id="adw">
+  <h2>Anisotropic Dispersion Workbench</h2>
+  <p class="status">In development, not yet released</p>
+  <p>The Anisotropic Dispersion Workbench determines the full optical response of a crystal of any symmetry, from cubic to triclinic, from polarized infrared spectra. Every spectrum is calculated exactly for its crystal face, orientation, polarization and angle of incidence, and one model is fitted to all spectra at once. The program is the working counterpart of the second half of <a href="books.html#wave-optics"><i>Wave Optics in Infrared Spectroscopy</i></a>.</p>
+  <div class="feature-grid">
+    <div><h3>Optics</h3><ul><li>Exact reflection and transmission of arbitrarily oriented anisotropic materials</li><li>Films, substrates, thick plates, rough surfaces and ATR geometries</li><li>Chiral materials and vibrational circular dichroism</li><li>Polycrystalline samples and layers with texture and crystallite size</li><li>Periodically structured samples such as gratings</li></ul></div>
+    <div><h3>Analysis</h3><ul><li>Dispersion analysis of crystals of all symmetries, including unknown orientation</li><li>Automatic first estimate of all oscillators from the spectra</li><li>The crystal symmetry decided from the spectra by statistical tests</li><li>Uncertainties that remain valid with correlated residuals</li><li>Planning which parameters a measurement can determine, before measuring</li><li>Optical constants without an oscillator model</li></ul></div>
+    <div><h3>Working with it</h3><ul><li>Workflow from data import to results</li><li>Import of text, JCAMP-DX and Bruker OPUS files</li><li>Example projects with known answers for every route</li><li>Detailed help for every step</li><li>A companion full-wave module for structured samples</li></ul></div>
+  </div>
+  <p><a class="more" href="adw.html">The Anisotropic Dispersion Workbench in detail, with the full-wave module</a></p>
+</article>
+
+<article class="sw-item" id="atr-workbench">
+  <h2>ATR Workbench</h2>
+  <p class="status">Free companion to the <a href="books.html#atr">ATR book</a>, released with the book</p>
+  <p>The ATR Workbench corrects ATR spectra and turns them into optical constants. It treats geometry, polarization, correction, dispersion analysis and visualization as separate steps of one workflow. It compares correction methods side by side, determines the effective polarization from a water reference, fits oscillator models, and shows the electric field at the crystal as maps. Every figure in the book is produced by it.</p>
+  <p>The program does not assume that ATR absorbance is the same as transmission absorbance, or that unpolarized light removes polarization effects. It shows the residual of every correction, so that a good-looking result can be checked.</p>
+  <a class="sw-thumb" href="atr-workbench.html"><img src="assets/img/atr-wb/methods.jpg" alt="ATR Workbench comparing correction methods" width="1600" height="1000" loading="lazy"></a>
+  <p><a class="more" href="atr-workbench.html">The ATR Workbench in detail, with screenshots</a></p>
+</article>
+
+<article class="sw-item" id="mils-workbench">
+  <h2>MILS Calibration Workbench</h2>
+  <p class="status">Free download from Zenodo, with the paper in <i>Analytical Chemistry</i> (2026)</p>
+  <p>A program for full-spectrum calibration. It compares classical least squares, minimum-norm inverse least squares (MILS), partial least squares, principal component regression and ridge regression on complex, real and imaginary representations of the same spectra, under leakage-free leave-one-out, Monte-Carlo and nested validation. Noise sweeps, learning curves and a fair stage-by-stage speed benchmark show where each method gains and where it loses. The data sets of the paper are included.</p>
+  <a class="sw-thumb" href="mils-workbench.html"><img src="assets/img/mils-wb/res-mae_vs_k.jpg" alt="MILS Calibration Workbench comparing methods and representations" width="1360" height="860" loading="lazy"></a>
+  <p><a class="button" href="https://doi.org/10.5281/zenodo.20728960" rel="noopener">Download from Zenodo</a> <a class="more" href="mils-workbench.html">The MILS Calibration Workbench in detail, with screenshots</a></p>
+</article>
+
+</main>
+<footer class="site-foot">
+  <div class="spectrum-rule" aria-hidden="true"></div>
+  <div class="wrap foot-inner">
+    <p>PD Dr. Thomas G. Mayerhöfer · Leibniz Institute of Photonic Technology and Friedrich Schiller University, Jena</p>
+    <p><a href="about.html#contact">Contact</a> · <a href="impressum.html">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>
+  </div>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

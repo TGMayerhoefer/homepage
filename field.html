@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>The fragmented field · Thomas G. Mayerhöfer</title>
+<meta name="description" content="How infrared spectroscopy split into separate practices, and the wave optics they share.">
+<link rel="canonical" href="https://www.thomas-g-mayerhoefer.de/field.html">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="index.html"><span class="brand-name">Thomas G. Mayerhöfer</span><span class="brand-tag">Infrared spectroscopy from wave optics and dispersion theory</span></a>
+    <nav class="nav" aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="field.html" aria-current="page">The fragmented field</a></li><li><a href="theory.html">Theory</a></li><li><a href="chemometrics.html">Chemometrics</a></li><li><a href="research.html">Research</a></li><li><a href="books.html">Books</a></li><li><a href="software.html">Software</a></li><li><a href="faq.html">FAQ</a></li><li><a href="about.html">About</a></li></ul></nav>
+  </div>
+  <div class="spectrum-rule" aria-hidden="true"></div>
+</header>
+
+<main class="wrap main">
+
+<header class="page-head"><p class="eyebrow">The fragmented field</p>
+<h1>One physics, many practices</h1>
+<p class="lede">Infrared spectroscopy has split into communities that each have their own vocabulary, rules of thumb and corrections. The physics underneath never split.</p></header>
+
+<section class="prose">
+  <h2>How the field drifted apart</h2>
+  <p>Ask an analytical chemist, a physicist, a mineralogist and a chemometrician what an infrared spectrum is, and you will get four different answers. The analytical chemist thinks in absorbance and Beer's law. The physicist thinks of epsilon-near-zero modes, strong coupling and hyperbolic shear polaritons. The mineralogist knows that grain size changes everything. The chemometrician sees a matrix of numbers. Each picture works within its own territory, and each territory has its own list of artifacts.</p>
+  <p>It was not always like this. Around 1900, dispersion theory already described how a vibrating oscillator absorbs and refracts light, and in 1930 Marianus Czerny carried out the first dispersion analysis of a crystal. Beer's law was then one limiting case of a larger theory. As instruments became routine in the second half of the century, absorbance became the everyday quantity, and everything that did not fit was relabelled as a deviation from the law. ATR arrived in the 1960s with its own translations into transmission language, such as effective thickness and penetration depth. Later, Fourier-transform instruments and chemometrics made it easy to process spectra without asking what they represent.</p>
+  <p>Each step made infrared spectroscopy more useful. Together they made it harder to see that all these practices are views of the same thing.</p>
+</section>
+
+<section class="prose">
+  <h2>One phenomenon, many names</h2>
+  <p>Many effects that carry a special name in one community are ordinary wave optics in another.</p>
+  <div class="table-wrap"><table class="names">
+    <thead><tr><th>What it is often called</th><th>Where you meet it</th><th>What it is in wave optics</th></tr></thead>
+    <tbody>
+      <tr><td>Deviation from Beer's law</td><td>Calibration of liquids and mixtures</td><td>Local-field effects and the concentration dependence of the refractive index</td></tr>
+      <tr><td>Peak shift, band distortion</td><td>ATR spectra compared with libraries</td><td>Anomalous dispersion: the refractive index changes across the band</td></tr>
+      <tr><td>Fringes, sinusoidal baseline</td><td>Thin films, cuvettes, windows</td><td>Interference of waves reflected at the front and back surfaces</td></tr>
+      <tr><td>Non-linear thickness dependence</td><td>Transflection on reflective slides</td><td>The standing wave in front of a mirror</td></tr>
+      <tr><td>Particle-size effect</td><td>Powders, KBr pellets, minerals</td><td>Crystallite size relative to the wavelength, and anisotropy</td></tr>
+      <tr><td>Derivative-shaped bands</td><td>Reflection spectra</td><td>Reflection responds to <i>n</i>, not only to <i>k</i></td></tr>
+      <tr><td>Solvent shift</td><td>Solutions</td><td>Interaction of the molecule with the field of its surroundings</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="prose">
+  <h2>The common ground</h2>
+  <p>Underneath every technique lie the same two ingredients. The first is the material, described by its dielectric function or, equivalently, its complex refractive index. The second is the geometry of the experiment, described by Maxwell's equations and the conditions at every boundary. Every spectrum is the material seen through a particular geometry. Once both are written down, transmission, reflection, ATR, thin films, powders and crystals become special cases of one description, and their artifacts become predictions.</p>
+  <figure class="figure"><svg class="fig hub" viewBox="0 0 640 400" role="img" aria-label="The sampling techniques and chemometrics arranged around one shared core: wave optics and dispersion theory"><line class="spoke" x1="320.0" y1="200.0" x2="320.0" y2="50.0"/><g class="node"><rect x="230.0" y="34.0" width="180" height="32" rx="4"/><text x="320.0" y="55.0" text-anchor="middle">Transmission</text></g><line class="spoke" x1="320.0" y1="200.0" x2="463.2" y2="93.9"/><g class="node"><rect x="373.2" y="77.9" width="180" height="32" rx="4"/><text x="463.2" y="98.9" text-anchor="middle">ATR</text></g><line class="spoke" x1="320.0" y1="200.0" x2="522.5" y2="200.0"/><g class="node"><rect x="432.5" y="184.0" width="180" height="32" rx="4"/><text x="522.5" y="205.0" text-anchor="middle">External reflection</text></g><line class="spoke" x1="320.0" y1="200.0" x2="463.2" y2="306.1"/><g class="node"><rect x="373.2" y="290.1" width="180" height="32" rx="4"/><text x="463.2" y="311.1" text-anchor="middle">Thin films & transflection</text></g><line class="spoke" x1="320.0" y1="200.0" x2="320.0" y2="350.0"/><g class="node"><rect x="230.0" y="334.0" width="180" height="32" rx="4"/><text x="320.0" y="355.0" text-anchor="middle">Powders & diffuse reflectance</text></g><line class="spoke" x1="320.0" y1="200.0" x2="176.8" y2="306.1"/><g class="node"><rect x="86.8" y="290.1" width="180" height="32" rx="4"/><text x="176.8" y="311.1" text-anchor="middle">Crystals & anisotropy</text></g><line class="spoke" x1="320.0" y1="200.0" x2="117.5" y2="200.0"/><g class="node"><rect x="27.5" y="184.0" width="180" height="32" rx="4"/><text x="117.5" y="205.0" text-anchor="middle">Chemometrics</text></g><line class="spoke" x1="320.0" y1="200.0" x2="176.8" y2="93.9"/><g class="node"><rect x="86.8" y="77.9" width="180" height="32" rx="4"/><text x="176.8" y="98.9" text-anchor="middle">Polaritons & nanophotonics</text></g><g class="core"><circle cx="320.0" cy="200.0" r="74"/><text x="320.0" y="190.0" text-anchor="middle">Wave optics</text><text x="320.0" y="208.0" text-anchor="middle">+ dispersion</text><text x="320.0" y="226.0" text-anchor="middle">theory</text></g></svg><figcaption>Every sampling technique, and the chemometrics that follows it, rests on the same core.</figcaption></figure>
+  <p>Reuniting the field means making this common ground usable in daily practice: corrections that follow from optics rather than from rules of thumb, a shared vocabulary across techniques, and chemometrics that starts from physically meaningful quantities. <a href="theory.html">The theory page</a> explains the building blocks, and <a href="chemometrics.html">the chemometrics page</a> shows what changes for calibration.</p>
+</section>
+
+<section class="faq-teaser"><h2>Questions people ask</h2><details class="qa"><summary>Is transmission the "true" spectrum, and every other technique a distortion?</summary><div class="a"><p>No. A transmission measurement also involves reflection at the surfaces and, in thin samples, interference. It only approaches Beer's law for samples that are weakly absorbing, not too thin and not too thick. Every technique is a different view of the same optical constants. None is privileged, and each can be understood with the same wave optics.</p></div></details><details class="qa"><summary>Is the penetration depth how deep ATR "sees"?</summary><div class="a"><p>Not quite. The penetration depth is the distance over which the field would decay in a sample that does not absorb. The depth a real measurement samples depends on the absorption, on the polarization and on what sits right at the crystal. A gap of a few tens of nanometres, or a thin residue, can change a spectrum far more than its thickness suggests. It is more reliable to think of ATR as what it is: reflection at an interface, described by Fresnel's equations.</p></div></details><details class="qa"><summary>Why do thin films show wavy baselines?</summary><div class="a"><p>Light reflected at the front and at the back of the film interferes. The result is the familiar wavy baseline. It is not an artifact but optics, and it does not stop at the baseline: the standing wave inside the film also changes band intensities. Subtracting a baseline therefore removes only part of the effect. A correction based on wave optics removes it consistently.</p></div></details><p class="more"><a href="faq.html">All questions and answers</a></p></section>
+
+</main>
+<footer class="site-foot">
+  <div class="spectrum-rule" aria-hidden="true"></div>
+  <div class="wrap foot-inner">
+    <p>PD Dr. Thomas G. Mayerhöfer · Leibniz Institute of Photonic Technology and Friedrich Schiller University, Jena</p>
+    <p><a href="about.html#contact">Contact</a> · <a href="impressum.html">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>
+  </div>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

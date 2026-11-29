@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>ATR Workbench · Thomas G. Mayerhöfer</title>
+<meta name="description" content="The ATR Workbench: correction methods, dispersion analysis and field maps for ATR infrared spectra. Free companion program to the ATR book.">
+<link rel="canonical" href="https://www.thomas-g-mayerhoefer.de/atr-workbench.html">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="index.html"><span class="brand-name">Thomas G. Mayerhöfer</span><span class="brand-tag">Infrared spectroscopy from wave optics and dispersion theory</span></a>
+    <nav class="nav" aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="field.html">The fragmented field</a></li><li><a href="theory.html">Theory</a></li><li><a href="chemometrics.html">Chemometrics</a></li><li><a href="research.html">Research</a></li><li><a href="books.html">Books</a></li><li><a href="software.html" aria-current="page">Software</a></li><li><a href="faq.html">FAQ</a></li><li><a href="about.html">About</a></li></ul></nav>
+  </div>
+  <div class="spectrum-rule" aria-hidden="true"></div>
+</header>
+
+<main class="wrap main">
+
+<header class="page-head"><p class="eyebrow"><a href="software.html">Software</a></p>
+<h1>ATR Workbench</h1>
+<p class="lede">A program that treats ATR as what it is, a reflection measurement. It corrects ATR spectra, turns them into optical constants, and shows why the spectrum looks the way it does.</p>
+<p class="status">Free companion to the <a href="books.html#atr">ATR book</a> (Elsevier, 2027), released with the book</p>
+</header>
+
+<section class="prose">
+  <h2>Why a program</h2>
+  <p>ATR is the most common way of recording an infrared spectrum today, and it is usually read as if it were a transmission spectrum. It is not: bands shift, change their relative heights and change shape with the crystal, the angle and the polarization of the light. Correcting for this needs Fresnel's equations and the Kramers–Kronig relations. Both are easy to write down and tedious to apply by hand.</p>
+  <p>The ATR Workbench does the work. It implements every method discussed in the book, from the simplest display correction to the full inversion, and it produces every figure of the book, so that each statement can be checked with the program rather than taken on trust.</p>
+</section>
+
+<section class="sw-detail">
+  <h2>The workflow</h2>
+  <p class="sw-intro">The program is organized as a sequence of tabs. Geometry, polarization, correction, modelling, visualization and export are separate steps, and every step uses the same measurement context.</p>
+
+  <div class="step">
+    <div class="step-text">
+      <h3><span class="num">1</span> Geometry, polarization and calibration</h3>
+      <p>First the experiment is described: the crystal (diamond, ZnSe, germanium, silicon, ZnS or KRS-5), the angle of incidence, the background refractive index of the sample, and whether the file holds ATR absorbance or reflectance. Unpolarized light is not free of polarization effects; it is a mixture of s and p. The program describes that mixture with an effective polarization angle, and determines it together with the angular spread of the beam from a measured reference spectrum of water or another liquid with known optical constants.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-text">
+      <h3><span class="num">2</span> Spectra in, test spectra out</h3>
+      <p>A measured spectrum can be loaded from the usual text formats and JCAMP-DX. Alternatively the program fabricates a spectrum from known optical constants, a dielectric function or an oscillator table. Because the true answer of such a spectrum is known, it is a test object for every correction, not just a demonstration. A built-in PMMA spectrum serves as the standard example.</p>
+    </div>
+    <figure class="shot"><a href="assets/img/atr-wb/input.jpg"><img src="assets/img/atr-wb/input.jpg" alt="Spectrum input tab with a simulated ATR spectrum of PMMA and the true absorption index" loading="lazy" width="1600" height="1000"></a><figcaption>A simulated ATR spectrum of PMMA on diamond (solid) next to the absorption index k it was calculated from (dashed). Even here the bands are shifted and their relative heights differ.</figcaption></figure>
+  </div>
+
+  <div class="step">
+    <div class="step-text">
+      <h3><span class="num">3</span> Correction methods side by side</h3>
+      <p>There is no single “correct ATR spectrum” button. The program runs the established correction methods on the same spectrum and shows them together:</p>
+      <ul>
+        <li>wavelength correction and the simple display correction for library searches</li>
+        <li>effective-thickness corrections for the absorption index and for the imaginary part of the dielectric function, with and without iteration</li>
+        <li>the Bertie–Eysel method</li>
+        <li>a Fresnel-based inversion that goes beyond the low-absorption assumption</li>
+        <li>the full Fresnel and Kramers–Kronig reconstruction</li>
+      </ul>
+      <p>Each method reports what it produces (an absorbance-like spectrum, k, ε″, or n and k), how it converged, and how well its result reproduces the measured spectrum. A good-looking curve is not enough.</p>
+    </div>
+    <figure class="shot wide"><a href="assets/img/atr-wb/methods.jpg"><img src="assets/img/atr-wb/methods.jpg" alt="Correction methods tab comparing four ATR correction methods on the PMMA test spectrum" loading="lazy" width="1600" height="1000"></a><figcaption>Four correction methods applied to the same ATR spectrum, with the diagnostics table below the plot.</figcaption></figure>
+  </div>
+
+  <div class="step">
+    <div class="step-text">
+      <h3><span class="num">4</span> Dispersion analysis</h3>
+      <p>Oscillator models give a smooth description of a spectrum that obeys the Kramers–Kronig relations by construction. The program builds a first model from the peaks of a spectrum, lets you edit, freeze and fit each oscillator, and calculates from it the dielectric function, n and k, and the ATR spectrum for any geometry, including thin layers on the crystal.</p>
+    </div>
+    <figure class="shot"><a href="assets/img/atr-wb/dispersion.jpg"><img src="assets/img/atr-wb/dispersion.jpg" alt="Dispersion analysis tab with an oscillator table and the fitted ATR spectrum" loading="lazy" width="1600" height="1000"></a><figcaption>An oscillator table for PMMA and the ATR spectrum it predicts, with the residual.</figcaption></figure>
+  </div>
+
+  <div class="step">
+    <div class="step-text">
+      <h3><span class="num">5</span> Seeing the field</h3>
+      <p>Three tabs make the wave optics visible. The field map shows the electric field near the crystal surface for one wavenumber, for a bare sample or a layer. The depth map shows how far the field reaches into the sample across the whole spectrum, and how much this differs from the textbook penetration depth inside an absorption band. The k-vector map shows the directions of the waves as the angle passes the critical angle.</p>
+    </div>
+    <div class="shot-row">
+      <figure class="shot"><a href="assets/img/atr-wb/field-map.jpg"><img src="assets/img/atr-wb/field-map.jpg" alt="Field map of the electric field at an ATR interface with a thin absorbing layer" loading="lazy" width="1600" height="1000"></a><figcaption>Field map: the standing wave in the crystal and the field in a 1 µm layer.</figcaption></figure>
+      <figure class="shot"><a href="assets/img/atr-wb/depth-map.jpg"><img src="assets/img/atr-wb/depth-map.jpg" alt="Map of the field amplitude against wavenumber and depth" loading="lazy" width="1600" height="1000"></a><figcaption>Depth map: how deep the field reaches, wavenumber by wavenumber, with the 1/e depths.</figcaption></figure>
+      <figure class="shot"><a href="assets/img/atr-wb/k-vectors.jpg"><img src="assets/img/atr-wb/k-vectors.jpg" alt="Map of incident, reflected and transmitted wave vectors around the critical angle" loading="lazy" width="1600" height="1000"></a><figcaption>k-vector map: the transmitted waves turn parallel to the surface at the critical angle.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-text">
+      <h3><span class="num">6</span> Results and export</h3>
+      <p>All results end in one place: reconstructed n and k, the dielectric function, and the absorbance a transmission measurement would give, compared with each other and with the known answer of a test spectrum. They are exported as tables, figures and a report that records every setting.</p>
+    </div>
+    <figure class="shot"><a href="assets/img/atr-wb/results.jpg"><img src="assets/img/atr-wb/results.jpg" alt="Results tab comparing refractive index spectra from the true model, a correction and a dispersion fit" loading="lazy" width="1600" height="1000"></a><figcaption>The refractive index recovered by a correction and by dispersion analysis, against the true values of the test spectrum.</figcaption></figure>
+  </div>
+
+</section>
+
+<section class="prose">
+  <h2>What the program does not assume</h2>
+  <ul>
+    <li>That ATR absorbance is the same quantity as transmission absorbance. It is the logarithm of a reflectance ratio.</li>
+    <li>That unpolarized light removes polarization effects. It averages two different reflection problems.</li>
+    <li>That one penetration depth describes the field. Inside a band, and with layers or gaps, it does not.</li>
+  </ul>
+  <p>The program is written in Python with a graphical interface and comes with an extensive set of automated tests.</p>
+  <p><a href="software.html">All software</a> · <a href="books.html#atr">The ATR book</a> · <a href="theory.html#fresnel">Why ATR bands shift</a></p>
+</section>
+
+</main>
+<footer class="site-foot">
+  <div class="spectrum-rule" aria-hidden="true"></div>
+  <div class="wrap foot-inner">
+    <p>PD Dr. Thomas G. Mayerhöfer · Leibniz Institute of Photonic Technology and Friedrich Schiller University, Jena</p>
+    <p><a href="about.html#contact">Contact</a> · <a href="impressum.html">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>
+  </div>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>
