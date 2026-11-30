@@ -339,3 +339,12 @@ a.to-filters::before { content: "↑ "; }
 .sc-app { padding: 0 0 14px; overflow: hidden; }
 .sc-app img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top left; border-bottom: 1px solid var(--rule); margin-bottom: 8px; }
 .sc-app > :not(img) { padding-inline: 14px; }
+
+/* phones: field map tiles (long words, large system font sizes) */
+.sf-tile span { min-width: 0; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+@media (max-width: 520px) {
+  .sf-tiles { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .sf-tile { grid-template-columns: 28px 1fr; gap: 12px; min-height: 48px; padding: 8px 12px; font-size: .92rem; }
+  .sf-tile svg { width: 28px; height: 28px; }
+}
+h1, h2, h3, .lede, .prose p { overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
