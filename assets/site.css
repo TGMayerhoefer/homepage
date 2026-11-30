@@ -350,3 +350,15 @@ a.to-filters::before { content: "↑ "; }
 h1, h2, h3, .lede, .prose p { overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
 .qa .refs { font-size: .82rem; line-height: 1.45; color: var(--ink-soft); margin: 6px 0 4px; }
 .qa .refs span { font: 500 .72rem var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--k); margin-right: 4px; }
+
+/* ---- Home: short bio and profile row in the hero ---- */
+.hero-who { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--rule); max-width: 62ch; }
+.who-bio { margin: 0 0 12px; color: var(--ink-soft); font-size: .98rem; }
+.who-row { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: .9rem; }
+.who-name { font-family: var(--f-display); font-size: 1.08rem; color: var(--ink); }
+.who-about { text-decoration: none; border-bottom: 1px solid currentColor; }
+.who-icons { display: inline-flex; gap: 12px; align-items: center; }
+.who-icons a { color: var(--muted); display: inline-flex; padding: 2px; }
+.who-icons a:hover { color: #fff; }
+.who-icons svg { width: 22px; height: 22px; display: block; }
+.nw { white-space: nowrap; }
