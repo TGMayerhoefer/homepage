@@ -371,3 +371,20 @@ h1, h2, h3, .lede, .prose p { overflow-wrap: break-word; hyphens: auto; -webkit-
 .who-icons a:hover { color: #fff; }
 .who-icons svg { width: 22px; height: 22px; display: block; }
 .nw { white-space: nowrap; }
+
+/* Featured article card (Spectroscopy feature) */
+.feature-card { position: relative; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); padding: 22px 22px 18px; margin: 8px 0 24px; overflow: hidden; }
+.feature-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--spectrum); }
+.feature-card .eyebrow { margin: 0 0 6px; }
+.feature-card h3 { font: 500 1.35rem/1.3 var(--f-display); margin: 0 0 8px; }
+.feature-card h3 a { color: var(--ink); text-decoration: none; }
+.feature-card h3 a:hover { color: var(--link); }
+.feature-card .fc-by { margin: 0 0 8px; color: var(--ink-soft); font-style: italic; }
+.feature-card .fc-sub { margin: 0 0 10px; color: var(--ink-soft); }
+.feature-card .fc-links { margin: 0; font-size: .92rem; }
+.home-feature { max-width: var(--wide); margin: 40px auto 0; }
+.home-feature .feature-card { margin-bottom: 8px; }
+.home-feature .hf-more { margin: 0; font-size: .92rem; }
+.media-photo { margin: 8px 0 16px; max-width: 460px; }
+.media-photo img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--rule); }
+.media-photo figcaption { margin-top: 6px; font-size: .85rem; color: var(--muted); }
