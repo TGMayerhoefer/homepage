@@ -352,7 +352,16 @@ h1, h2, h3, .lede, .prose p { overflow-wrap: break-word; hyphens: auto; -webkit-
 .qa .refs span { font: 500 .72rem var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--k); margin-right: 4px; }
 
 /* ---- Home: short bio and profile row in the hero ---- */
-.hero-who { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--rule); max-width: 62ch; }
+.hero-who { max-width: 62ch; }
+/* Home hero: one image split at its crystal/sample interface (y = 52.4 % of the image),
+   so the headline block always sits above the line and the bio below it. */
+.hero-home { --hh: 1100px; overflow: hidden; }
+.hero-band { background-image: url('img/field-map-atr.jpg'); background-repeat: no-repeat; background-size: auto var(--hh); }
+.hero-band-top { background-position: center calc(100% + var(--hh) * .476); }
+.hero-band-bot { background-position: center calc(var(--hh) * -.524); }
+.hero-home .hero-band-top .hero-inner { padding-block: clamp(44px, 7vw, 88px) clamp(28px, 4vw, 44px); }
+.hero-home .hero-band-bot .hero-inner { padding-block: clamp(28px, 4vw, 40px) 24px; }
+.hero-home .hero-caption { margin-top: 36px; }
 .who-bio { margin: 0 0 12px; color: var(--ink-soft); font-size: .98rem; }
 .who-row { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: .9rem; }
 .who-name { font-family: var(--f-display); font-size: 1.08rem; color: var(--ink); }
