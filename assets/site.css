@@ -348,3 +348,5 @@ a.to-filters::before { content: "↑ "; }
   .sf-tile svg { width: 28px; height: 28px; }
 }
 h1, h2, h3, .lede, .prose p { overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+.qa .refs { font-size: .82rem; line-height: 1.45; color: var(--ink-soft); margin: 6px 0 4px; }
+.qa .refs span { font: 500 .72rem var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--k); margin-right: 4px; }
