@@ -28,7 +28,7 @@
 <p class="lede">A program that treats ATR as what it is, a reflection measurement. It corrects ATR spectra, turns them into optical constants, and shows why the spectrum looks the way it does.</p>
 <p class="status">Free companion to the <a href="books.html#atr">ATR book</a> (Elsevier, 2027), released with the book</p>
 </header>
-  <p class="hero-caption">Background: the computed electric field in an ATR crystal at 60 degrees, beyond the critical angle. Part of the light is transmitted into the absorbing sample below the line, so the reflection is attenuated rather than total.</p>
+  <p class="hero-caption">Background: the computed electric field in an ATR internal reflection element (IRE) at 60 degrees, beyond the critical angle. Part of the light is transmitted into the absorbing sample below the line, so the reflection is attenuated rather than total.</p>
   </div>
 </section>
 <main class="wrap main">
@@ -37,7 +37,7 @@
 
 <section class="prose">
   <h2>Why a program</h2>
-  <p>ATR is the most common way of recording an infrared spectrum today, and it is usually read as if it were a transmission spectrum. It is not: bands shift, change their relative heights and change shape with the crystal, the angle and the polarization of the light. Correcting for this needs Fresnel's equations and the Kramers–Kronig relations. Both are easy to write down and tedious to apply by hand.</p>
+  <p>ATR is the most common way of recording an infrared spectrum today, and it is usually read as if it were a transmission spectrum. It is not: bands shift, change their relative heights and change shape with the internal reflection element (IRE), the angle and the polarization of the light. Correcting for this needs Fresnel's equations and the Kramers–Kronig relations. Both are easy to write down and tedious to apply by hand.</p>
   <p>The ATR Workbench does the work. It implements every method discussed in the book, from the simplest display correction to the full inversion, and it produces every figure of the book, so that each statement can be checked with the program rather than taken on trust.</p>
 </section>
 
@@ -87,7 +87,7 @@
   <div class="step">
     <div class="step-text">
       <h3><span class="num">5</span> Seeing the field</h3>
-      <p>Three tabs make the wave optics visible. The field map shows the electric field near the crystal surface for one wavenumber, for a bare sample or a layer. The depth map shows how far the field reaches into the sample across the whole spectrum, and how much this differs from the textbook penetration depth inside an absorption band. The k-vector map shows the directions of the waves as the angle passes the critical angle.</p>
+      <p>Three tabs make the wave optics visible. The field map shows the electric field near the IRE surface for one wavenumber, for a bare sample or a layer. The depth map shows how far the field reaches into the sample across the whole spectrum, and how much this differs from the textbook penetration depth inside an absorption band. The k-vector map shows the directions of the waves as the angle passes the critical angle.</p>
     </div>
     <div class="shot-row">
       <figure class="shot"><a href="assets/img/atr-wb/field-map.jpg"><img src="assets/img/atr-wb/field-map.jpg" alt="Field map of the electric field at an ATR interface with a thin absorbing layer" loading="lazy" width="1600" height="1000"></a><figcaption>Field map: the standing wave in the crystal and the field in a 1 µm layer.</figcaption></figure>
