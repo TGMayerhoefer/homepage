@@ -49,7 +49,7 @@
   <div class="step">
     <div class="step-text">
       <h3><span class="num">1</span> Geometry, polarization and calibration</h3>
-      <p>First the experiment is described: the crystal (diamond, ZnSe, germanium, silicon, ZnS or KRS-5), the angle of incidence, the background refractive index of the sample, and whether the file holds ATR absorbance or reflectance. Unpolarized light is not free of polarization effects; it is a mixture of s and p. The program describes that mixture with an effective polarization angle, and determines it together with the angular spread of the beam from a measured reference spectrum of water or another liquid with known optical constants.</p>
+      <p>First the experiment is described: the internal reflection element (diamond, ZnSe, germanium, silicon, ZnS or KRS-5), the angle of incidence, the background refractive index of the sample, and whether the file holds ATR absorbance or reflectance. Unpolarized light is not free of polarization effects; it is a mixture of s and p. The program describes that mixture with an effective polarization angle, and determines it together with the angular spread of the beam from a measured reference spectrum of water or another liquid with known optical constants.</p>
     </div>
   </div>
 
@@ -70,7 +70,7 @@
         <li>effective-thickness corrections for the absorption index and for the imaginary part of the dielectric function, with and without iteration</li>
         <li>the Bertie–Eysel method</li>
         <li>a Fresnel-based inversion that goes beyond the low-absorption assumption</li>
-        <li>the full Fresnel and Kramers–Kronig reconstruction</li>
+        <li>the full Fresnel and Kramers–Kronig reconstruction, for any angle of incidence and any polarization, as published in <a href="https://doi.org/10.1021/acsmeasuresciau.6c00378" rel="noopener"><i>ACS Measurement Science Au</i> (2026)</a></li>
       </ul>
       <p>Each method reports what it produces (an absorbance-like spectrum, k, ε″, or n and k), how it converged, and how well its result reproduces the measured spectrum. A good-looking curve is not enough.</p>
     </div>
@@ -80,7 +80,7 @@
   <div class="step">
     <div class="step-text">
       <h3><span class="num">4</span> Dispersion analysis</h3>
-      <p>Oscillator models give a smooth description of a spectrum that obeys the Kramers–Kronig relations by construction. The program builds a first model from the peaks of a spectrum, lets you edit, freeze and fit each oscillator, and calculates from it the dielectric function, n and k, and the ATR spectrum for any geometry, including thin layers on the crystal.</p>
+      <p>Oscillator models give a smooth description of a spectrum that obeys the Kramers–Kronig relations by construction. The program builds a first model from the peaks of a spectrum, lets you edit, freeze and fit each oscillator, and calculates from it the dielectric function, n and k, and the ATR spectrum for any geometry, including thin layers on the IRE.</p>
     </div>
     <figure class="shot"><a href="assets/img/atr-wb/dispersion.jpg"><img src="assets/img/atr-wb/dispersion.jpg" alt="Dispersion analysis tab with an oscillator table and the fitted ATR spectrum" loading="lazy" width="1600" height="1000"></a><figcaption>An oscillator table for PMMA and the ATR spectrum it predicts, with the residual.</figcaption></figure>
   </div>
@@ -91,7 +91,7 @@
       <p>Three tabs make the wave optics visible. The field map shows the electric field near the IRE surface for one wavenumber, for a bare sample or a layer. The depth map shows how far the field reaches into the sample across the whole spectrum, and how much this differs from the textbook penetration depth inside an absorption band. The k-vector map shows the directions of the waves as the angle passes the critical angle.</p>
     </div>
     <div class="shot-row">
-      <figure class="shot"><a href="assets/img/atr-wb/field-map.jpg"><img src="assets/img/atr-wb/field-map.jpg" alt="Field map of the electric field at an ATR interface with a thin absorbing layer" loading="lazy" width="1600" height="1000"></a><figcaption>Field map: the standing wave in the crystal and the field in a 1 µm layer.</figcaption></figure>
+      <figure class="shot"><a href="assets/img/atr-wb/field-map.jpg"><img src="assets/img/atr-wb/field-map.jpg" alt="Field map of the electric field at an ATR interface with a thin absorbing layer" loading="lazy" width="1600" height="1000"></a><figcaption>Field map: the standing wave in the IRE and the field in a 1 µm layer.</figcaption></figure>
       <figure class="shot"><a href="assets/img/atr-wb/depth-map.jpg"><img src="assets/img/atr-wb/depth-map.jpg" alt="Map of the field amplitude against wavenumber and depth" loading="lazy" width="1600" height="1000"></a><figcaption>Depth map: how deep the field reaches, wavenumber by wavenumber, with the 1/e depths.</figcaption></figure>
       <figure class="shot"><a href="assets/img/atr-wb/k-vectors.jpg"><img src="assets/img/atr-wb/k-vectors.jpg" alt="Map of incident, reflected and transmitted wave vectors around the critical angle" loading="lazy" width="1600" height="1000"></a><figcaption>k-vector map: the transmitted waves turn parallel to the surface at the critical angle.</figcaption></figure>
     </div>
