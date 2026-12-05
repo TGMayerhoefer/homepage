@@ -9,7 +9,7 @@
 <meta http-equiv="content-language" content="en">
 <link rel="canonical" href="https://www.thomas-g-mayerhoefer.de/mils-workbench.html">
 <link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="assets/site.css?v=80630f33">
+<link rel="stylesheet" href="assets/site.css?v=5dad62ea">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <meta name="application-name" content="Thomas G. Mayerhöfer">
 <meta property="og:site_name" content="Thomas G. Mayerhöfer">
@@ -47,6 +47,7 @@
   <p>Inverse least squares predicts a concentration directly from a spectrum. With a full spectrum there are far more wavenumbers than calibration samples, so the problem has infinitely many exact solutions. The usual way out is to throw information away: select a few wavenumbers, or compress the spectra into a few latent variables as partial least squares does, and then decide how many to keep.</p>
   <p>Minimum-norm inverse least squares, MILS, takes the one solution that is smallest. It uses the whole spectrum, has no rank to choose and can be updated in closed form when a new calibration sample arrives. Whether it predicts well depends on how linear the spectra are, and that is decided by the optical representation. Expressed as the complex refractive index, the spectra of a mixture can behave far more linearly than as absorbance. How close MILS then comes to carefully tuned partial least squares, and where it falls short, is what the paper examines.</p>
   <p>The workbench was written to test exactly this, openly and reproducibly. It reproduces the analyses of the paper and lets anyone repeat them with their own data.</p>
+  <p>Why the method works and why it was not found earlier is also the subject of <a href="mils-interview.html">an interview with Claude</a>, an AI model that did not know MILS beforehand.</p>
 </section>
 
 <section class="sw-detail">

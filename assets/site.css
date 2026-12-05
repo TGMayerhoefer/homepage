@@ -388,3 +388,14 @@ h1, h2, h3, .lede, .prose p { overflow-wrap: break-word; hyphens: auto; -webkit-
 .media-photo { margin: 8px 0 16px; max-width: 460px; }
 .media-photo img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--rule); }
 .media-photo figcaption { margin-top: 6px; font-size: .85rem; color: var(--muted); }
+
+/* MILS interview (mils-interview.html) */
+.iv-note { background: var(--surface); border-left: 3px solid; border-image: var(--spectrum) 1; padding: 14px 20px; margin: 0 0 2em; font-size: .95rem; color: var(--ink-soft); }
+.iv-note p { margin: .4em 0; }
+.iv-turn { margin: 2.2em 0; }
+.iv-who { display: block; font: 500 .74rem var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.iv-q { font: 500 1.28rem/1.4 var(--f-display); color: var(--n); margin: 0 0 .8em; }
+.iv-q .iv-who { color: var(--n); opacity: .75; }
+.iv-a { border-left: 2px solid var(--rule); padding-left: 18px; }
+.iv-a .iv-who { color: var(--k); }
+.iv-a p:first-of-type { margin-top: 0; }

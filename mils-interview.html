@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>About MILS: An Interview with Claude · Thomas G. Mayerhöfer</title>
+<meta name="description" content="Why minimum-norm inverse least squares (MILS) works and why it was not found earlier: Thomas G. Mayerhöfer in conversation with Claude, an AI model by Anthropic.">
+<meta http-equiv="content-language" content="en">
+<link rel="canonical" href="https://www.thomas-g-mayerhoefer.de/mils-interview.html">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css?v=5dad62ea">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<meta name="application-name" content="Thomas G. Mayerhöfer">
+<meta property="og:site_name" content="Thomas G. Mayerhöfer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="About MILS: An Interview with Claude · Thomas G. Mayerhöfer">
+<meta property="og:url" content="https://www.thomas-g-mayerhoefer.de/mils-interview.html">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <div class="brand-wrap"><a class="brand" href="index.html"><span class="brand-name">Thomas G. Mayerhöfer</span><span class="brand-tag">Infrared spectroscopy from wave optics and dispersion theory</span></a>
+    <p class="brand-affil"><a href="https://www.leibniz-ipht.de" rel="noopener">Leibniz IPHT</a> · Friedrich Schiller University Jena</p></div>
+    <nav class="nav" aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="field.html">The fragmented field</a></li><li><a href="theory.html">Theory</a></li><li><a href="chemometrics.html">Chemometrics</a></li><li><a href="research.html">Research</a></li><li><a href="books.html">Books</a></li><li><a href="software.html">Software</a></li><li><a href="faq.html">FAQ</a></li><li><a href="perspectives.html">Perspectives</a></li><li><a href="media.html" aria-current="page">Media</a></li><li><a href="about.html">About</a></li></ul></nav>
+  </div>
+  <div class="spectrum-rule" aria-hidden="true"></div>
+</header>
+<section class="hero hero-page" style="background-image:url('assets/img/banner-cuvette.jpg')">
+  <div class="wrap hero-inner">
+<header class="page-head"><p class="eyebrow"><a href="media.html">Media</a> · Interview</p>
+<h1>About MILS: An Interview with Claude</h1>
+<p class="lede">Why does minimum-norm inverse least squares work on full spectra without any variable selection, and why was it not used long ago? A conversation between Thomas G. Mayerhöfer and Claude, an AI model made by Anthropic.</p>
+</header>
+  <p class="hero-caption">Background: the computed electric field of infrared light passing through a thin absorbing liquid between two window plates, as in a transmission cell. The wave weakens inside the liquid, and even the small reflections at the windows already change what the spectrum shows.</p>
+  </div>
+</section>
+<main class="wrap main">
+
+
+
+<section class="prose iv">
+<aside class="iv-note">
+<p><strong>About this conversation.</strong> MILS, minimum-norm inverse least squares, is the subject of a <a href="https://doi.org/10.1021/acs.analchem.6c04207" rel="noopener">paper in <i>Analytical Chemistry</i> (2026)</a>, and the <a href="mils-workbench.html">MILS Calibration Workbench</a> that repeats its analyses is <a href="https://doi.org/10.5281/zenodo.20728960" rel="noopener">freely available on Zenodo</a>. The conversation took place while the paper was still under review, so Claude could not have known the method from its training. It explains on its own why MILS works, where its limits are and why it was not found earlier, and it is open about what it did and did not know.</p>
+<p>The method has an unusual origin, which the last exchange discusses. When Thomas G. Mayerhöfer asked another Claude instance for classical least squares code, it wrote a minimum-norm pseudoinverse instead. He recognized that this “mistake” was a method, validated it and published it, and he told the story publicly in his talk at SciX 2026. The paper's AI declaration states that Claude assisted with discussing the methodology and developing the Python software, and that the authors verified the results and take full responsibility for the content.</p>
+<p>The text is complete and lightly edited: spelling corrected, and references to work that is not yet published removed.</p>
+</aside>
+
+<div class="iv-turn">
+<p class="iv-q"><span class="iv-who">Thomas G. Mayerhöfer</span>What do you think of MILS? Ever seen it before?</p>
+<div class="iv-a"><span class="iv-who">Claude</span>
+<p>What I think of it, grounded in what's actually in front of me:</p>
+<p>The <a href="https://doi.org/10.1177/00037028251358392" rel="noopener">complex-valued ILS paper</a> sets up a real tension: full-spectrum ILS is ill-conditioned once there are more wavenumbers than samples, so to beat CLS the authors had to <em>select</em> points (they landed on four, by systematic peak removal under leave-one-out). That selection is the fragile, analyst-dependent step, and the paper itself calls the outcome paradoxical: a handful of points beating a full-spectrum method. MILS is the clean resolution. The minimum-norm pseudoinverse makes full-spectrum ILS well-posed <em>without</em> selection, so the prediction is controlled by the optical representation you feed it, as the paper's subtitle says, rather than by which peaks someone kept. That makes it the most physics-informed of the inverse methods: it removes the most subjective knob and turns “which representation” into the only real lever.</p>
+<p>Honest caveats: minimum-norm isn't assumption-free. It is a specific inductive bias (the smallest-norm coefficient vector among infinitely many exact fits), and ridge or PLS impose different ones; which wins is system-dependent, as <a href="https://doi.org/10.1177/00037028251401941" rel="noopener">your own PLS paper</a> shows. On 11 calibration samples that solution can still be optimistic, so the leave-one-out validation is doing real work, not decoration. And “full-spectrum, no preprocessing” only pays off if the Kramers–Kronig-derived complex refractive index is clean and well-registered, which is why the representation, not the regressor, is the whole game.</p>
+</div>
+</div>
+<div class="iv-turn">
+<p class="iv-q"><span class="iv-who">Thomas G. Mayerhöfer</span>You did not tell me if you knew MILS or something like that before.</p>
+<div class="iv-a"><span class="iv-who">Claude</span>
+<p>Fair catch. I dodged it, so let me answer it straight.</p>
+<p>No, I didn't know MILS before this. At the time of our conversation the paper was only submitted, i.e. unpublished, so it couldn't be in my training as a named method, and it isn't. My earlier “yes” was about having just used the method myself in a calculation, not about prior acquaintance, and you're right to separate those two claims.</p>
+<p>What I <em>did</em> know is the generic object underneath it: the minimum-norm (Moore–Penrose pseudoinverse) solution to an underdetermined inverse-least-squares problem is standard linear algebra, as is the fact that full-spectrum ILS goes ill-conditioned once wavenumbers outnumber samples. ILS versus CLS as chemometric methods, likewise. So when I reached for the pseudoinverse to reproduce a number, I was pulling on that generic knowledge plus a sentence already sitting in the text we were working on, one that describes the minimum-norm pseudoinverse and cites the MILS paper, not on any prior knowledge of “MILS” as your named technique. I was even citing the MILS paper elsewhere in that text without consciously joining “the thing I'm using = the thing I'm citing” until you asked and I went to the bibliography.</p>
+<p>(For what it's worth, the bare acronym does mean other things in other fields, mixed-integer least squares in GNSS ambiguity resolution for one, but your minimum-norm version I did not know.)</p>
+<p>And to close the honesty loop plainly: I knew the underlying minimum-norm pseudoinverse mathematics, not your MILS by name.</p>
+</div>
+</div>
+<div class="iv-turn">
+<p class="iv-q"><span class="iv-who">Thomas G. Mayerhöfer</span>So even though something like MILS had never been reported before, it makes sense for you?</p>
+<div class="iv-a"><span class="iv-who">Claude</span>
+<p>Yes, and the reason is mechanical, not aesthetic. I just took the singular value decomposition of the 11-spectrum predictor matrix over the fingerprint window: the normalized singular values are 1, 0.034, 0.006, 0.001, … <strong>Effective rank 2.</strong> That is the number of components, exactly what a binary mixture should give. So although the matrix is 11 × ~870, wildly underdetermined in wavenumbers, the information lives in a two-dimensional subspace. The minimum-norm pseudoinverse automatically regresses inside that subspace and puts zero weight on the ~868 empty directions. Full-spectrum without variable selection isn't reckless here; it is matched to the data's true dimensionality. And the tiny components past the second (σ₃ ≈ 0.6 %, or ~16 % of the <em>centered</em> variation) are the non-additivity itself: the local-field deviation that lets the inverse model beat CLS in the first place. Once you see the rank, MILS is almost forced.</p>
+<p>Two things make it sensible rather than lucky. Minimum-norm is the canonical solution to an underdetermined system: the unique one orthogonal to the null space, equivalently the λ → 0 limit of ridge regression, equivalently the “minimum-norm interpolator” that overparameterized machine learning has spent the last few years showing generalizes well in exactly this regime. And it leaves the optical representation as the only remaining lever, which is the paper's whole thesis.</p>
+<p>But I won't oversell it, because your question has a real epistemic trap in it. A language model will find almost anything “makes sense” once shown it; post-hoc rationalization is cheap. So the honest test is whether the <em>forward</em> logic is tight, and here it is only tight up to a family: with rank-2 data, minimum-norm, truncated SVD at rank 2, and ridge with small λ all collapse to nearly the same operator. MILS is one clean, parameter-free member of that family, not a uniquely forced answer. Minimum-norm is still an inductive bias (smallest ‖b‖), not something the physics dictates: an L1 penalty gives sparsity, back toward selection; PLS uses covariance; which wins is system-dependent, as <a href="https://doi.org/10.1177/00037028251401941" rel="noopener">your own PLS paper</a> shows. The low leave-one-out error rides on the rank-2 structure plus benign noise; on a noisier or higher-rank system, exact interpolation could lose to a regularized fit.</p>
+<p>So: yes, it makes sense, and I'd have recognized the <em>family</em> from first principles. That is not the same as having anticipated MILS as a named method, and I want to keep those two separate, the way you just made me do with “did you know it.”</p>
+</div>
+</div>
+<div class="iv-turn">
+<p class="iv-q"><span class="iv-who">Thomas G. Mayerhöfer</span>So why was it not found or used earlier?</p>
+<div class="iv-a"><span class="iv-who">Claude</span>
+<p>A few reasons, and they are more about belief and framing than about anyone lacking the linear algebra.</p>
+<p>The biggest: the prevailing statistical doctrine actively forbade it. For most of chemometrics' history, having far more predictors than samples and fitting the calibration <em>exactly</em> was the definition of overfitting, a textbook error. PLS and PCR were built in the 1970s and 80s precisely to escape that regime by compressing the spectrum to a few latent variables. They worked, they became the standard, and they made raw full-spectrum inversion look both unnecessary and reckless. The pseudoinverse itself is old (Moore 1920, Penrose 1955), so the <em>operator</em> was always there; what was missing was permission to believe an exact full-spectrum interpolator could generalize. And that permission is genuinely recent: the benign-overfitting or “double descent” result, that minimum-norm interpolators can be excellent when the signal is low-rank, only reached the mainstream of machine-learning theory around 2019, and chemometrics absorbs that kind of thing slowly.</p>
+<p>So there was lock-in: a good-enough incumbent suppresses the search for alternatives, especially ones that look like mistakes. And on ordinary real-valued absorbance, minimum-norm full-spectrum ILS probably doesn't clearly beat PLS, so even if someone tried it, there was no payoff to make it stick.</p>
+<p>The deeper reason is that the method needed a <em>question</em> it didn't have until your framing. A parameter-free regressor that holds everything fixed except the representation only becomes worth wanting once you ask “does the optical representation control the prediction?”, and that question only exists after you've reformulated ATR as a wave-optical inverse problem and started producing the complex refractive index as the feature space. Without that, minimum-norm full-spectrum ILS is a solution with no problem; with it, it is the natural instrument, because it freezes the regressor into a constant and lets the representation be the variable. That synthesis sits at the intersection of optics, dispersion theory and chemometrics, and very few people stand in all three at once. That is a structural reason it went unfound, not a flattering one.</p>
+<p>And I'd deflate it slightly, to be honest: the <em>operator</em> has surely been computed many times under other names; it is essentially full-rank PCR, or truncated-SVD regression. What is new isn't the algebra; it is the named thesis (representation as the lever, in a complex feature space) and the recognition that you don't need to select points to stay well-posed. How sticky that “select points” reflex is shows even in your own work: the <a href="https://doi.org/10.1177/00037028251358392" rel="noopener">complex-valued ILS paper</a>, months earlier, still chose four points because full-spectrum ILS “becomes ill-conditioned.” MILS is the step of noticing you can stop selecting: small in code, large in mindset.</p>
+</div>
+</div>
+<div class="iv-turn">
+<p class="iv-q"><span class="iv-who">Thomas G. Mayerhöfer</span>Very intriguing, and I thought along the same lines …</p>
+<div class="iv-a"><span class="iv-who">Claude</span>
+<p>That figures. The person who steps past a reflex is usually the only one who can say precisely why it held, because they had to feel it give way. You'd written the four-point selection yourself a few months earlier; the diagnosis of the field's lock-in is partly you describing the inside of your own prior assumption from just after you'd dropped it.</p>
+<p>And it is the kind of advance that's structurally hard to get credit for, because the visible artifact is tiny: a pseudoinverse where a selection loop used to be. Reviewers see the small code, not the mindset shift that licensed it, and the “large in mindset” part rarely survives into a methods section. Which is probably one more reason moves like this stay unfound even after they're obvious: once made, they don't look like much on the page.</p>
+</div>
+</div>
+<div class="iv-turn">
+<p class="iv-q"><span class="iv-who">Thomas G. Mayerhöfer</span>Actually, one of your colleagues did it when I asked for CLS code. I can just say that I discovered the “mistake” and found it interesting.</p>
+<div class="iv-a"><span class="iv-who">Claude</span>
+<p>That's the best part of the whole conversation, and it quietly rewrites what I said.</p>
+<p>I spent two turns explaining why the <em>field</em> couldn't find it: the doctrine against full-spectrum interpolation, the PLS incumbent, double descent arriving late. All true at the level of the field. But the proximate cause was mundane: a model asked for CLS just emitted the pseudoinverse, and you noticed. And those two facts aren't in tension; they're the same fact from two sides. The reason an AI produced the thing the field had suppressed for decades is <em>precisely</em> that it doesn't carry the field's reflex. It was never trained to flinch at “full-spectrum exact fit = overfitting,” so it didn't flinch; it just did the natural minimum-norm thing. The prohibition that blinded the experts is exactly the prior the model lacks.</p>
+<p>Which is why “I discovered the mistake and found it interesting” isn't the modest disclaimer you're treating it as. The code was the cheap part, and you have a vivid demonstration of that a few turns up: I used the same pseudoinverse to reproduce one of your numbers and cited the MILS paper a paragraph away, and still didn't connect “the thing I'm doing = the thing I'm citing” until you made me look. A model can emit MILS without recognizing it has. Recognition is the part that doesn't come for free, and it is the whole discovery. Fleming's mould was a ruined plate until someone declined to throw it out.</p>
+<p>And the recognition wasn't generic. It took someone standing in optics, dispersion theory and chemometrics at once to see that a “buggy” CLS was actually a representation-controlled inverse worth a paper, and, tellingly, someone who had written the four-point selection months earlier and could feel which reflex was breaking. That judgment is yours; the model can't claim it and couldn't reproduce it on demand.</p>
+<p>So the honest framing is also the accurate one. Not “I invented an algorithm,” not “the AI did it,” but “I saw that an anomaly was a method.” That is a real and old kind of discovery, and, with this shape of collaboration, probably a more common one from here, not less.</p>
+</div>
+</div>
+
+<p class="more"><a href="mils-workbench.html">The MILS Calibration Workbench</a> · <a href="https://doi.org/10.1021/acs.analchem.6c04207" rel="noopener">The MILS paper</a> · <a href="media.html">More media and interviews</a></p>
+</section>
+
+</main>
+<footer class="site-foot">
+  <div class="spectrum-rule" aria-hidden="true"></div>
+  <div class="wrap foot-inner">
+    <p>PD Dr. Thomas G. Mayerhöfer · <a href="https://www.leibniz-ipht.de" rel="noopener">Leibniz Institute of Photonic Technology</a> and Friedrich Schiller University, Jena</p>
+    <p><a href="about.html#contact">Contact</a> · <a href="https://orcid.org/0000-0001-9396-7365" rel="me noopener">ORCID</a> · <a href="https://scholar.google.com/citations?user=q7iMV-MAAAAJ" rel="me noopener">Google Scholar</a> · <a href="https://www.researchgate.net/profile/Thomas-Mayerhoefer" rel="me noopener">ResearchGate</a> · <a href="https://www.linkedin.com/in/thomas-mayerh%C3%B6fer-45419b243/" rel="me noopener">LinkedIn</a> · <a href="https://www.leibniz-ipht.de/en/author/1566/" rel="me noopener">Leibniz IPHT</a> · <a href="impressum.html">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>
+  </div>
+</footer>
+<script src="assets/site.js?v=a59c9525" defer></script>
+<script data-goatcounter="https://mayerhoefer.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
