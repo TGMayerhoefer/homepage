@@ -61,5 +61,7 @@
     t.addEventListener('click', function (e) { e.preventDefault(); show(t.dataset.sf, true); });
   });
   var h = location.hash.replace('#sf-', '');
+  var grp = location.hash.match(/^#grp-([\w-]+)$/);
+  if (grp) { var t0 = document.querySelector('#grp-' + grp[1] + ' .sf-tile'); if (t0) h = t0.dataset.sf; }
   show(document.getElementById('sf-' + h) ? h : tiles[0].dataset.sf, false);
 })();
