@@ -54,7 +54,7 @@
   <div class="step">
     <div class="step-text">
       <h3><span class="num">1</span> Geometry, polarization and calibration</h3>
-      <p>First the experiment is described: the internal reflection element (diamond, ZnSe, germanium, silicon, ZnS or KRS-5), the angle of incidence, the background refractive index of the sample, and whether the file holds ATR absorbance or reflectance. Unpolarized light is not free of polarization effects; it is a mixture of s and p. The program describes that mixture with an effective polarization angle, and determines it together with the angular spread of the beam from a measured reference spectrum of water or another liquid with known optical constants.</p>
+      <p>First the experiment is described: the internal reflection element (diamond, ZnSe, germanium, silicon, ZnS or KRS-5), the angle of incidence, the background refractive index of the sample, and whether the file holds ATR absorbance or reflectance. Light measured without a polarizer is not free of polarization effects; it is a mixture of s and p. The program describes that mixture with an effective polarization angle, and determines it together with the angular spread of the beam from a measured reference spectrum of water or another liquid with known optical constants.</p>
     </div>
   </div>
 
@@ -116,11 +116,11 @@
   <h2>What the program does not assume</h2>
   <ul>
     <li>That ATR absorbance is the same quantity as transmission absorbance. It is the logarithm of a reflectance ratio.</li>
-    <li>That unpolarized light removes polarization effects. It averages two different reflection problems.</li>
+    <li>That leaving out the polarizer removes polarization effects. Without one, the spectrum mixes two different reflection problems.</li>
     <li>That one penetration depth describes the field. Inside a band, and with layers or gaps, it does not.</li>
   </ul>
   <p>The program is written in Python with a graphical interface and comes with an extensive set of automated tests.</p>
-  <p><a href="software.html">All software</a> · <a href="books.html#atr">The ATR book</a> · <a href="theory.html#fresnel">Why ATR bands shift</a></p>
+  <p><a href="software.html">All software</a> · <a href="books.html#atr">The ATR book</a> · <a href="theory.html#fresnel">Why ATR bands shift</a> · <a href="atr-simulator.html">Interactive ATR simulator</a></p>
 </section>
 
 </main>
