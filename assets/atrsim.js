@@ -238,6 +238,7 @@
     if (p.wide) { lo = Math.max(300, Math.min(400, lo)); hi = Math.max(4000, hi); n = 2401; }
     var aF = [], xs = [], aSel = [], aS = [], aP = [], aT = [], aEff = [], nn = [], kk = [], e1 = [], e2 = [], crit = [], ncrit = [], sub = [];
     var cs = Math.cos(p.phi * Math.PI / 180), wS = cs * cs, wP = 1 - wS;   // phi measured from s
+    var SX = p.layer ? 'm' : '2';   // the oscillator is the layer m in layer mode (medium 2 is then above it)
     var n2inf = Math.sqrt(p.einf), effOK = !p.layer, sa = Math.sin(p.al), AN = angles(p.alDeg, p.sig);
     for (var i = 0; i < n; i++) {
       var nu = lo + (hi - lo) * i / (n - 1), n1 = p.n1f(nu), eps = epsL(nu, p), nk = csqrt(eps);
@@ -303,17 +304,17 @@
     if (mode === 'eps') {
       P2.style.display = '';
       var all = e1.concat(crit), lo1 = Math.min.apply(null, all), hi1 = Math.max.apply(null, all), pad = (hi1 - lo1) * 0.08 || 0.1;
-      plot(P2, { x0: hi, x1: lo, y0: lo1 - pad, y1: hi1 + pad, xlab: NU + ' / cm⁻¹', ylab: sbp(mi('ε'), '2', '′'), bands: bands, vline: p.nu0,
+      plot(P2, { x0: hi, x1: lo, y0: lo1 - pad, y1: hi1 + pad, xlab: NU + ' / cm⁻¹', ylab: sbp(mi('ε'), SX, '′'), bands: bands, vline: p.nu0,
         series: [{ cls: 'c-crit', x: xs, y: crit }, { cls: 'c-n', x: xs, y: e1 }],
-        right: { y0: 0, y1: Math.max.apply(null, e2) * 1.08 || 1, lab: sbp(mi('ε'), '2', '″'), series: [{ cls: 'c-k', x: xs, y: e2 }] },
-        legend: [{ cls: 'c-n', k: 'k-p', t: sbp(mi('ε'), '2', '′'), w: 30 }, { cls: 'c-k', k: 'k-x', t: sbp(mi('ε'), '2', '″'), w: 30 }, { cls: 'c-crit', k: 'k-a', t: sb(mi('ε'), '1') + ' sin²' + mi('α'), w: 90 }] });
+        right: { y0: 0, y1: Math.max.apply(null, e2) * 1.08 || 1, lab: sbp(mi('ε'), SX, '″'), series: [{ cls: 'c-k', x: xs, y: e2 }] },
+        legend: [{ cls: 'c-n', k: 'k-p', t: sbp(mi('ε'), SX, '′'), w: 30 }, { cls: 'c-k', k: 'k-x', t: sbp(mi('ε'), SX, '″'), w: 30 }, { cls: 'c-crit', k: 'k-a', t: sb(mi('ε'), '1') + ' sin²' + mi('α'), w: 90 }] });
     } else if (mode === 'nk') {
       P2.style.display = '';
       var alln = nn.concat(ncrit), lo2 = Math.min.apply(null, alln), hi2 = Math.max.apply(null, alln), pad2 = (hi2 - lo2) * 0.08 || 0.1;
-      plot(P2, { x0: hi, x1: lo, y0: lo2 - pad2, y1: hi2 + pad2, xlab: NU + ' / cm⁻¹', ylab: sb(mi('n'), '2'), bands: bands, vline: p.nu0,
+      plot(P2, { x0: hi, x1: lo, y0: lo2 - pad2, y1: hi2 + pad2, xlab: NU + ' / cm⁻¹', ylab: sb(mi('n'), SX), bands: bands, vline: p.nu0,
         series: [{ cls: 'c-crit', x: xs, y: ncrit }, { cls: 'c-n', x: xs, y: nn }],
-        right: { y0: 0, y1: Math.max.apply(null, kk) * 1.08 || 1, lab: sb(mi('k'), '2'), series: [{ cls: 'c-k', x: xs, y: kk }] },
-        legend: [{ cls: 'c-n', k: 'k-p', t: sb(mi('n'), '2'), w: 26 }, { cls: 'c-k', k: 'k-x', t: sb(mi('k'), '2'), w: 26 }, { cls: 'c-crit', k: 'k-a', t: sb(mi('n'), '1') + ' sin ' + mi('α'), w: 90 }] });
+        right: { y0: 0, y1: Math.max.apply(null, kk) * 1.08 || 1, lab: sb(mi('k'), SX), series: [{ cls: 'c-k', x: xs, y: kk }] },
+        legend: [{ cls: 'c-n', k: 'k-p', t: sb(mi('n'), SX), w: 26 }, { cls: 'c-k', k: 'k-x', t: sb(mi('k'), SX), w: 26 }, { cls: 'c-crit', k: 'k-a', t: sb(mi('n'), '1') + ' sin ' + mi('α'), w: 90 }] });
     } else {
       P2.style.display = 'none';
     }
@@ -329,7 +330,7 @@
     function rng(b) { return Math.round(Math.min(b[0], b[1])) + ' and ' + Math.round(Math.max(b[0], b[1])) + ' cm⁻¹'; }
     var msg;
     if (p.layer) {
-      msg = bands.length ? 'Shaded: here ' + 'ε′ of the layer exceeds ε₁ sin²α, so the light propagates in the layer instead of decaying in it. ' : '';
+      msg = bands.length ? 'Shaded: here ' + 'εₘ′ of the layer exceeds ε₁ sin²α, so the light propagates in the layer instead of decaying in it. ' : '';
       if (p.n2 < n10 * sa) msg += 'Above the layer (refractive index ' + p.n2.toFixed(2) + ') the angle of incidence is beyond the critical angle: all the light that is not reflected is absorbed in the layer.';
       else msg += 'The medium above the layer (refractive index ' + p.n2.toFixed(2) + ') is below the critical angle: part of the light is transmitted into it, so the ATR absorbance includes transmission losses even outside the band.';
     } else if (thc === null || p.alDeg <= thc) msg = 'The angle of incidence is below the critical angle even far from the band: this is internal reflection, not ATR, at every wavenumber.';
