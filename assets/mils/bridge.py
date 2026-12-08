@@ -49,6 +49,28 @@ except ImportError:
     sys.modules[_sq.__name__] = _sq
 
 import numpy as np  # noqa: E402
+
+# Correction of the per-component error (Thomas asked for it, 2026-12-08). In v0.40.20,
+# wb_models.score_per_component compares C_true[:, j] (shape n) with C_pred[:, j:j+1]
+# (shape n x 1); NumPy broadcasts this to an n x n table of all sample pairs, so the
+# value is not the error of component j. Only the per-component values change; overall
+# LOO/MC errors, predictions and coefficients use score_overall and are not affected.
+# build.py sets this to True for the pages that carry the fix.
+FIX_PER_COMP = True
+if FIX_PER_COMP:
+    import spectral_workbench.wb_models as _wm
+
+    def _score_per_component(C_true, C_pred, metric="MAE"):
+        C_true = np.asarray(C_true, dtype=float)
+        C_pred = np.asarray(C_pred, dtype=float)
+        return np.array([_wm.score_overall(C_true[:, j], C_pred[:, j], metric)
+                         for j in range(C_true.shape[1])])
+    _wm.score_per_component = _score_per_component
+    import spectral_workbench.parallel as _par
+    import spectral_workbench.methods.base as _mb
+    _par.score_per_component = _score_per_component
+    _mb.score_per_component = _score_per_component
+
 from spectral_workbench.io_utils import build_fusion_dataset, load_spectral_table  # noqa: E402
 from spectral_workbench.wb_models import (  # noqa: E402
     WorkbenchParams, PostProcessing, ValidationMode, APP_VERSION)
@@ -229,6 +251,7 @@ def predict(stem, spec_name, post):
     X_new = fds_new.ir.spectra
     nu_new = fds_new.ir.nu
     C_pred = predict_from_model(json_path, X_new, nu_new, post.lower())
+    STATE["pred"] = C_pred
     return json.dumps({"pred": _arr(C_pred), "meta": meta,
                        "n_samples": int(C_pred.shape[0])})
 
@@ -312,3 +335,215 @@ def noise(p_json, nz_json, progress):
         "repeats": r["repeats"], "log_scale": r["log_scale"],
         "seconds": time.perf_counter() - t0,
     })
+
+
+# ------------------------------------------------------------- Excel / NPZ export
+
+def _ensure_openpyxl():
+    """openpyxl is not part of Pyodide; the worker supplies its two pure-Python
+    wheels (openpyxl 3.1.5, et_xmlfile 2.0.0) in /wheels on first use."""
+    try:
+        import openpyxl  # noqa: F401
+        return
+    except ImportError:
+        pass
+    import os, zipfile
+    os.makedirs("/pylib", exist_ok=True)
+    for f in sorted(os.listdir("/wheels")):
+        if f.endswith(".whl"):
+            zipfile.ZipFile("/wheels/" + f).extractall("/pylib")
+    if "/pylib" not in sys.path:
+        sys.path.insert(0, "/pylib")
+    import importlib
+    importlib.invalidate_caches()
+    import openpyxl  # noqa: F401
+
+
+def export_results(fmt):
+    """Mirrors MainWindow._export_results (export.py: export_excel / export_npz / export_csv)."""
+    import os
+    from spectral_workbench.export import export_csv, export_excel, export_npz
+    os.makedirs("/out", exist_ok=True)
+    path = "/out/spectral_workbench_results." + fmt
+    if fmt == "xlsx":
+        _ensure_openpyxl()
+        export_excel(STATE["raw"], path, STATE["names"])
+    elif fmt == "npz":
+        export_npz(STATE["raw"], path)
+    else:
+        export_csv(STATE["raw"], path)
+    return path
+
+
+def export_predictions_xlsx():
+    """Mirrors MainWindow._export_predictions(xlsx): pandas DataFrame with columns
+    Comp1.. and index named 'sample', written with to_excel (pandas' layout:
+    bold bordered header, index in column A)."""
+    import os
+    _ensure_openpyxl()
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, Border, Side, Alignment
+    C = STATE["pred"]
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Sheet1"
+    thin = Side(style="thin")
+    head = ["sample"] + [f"Comp{i+1}" for i in range(C.shape[1])]
+    for j, h in enumerate(head, 1):
+        c = ws.cell(row=1, column=j, value=h)
+        c.font = Font(bold=True)
+        c.border = Border(left=thin, right=thin, top=thin, bottom=thin)
+        c.alignment = Alignment(horizontal="center", vertical="top")
+    for i in range(C.shape[0]):
+        c = ws.cell(row=i + 2, column=1, value=i)
+        c.font = Font(bold=True)
+        c.border = Border(left=thin, right=thin, top=thin, bottom=thin)
+        for j in range(C.shape[1]):
+            ws.cell(row=i + 2, column=j + 2, value=float(C[i, j]))
+    os.makedirs("/out", exist_ok=True)
+    wb.save("/out/predictions.xlsx")
+    return "/out/predictions.xlsx"
+
+
+# ------------------------------------------------------------------ Display tab
+
+def _decomp_kind(r):
+    """Mirrors MainWindow._decomp_kind."""
+    m = (getattr(r, "method_name", "") or "").lower()
+    if m.startswith("pls"):
+        return "pls", None
+    if m.startswith("pcr"):
+        mode = "reim" if ("reim" in m or "re/im" in m or "re_im" in m) else "complex"
+        return "pcr", mode
+    return None, None
+
+
+def _decomp_data(r):
+    """Mirrors MainWindow._decomp_channel_matrix + _disp_decomp_data."""
+    from spectral_workbench.algorithms.decomposition_diag import pca_diagnostics, pls_diagnostics
+    kind, mode = _decomp_kind(r)
+    if kind is None:
+        return None
+    fds = STATE["fds"]
+    cn = getattr(r, "channel_name", None)
+    if fds is None or cn not in CHANNEL_REGISTRY:
+        return None
+    try:
+        X, nu = CHANNEL_REGISTRY[cn].transform(fds, None)
+        X, nu = np.asarray(X), np.asarray(nu)
+    except Exception:
+        return None
+    k = max(1, int(getattr(r, "k", 0) or 4))
+    try:
+        if kind == "pcr":
+            d = pca_diagnostics(np.asarray(X), k, mode=mode)
+            d["kind"] = "pcr"; d["nu"] = nu
+            return d
+        C = fds.compositions
+        d = pls_diagnostics(np.asarray(X), np.asarray(C)[:, 0], k)
+        d["kind"] = "pls"; d["nu"] = nu
+        return d
+    except Exception:
+        return None
+
+
+def decomposition(indices_json):
+    """Scree and loadings/weights of the selected PCR/PLS rows, for drawing."""
+    out = {}
+    for i in json.loads(indices_json):
+        d = _decomp_data(STATE["raw"][int(i)])
+        if d is None:
+            out[str(i)] = None
+            continue
+        e = {"kind": d["kind"]}
+        if d["kind"] == "pcr":
+            e["mode"] = d["mode"]
+            if d["mode"] == "reim":
+                e["ratio_re"] = _arr(d["explained_variance_ratio_re"])
+                e["ratio_im"] = _arr(d["explained_variance_ratio_im"])
+            else:
+                e["ratio"] = _arr(d["explained_variance_ratio"])
+            M = np.asarray(d["loadings"])
+        else:
+            e["xvar"] = _arr(d["x_variance_ratio"])
+            e["yvar"] = _arr(d["y_variance_ratio"])
+            M = np.asarray(d["weights"])
+        nu = d.get("nu")
+        use_nu = nu is not None and M.ndim == 2 and len(nu) == M.shape[1]
+        M2 = M[:2] if M.ndim == 2 else np.zeros((0, 0))
+        step = max(1, int(math.ceil((M2.shape[1] if M2.ndim == 2 else 1) / 2400)))
+        e["x"] = _arr((np.asarray(nu) if use_nu else np.arange(M2.shape[1] if M2.ndim == 2 else 0))[::step])
+        e["x_is_nu"] = bool(use_nu)
+        e["load_re"] = [_arr(np.real(v)[::step]) for v in M2]
+        e["load_im"] = [_arr(np.imag(v)[::step]) for v in M2] if np.iscomplexobj(M2) else None
+        out[str(i)] = e
+    return json.dumps(out)
+
+
+def decomposition_zip(indices_json):
+    """Mirrors MainWindow._disp_export_decomp_csv; the CSV files go into one ZIP
+    instead of a chosen folder."""
+    import os, zipfile
+    os.makedirs("/out/decomp", exist_ok=True)
+    for f in os.listdir("/out/decomp"):
+        os.remove("/out/decomp/" + f)
+    saved = []
+    for i in json.loads(indices_json):
+        r = STATE["raw"][int(i)]
+        d = _decomp_data(r)
+        if d is None:
+            continue
+        base = f"{r.channel_name}_{r.method_name}".replace(" ", "_")
+        if d["kind"] == "pcr":
+            if d["mode"] == "reim":
+                var = np.column_stack([
+                    np.arange(1, len(d["explained_variance_ratio_re"]) + 1),
+                    d["explained_variance_ratio_re"],
+                    d["explained_variance_ratio_im"]])
+                vhdr = "component,explained_variance_re,explained_variance_im"
+            else:
+                evr = d["explained_variance_ratio"]
+                var = np.column_stack([np.arange(1, len(evr) + 1), evr,
+                                       d["cumulative_variance"]])
+                vhdr = "component,explained_variance,cumulative_variance"
+            L = np.asarray(d["loadings"])
+            nu = d.get("nu")
+            xcol = (np.asarray(nu) if nu is not None and len(nu) == L.shape[1]
+                    else np.arange(L.shape[1]))
+            if np.iscomplexobj(L):
+                lod = np.column_stack([xcol] +
+                    [f for i2 in range(L.shape[0])
+                     for f in (np.real(L[i2]), np.imag(L[i2]))])
+                lhdr = "wavenumber," + ",".join(
+                    f"PC{i2+1}_re,PC{i2+1}_im" for i2 in range(L.shape[0]))
+            else:
+                lod = np.column_stack([xcol, L.T])
+                lhdr = "wavenumber," + ",".join(
+                    f"PC{i2+1}" for i2 in range(L.shape[0]))
+        else:
+            xv = d["x_variance_ratio"]; yv = d["y_variance_ratio"]
+            var = np.column_stack([np.arange(1, len(yv) + 1), xv, yv,
+                                   d["cumulative_y_variance"]])
+            vhdr = "latent_variable,x_variance,y_variance,cumulative_y_variance"
+            W = np.asarray(d["weights"]); nu = d.get("nu")
+            xcol = (np.asarray(nu) if nu is not None and len(nu) == W.shape[1]
+                    else np.arange(W.shape[1]))
+            if np.iscomplexobj(W):
+                lod = np.column_stack([xcol] +
+                    [f for i2 in range(W.shape[0])
+                     for f in (np.real(W[i2]), np.imag(W[i2]))])
+                lhdr = "wavenumber," + ",".join(
+                    f"LV{i2+1}_re,LV{i2+1}_im" for i2 in range(W.shape[0]))
+            else:
+                lod = np.column_stack([xcol, W.T])
+                lhdr = "wavenumber," + ",".join(
+                    f"LV{i2+1}" for i2 in range(W.shape[0]))
+        np.savetxt(f"/out/decomp/{base}_variance.csv", var, delimiter=",", header=vhdr, comments="")
+        np.savetxt(f"/out/decomp/{base}_loadings.csv", np.real(lod), delimiter=",", header=lhdr, comments="")
+        saved += [f"{base}_variance.csv", f"{base}_loadings.csv"]
+    if not saved:
+        return ""
+    with zipfile.ZipFile("/out/decomposition_csv.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        for f in saved:
+            z.write("/out/decomp/" + f, f)
+    return "/out/decomposition_csv.zip"

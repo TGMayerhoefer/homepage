@@ -49,6 +49,7 @@
     if (name === "predict") drawPredict();
     if (name === "lc") drawLC();
     if (name === "noise") drawNoise();
+    if (name === "display") drawDisplay();
     if (name === "help") { showHelp(helpFor); } else helpFor = name;
   }
   // help: opens at the section of the tab you came from, like the desktop program
@@ -95,10 +96,13 @@
     if (type === "predicted") { busy = false; setRunning(false); onPredicted(d); return; }
     if (type === "lcdone") { busy = false; setRunning(false); onLC(d); return; }
     if (type === "noisedone") { busy = false; setRunning(false); onNoise(d); return; }
+    if (type === "file") { onFile(d); return; }
+    if (type === "decomp") { onDecomp(d); return; }
     if (type === "error") {
-      busy = false; setRunning(false);
+      busy = false; setRunning(false); decompWait = false;
       const what = { load: "Could not load the data: ", save: "Could not make the model: ", predict: "Prediction failed: ",
-        lc: "Learning curve failed: ", noise: "Noise sweep failed: ", modelmeta: "Could not read the model file: " }[d.cmd] || "Error: ";
+        lc: "Learning curve failed: ", noise: "Noise sweep failed: ", modelmeta: "Could not read the model file: ",
+        export: "Could not write the file: ", predxlsx: "Could not write the file: ", decompzip: "Could not write the file: ", decomp: "Decomposition failed: " }[d.cmd] || "Error: ";
       status(what + d.short, "err");
       log(d.full, "err");
       return;
@@ -321,7 +325,7 @@
     status(`Run finished in ${s.toFixed(1)} s. Click a row to see its plots.`, "ok");
     const ok = results.map((r, i) => [r, i]).filter(([r]) => r.status === "ok" && r.loo_mae != null);
     if (ok.length) { ok.sort((a, b) => a[0].loo_mae - b[0].loo_mae); sel = ok[0][1]; }
-    renderTable(); drawResults();
+    renderTable(); drawResults(); dPopulate();
   }
 
   // ---------------------------------------------------------------- results table
@@ -441,7 +445,7 @@
         return;
       }
       if (s.bars) {
-        const bw = Math.min(46, (W - L - R) / (s.x.length + 1) * 0.7);
+        const bw = s.bw ? Math.abs(X(s.bw) - X(0)) : Math.min(46, (W - L - R) / (s.x.length + 1) * 0.7);
         s.x.forEach((v, i) => { const yb = Y(Math.max(y0, 0)); const yv = Y(s.y[i]); el("rect", { x: X(v) - bw / 2, y: Math.min(yb, yv), width: bw, height: Math.abs(yb - yv), fill: s.colors ? s.colors[i] : s.color, opacity: s.sel != null && s.sel !== i ? 0.45 : 0.9 }, pg); });
         if (s.err) s.x.forEach((v, i) => { if (s.err[i] != null) el("line", { x1: X(v), x2: X(v), y1: Y(s.y[i] - s.err[i]), y2: Y(s.y[i] + s.err[i]), stroke: "#e7eaf0", "stroke-width": 1.2 }, pg); });
         return;
@@ -632,11 +636,11 @@
   function drawPredict() {
     if ($("mw-p-predict").hidden) return;
     const tb = $("mw-ptable");
-    if (!pred) { tb.innerHTML = `<tbody><tr><td class="mw-empty">No prediction yet.</td></tr></tbody>`; $("mw-dl-ptable").hidden = true; plot($("mw-pplot"), { h: 260, empty: "Predictions appear here" }); return; }
+    if (!pred) { tb.innerHTML = `<tbody><tr><td class="mw-empty">No prediction yet.</td></tr></tbody>`; $("mw-dl-ptable").hidden = true; if ($("mw-dl-pxlsx")) $("mw-dl-pxlsx").hidden = true; plot($("mw-pplot"), { h: 260, empty: "Predictions appear here" }); return; }
     const n = pred.pred[0] ? pred.pred[0].length : 0, names = compNames(n);
     tb.innerHTML = `<thead><tr><th>Sample</th>${names.map((x) => `<th>${esc(x)}</th>`).join("")}<th>Sum</th></tr></thead><tbody>` +
       pred.pred.map((row, i) => `<tr><td>Sample ${i + 1}</td>${row.map((v) => `<td class="num">${v == null ? "—" : v.toFixed(6)}</td>`).join("")}<td class="num">${row.reduce((a, b) => a + (b || 0), 0).toFixed(4)}</td></tr>`).join("") + "</tbody>";
-    $("mw-dl-ptable").hidden = false;
+    $("mw-dl-ptable").hidden = false; if ($("mw-dl-pxlsx")) $("mw-dl-pxlsx").hidden = false;
     const idx = pred.pred.map((_, i) => i + 1);
     plot($("mw-pplot"), { h: 260, title: `Predicted composition (${pred.post})`, xlab: "Sample", ylab: "Predicted fraction", padX: true,
       series: names.map((nm, j) => ({ x: idx, y: pred.pred.map((r) => r[j]), color: COLORS[j % COLORS.length], pts: true, line: true, width: 1, marker: j ? "o" : "", r: j ? 5 : 4 })),
@@ -753,6 +757,145 @@
     download("noise_robustness.csv", `# ${info ? info.version : ""}, browser version; data: ${spec ? spec.label : ""}; repeats ${nz.repeats}; noise floor ${nz.noise_floor}\n# clean (sigma=0) LOO MAE: ${keys.map((k) => `${nz.labels[k].method_label} | ${nz.labels[k].channel_label} = ${nz.curves[k].clean}`).join("; ")}\n` +
       csv([head, ...nz.sigmas.map((sg, i) => [sg, ...keys.flatMap((k) => ["mean", "median", "q05", "q95"].map((s) => nz.curves[k][s][i]))])]));
   });
+
+  // ---------------------------------------------------------------- files made by the desktop export code (Excel, NPZ, ZIP)
+  const MIME = { xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", npz: "application/octet-stream", zip: "application/zip", csv: "text/csv" };
+  function onFile(d) {
+    busy = false; setRunning(false);
+    if (!d.name) { status("Nothing to save: select PCR or PLS results.", "err"); return; }
+    const name = d.as || d.name;
+    dlBlob(name, new Blob([d.bytes], { type: MIME[name.split(".").pop()] || "application/octet-stream" }));
+    log(`Saved ${name}`);
+    status(`Saved ${name}.`, "ok");
+  }
+  function fileJob(cmd, args, what) {
+    if (!ready) { status("The workbench is still starting …"); return; }
+    if (busy) { status("Please wait for the current calculation to finish, or press Stop."); return; }
+    status(what + " …");
+    busy = true; job = cmd; setRunning(true);
+    worker.postMessage({ cmd, args });
+  }
+  if ($("mw-dl-xlsx")) {
+    $("mw-dl-xlsx").addEventListener("click", () => { if (results.length) fileJob("export", { fmt: "xlsx" }, "Writing the Excel file (the first time loads the Excel writer)"); });
+    $("mw-dl-npz").addEventListener("click", () => { if (results.length) fileJob("export", { fmt: "npz" }, "Writing the NPZ archive"); });
+    $("mw-dl-pxlsx").addEventListener("click", () => { if (pred) fileJob("predxlsx", { as: `predictions_${pred.model.stem}.xlsx` }, "Writing the Excel file"); });
+  }
+
+  // ---------------------------------------------------------------- Display tab (desktop: Display)
+  const DCOL = ["#5cc8ff", "#ff6b3d", "#6fdc8c", "#f4e04d", "#8a7dff", "#ff4d8a", "#ffb340", "#3cc7ff", "#c7e86f", "#e08cff", "#9ad1ff", "#ffc48a"];
+  const dcol = (i) => DCOL[i % DCOL.length];
+  let dChecked = [], decomp = {}, decompWait = false;
+  function dPopulate() {
+    if (!$("mw-p-display")) return;
+    dChecked = results.map(() => true); decomp = {};
+    const chs = [...new Set(results.map((r) => r.channel))], mes = [...new Set(results.map((r) => r.method))];
+    const lab = (k, f) => (results.find((r) => r[f] === k) || {})[f + "_label"] || k;
+    $("mw-d-ch").innerHTML = `<option value="All">All</option>` + chs.map((c) => `<option value="${esc(c)}">${esc(lab(c, "channel"))}</option>`).join("");
+    $("mw-d-me").innerHTML = `<option value="All">All</option>` + mes.map((c) => `<option value="${esc(c)}">${esc(lab(c, "method"))}</option>`).join("");
+    $("mw-d-list").innerHTML = results.length ? results.map((r, i) => `<label data-di="${i}" style="color:${dcol(i)}"><input type="checkbox" data-dchk="${i}" checked> ${esc(r.channel)} / ${esc(r.method)}${r.k > 1 ? " k=" + r.k : ""}  LOO=${r.loo_mae == null ? "n/a" : r.loo_mae.toFixed(5)}</label>`).join("") : `<p class="note">Run the workbench first (tab 4).</p>`;
+    dRefresh();
+  }
+  function dVisible(r) { const ch = $("mw-d-ch").value, me = $("mw-d-me").value; return (ch === "All" || r.channel === ch) && (me === "All" || r.method === me); }
+  function dSelected() { return results.map((r, i) => i).filter((i) => dChecked[i] && dVisible(results[i])); }
+  function dRefresh() { root.querySelectorAll("[data-di]").forEach((l) => { l.hidden = !dVisible(results[+l.dataset.di]); }); drawDisplay(); }
+  function drawDisplay() {
+    if (!$("mw-p-display") || $("mw-p-display").hidden) return;
+    const grid = $("mw-d-grid"), type = $("mw-d-type").selectedIndex, sel = dSelected();
+    grid.innerHTML = "";
+    const mk = (span) => { const s = document.createElementNS(SVGNS, "svg"); s.setAttribute("class", "mw-fig"); s.setAttribute("viewBox", "0 0 640 300"); grid.appendChild(s); return s; };
+    if (!results.length || !sel.length) { grid.style.gridTemplateColumns = "1fr"; plot(mk(), { h: 300, empty: results.length ? "No results selected." : "Run the workbench, then select results above." }); return; }
+    if (type === 0 || type === 3) {               // one plot: comparison bar, or MAE vs k / LV
+      grid.style.gridTemplateColumns = "1fr";
+      if (type === 0) {
+        const rs = sel.map((i) => results[i]);
+        const hasMC = rs.every((r) => r.mc_mean != null);
+        const ys = rs.map((r) => (hasMC ? r.mc_mean : r.loo_mae));
+        const series = [{ bars: true, x: rs.map((_, i) => i), y: ys, colors: sel.map(dcol), err: hasMC ? rs.map((r) => r.mc_sd) : null }];
+        if (hasMC) series.push({ x: rs.map((_, i) => i), y: rs.map((r) => r.loo_mae), pts: true, marker: "d", color: "#e7eaf0" });
+        plot(mk(), { h: 360, title: hasMC ? "MC mean MAE comparison (± 1σ); ◇ LOO MAE" : "LOO MAE comparison", ylab: hasMC ? "MC mean MAE" : "LOO MAE", zeroY: true, xlim: [-0.6, rs.length - 0.4], xticklabels: rs.map((r) => `${r.method}\n${r.channel}`), series });
+      } else {
+        const series = [], allx = new Set();
+        sel.forEach((i) => { const r = results[i]; const ok = (r.lv_path || []).filter((p) => p[1] != null).sort((a, b) => a[0] - b[0]); if (!ok.length) return;
+          ok.forEach((p) => allx.add(p[0]));
+          series.push({ x: ok.map((p) => p[0]), y: ok.map((p) => p[1]), color: dcol(i), pts: true, line: true, r: 3 });
+          const b = ok.reduce((a, p) => (p[1] < a[1] ? p : a)); series.push({ x: [b[0]], y: [b[1]], pts: true, color: dcol(i), r: 7, marker: "star" }); });
+        plot(mk(), { h: 360, title: "LOO MAE versus k / LV  (larger dot: best)", xlab: "# latent variables LV", ylab: "LOO MAE", padX: true, intX: true, series, empty: "Only for PLS and PCR results" });
+      }
+      return;
+    }
+    const cols = Math.max(1, Math.min(6, +$("mw-d-cols").value || 2, sel.length));
+    grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    if (type >= 4) {                               // scree / loadings need the full-data decomposition
+      const need = sel.filter((i) => !(String(i) in decomp));
+      if (need.length) {
+        if (!decompWait && !busy) { decompWait = true; busy = true; job = "decomp"; worker.postMessage({ cmd: "decomp", args: { indices: need } }); }
+        plot(mk(), { h: 300, empty: "Computing the decomposition …" }); return;
+      }
+    }
+    sel.forEach((i) => {
+      const r = results[i], lbl = `${r.channel} / ${r.method}`, svg = mk();
+      if (type === 1) {
+        if (!r.pred || !data) { plot(svg, { empty: "No prediction data", title: lbl }); return; }
+        const C = data.compositions;
+        plot(svg, { h: 300, diag: true, title: `${lbl} · LOO MAE=${r.loo_mae == null ? "n/a" : r.loo_mae.toFixed(5)}`, xlab: "True", ylab: "Predicted",
+          series: r.names.map((nm, j) => ({ x: C.map((row) => row[j]), y: r.pred.map((row) => row[j]), pts: true, marker: j ? "o" : "", r: j ? 5 : 3.5, color: COLORS[j % COLORS.length] })),
+          legend: r.names.map((n, j) => [n, COLORS[j % COLORS.length], j ? "o" : ""]) });
+      } else if (type === 2) {
+        if (!r.coef) { plot(svg, { empty: "No coef data", title: lbl }); return; }
+        plot(svg, { h: 300, title: lbl, xrev: $("mw-xrev").checked, xlab: "Wavenumber / cm⁻¹", ylab: "Coefficient", hline: 0,
+          series: r.names.map((n, j) => ({ x: r.coef_nu, y: r.coef.map((row) => row[j]), color: COLORS[j % COLORS.length], width: 1 })), legend: r.names.map((n, j) => [n, COLORS[j % COLORS.length]]) });
+      } else {
+        const d = decomp[String(i)];
+        if (!d) { plot(svg, { empty: "PCR / PLS only (or data unavailable)", title: lbl }); return; }
+        if (type === 4) {
+          let series, xlab = "component", ylab = "expl. var.", legend = null;
+          if (d.kind === "pcr" && d.mode === "reim") { const n = Math.min(8, Math.max(d.ratio_re.length, d.ratio_im.length)), ix = [...Array(n).keys()];
+            series = [{ bars: true, bw: 0.4, x: ix.map((k) => k + 0.8), y: d.ratio_re.slice(0, n), color: "#5cc8ff" }, { bars: true, bw: 0.4, x: ix.map((k) => k + 1.2), y: d.ratio_im.slice(0, n), color: "#ff6b3d" }]; legend = [["Re", "#5cc8ff"], ["Im", "#ff6b3d"]]; }
+          else if (d.kind === "pcr") { const n = Math.min(8, d.ratio.length); series = [{ bars: true, bw: 0.8, x: [...Array(n).keys()].map((k) => k + 1), y: d.ratio.slice(0, n), color: "#5cc8ff" }]; }
+          else { const n = d.yvar.length, ix = [...Array(n).keys()]; xlab = "LV"; ylab = "var.";
+            series = [{ bars: true, bw: 0.4, x: ix.map((k) => k + 0.8), y: d.xvar, color: "#5cc8ff" }, { bars: true, bw: 0.4, x: ix.map((k) => k + 1.2), y: d.yvar, color: "#6fdc8c" }]; legend = [["X", "#5cc8ff"], ["Y", "#6fdc8c"]]; }
+          const nmax = Math.max(...series.map((s) => s.x.length));
+          plot(svg, { h: 300, title: lbl, xlab, ylab, ylim: [0, 1.02], xlim: [0.4, nmax + 0.6], intX: true, series, legend });
+        } else {
+          const C2 = ["#5cc8ff", "#ff6b3d", "#6fdc8c"], series = [];
+          d.load_re.forEach((v, k) => { series.push({ x: d.x, y: v, color: C2[k], width: 1 }); if (d.load_im) series.push({ x: d.x, y: d.load_im[k], color: C2[k], width: 1, dash: "2 3" }); });
+          plot(svg, { h: 300, title: lbl + (d.load_im ? "  (dotted: Im)" : ""), xrev: d.x_is_nu && $("mw-xrev").checked, xlab: d.x_is_nu ? "Wavenumber / cm⁻¹" : "index", ylab: d.kind === "pcr" ? "loading" : "weight", hline: 0, series,
+            legend: d.load_re.map((_, k) => [(d.kind === "pcr" ? "PC" : "LV") + (k + 1), C2[k]]) });
+        }
+      }
+    });
+  }
+  function onDecomp(d) { busy = false; decompWait = false; job = null; Object.assign(decomp, d); drawDisplay(); }
+  if ($("mw-p-display")) {
+    ["mw-d-ch", "mw-d-me"].forEach((id) => $(id).addEventListener("change", dRefresh));
+    ["mw-d-type", "mw-d-cols"].forEach((id) => $(id).addEventListener("change", drawDisplay));
+    $("mw-d-list").addEventListener("change", (e) => { const c = e.target.closest("[data-dchk]"); if (c) { dChecked[+c.dataset.dchk] = c.checked; drawDisplay(); } });
+    $("mw-d-all").addEventListener("click", () => { results.forEach((r, i) => { if (dVisible(r)) dChecked[i] = true; }); root.querySelectorAll("[data-dchk]").forEach((c) => { c.checked = dChecked[+c.dataset.dchk]; }); drawDisplay(); });
+    $("mw-d-none").addEventListener("click", () => { results.forEach((r, i) => { if (dVisible(r)) dChecked[i] = false; }); root.querySelectorAll("[data-dchk]").forEach((c) => { c.checked = dChecked[+c.dataset.dchk]; }); drawDisplay(); });
+    $("mw-d-csv").addEventListener("click", () => { const sel = dSelected(); if (sel.length) fileJob("decompzip", { indices: sel }, "Writing the decomposition CSV files"); });
+    // figure export: the plots of the grid in one SVG, with the page colours written in
+    function figureSVG() {
+      const svgs = [...$("mw-d-grid").querySelectorAll("svg")]; if (!svgs.length) return null;
+      const cols = $("mw-d-grid").style.gridTemplateColumns.startsWith("repeat") ? +$("mw-d-grid").style.gridTemplateColumns.match(/\d+/)[0] : 1;
+      const vb = svgs.map((s) => s.getAttribute("viewBox").split(" ").map(Number));
+      const cw = Math.max(...vb.map((v) => v[2])), rows = Math.ceil(svgs.length / cols), rh = [];
+      for (let r = 0; r < rows; r++) rh.push(Math.max(...vb.slice(r * cols, r * cols + cols).map((v) => v[3])));
+      const W = cw * cols, H = rh.reduce((a, b) => a + b, 0), cs = getComputedStyle(root);
+      const v = (n) => cs.getPropertyValue(n).trim();
+      const css = `text{font-family:${v("--f-body") || "sans-serif"}}.tick,.key{fill:${v("--ink-soft")};font-size:11px}.lab{fill:${v("--ink-soft")};font-size:12px}.ttl{fill:${v("--ink")};font-size:12.5px;font-weight:500}.ax{stroke:${v("--muted")}}.grid{stroke:${v("--rule")};stroke-width:.7}.diag{stroke:${v("--muted")};stroke-dasharray:5 4}`;
+      let y = 0, body = "";
+      svgs.forEach((s, i) => { const r = Math.floor(i / cols), c = i % cols; if (c === 0 && i) y += rh[r - 1];
+        body += `<svg x="${c * cw}" y="${y}" width="${vb[i][2]}" height="${vb[i][3]}" viewBox="${vb[i].join(" ")}">${s.innerHTML}</svg>`; });
+      return { W, H, text: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><style>${css}</style><rect width="100%" height="100%" fill="${v("--bg") || "#0b0e13"}"/>${body}</svg>` };
+    }
+    $("mw-d-svg").addEventListener("click", () => { const f = figureSVG(); if (f) dlBlob("results_display.svg", new Blob([f.text], { type: "image/svg+xml" })); });
+    $("mw-d-png").addEventListener("click", () => {
+      const f = figureSVG(); if (!f) return;
+      const img = new Image(), url = URL.createObjectURL(new Blob([f.text], { type: "image/svg+xml" }));
+      img.onload = () => { const k = 2, c = document.createElement("canvas"); c.width = f.W * k; c.height = f.H * k; const g = c.getContext("2d"); g.scale(k, k); g.drawImage(img, 0, 0); URL.revokeObjectURL(url); c.toBlob((b) => dlBlob("results_display.png", b), "image/png"); };
+      img.src = url;
+    });
+  }
 
   // ---------------------------------------------------------------- start
   $("mw-start").addEventListener("click", () => { status("Starting …"); startWorker(); });

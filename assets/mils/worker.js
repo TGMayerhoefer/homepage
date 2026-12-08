@@ -41,6 +41,18 @@ async function init(ver, engine) {
   post("ready", JSON.parse(bridge.info()));
 }
 
+const WHEELS = ["openpyxl-3.1.5-py2.py3-none-any.whl", "et_xmlfile-2.0.0-py3-none-any.whl"];
+let wheelsDone = false;
+async function wheels() {     // openpyxl for Excel files, loaded on first use (pure Python, not part of Pyodide)
+  if (wheelsDone) return;
+  try { py.FS.mkdir("/wheels"); } catch (e) { /* exists */ }
+  for (const w of WHEELS) {
+    const b = await fetch(BASE + "wheels/" + w).then((r) => { if (!r.ok) throw new Error(w + ": " + r.status); return r.arrayBuffer(); });
+    py.FS.writeFile("/wheels/" + w, new Uint8Array(b));
+  }
+  wheelsDone = true;
+}
+
 function pyErr(e) {
   const s = String(e && e.message || e);
   const lines = s.trim().split("\n");
@@ -83,6 +95,19 @@ self.onmessage = async (ev) => {
       try { py.FS.mkdir("/models"); } catch (e) { /* exists */ }
       py.FS.writeFile("/models/" + args.stem + ".json", args.json);
       post("modelmeta", { stem: args.stem, meta: JSON.parse(bridge.model_meta(args.stem)) });
+      return;
+    }
+    if (cmd === "export" || cmd === "predxlsx" || cmd === "decompzip") {   // files made by the desktop export code
+      if ((cmd === "export" && args.fmt === "xlsx") || cmd === "predxlsx") await wheels();
+      const path = cmd === "export" ? bridge.export_results(args.fmt)
+        : cmd === "predxlsx" ? bridge.export_predictions_xlsx() : bridge.decomposition_zip(JSON.stringify(args.indices));
+      if (!path) { post("file", { name: null }); return; }
+      const bytes = py.FS.readFile(path);
+      post("file", { name: path.split("/").pop(), bytes: bytes.buffer, as: args.as || null });
+      return;
+    }
+    if (cmd === "decomp") {
+      post("decomp", JSON.parse(bridge.decomposition(JSON.stringify(args.indices))));
       return;
     }
     if (cmd === "lc") {

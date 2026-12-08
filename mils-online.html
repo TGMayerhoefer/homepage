@@ -117,6 +117,10 @@ svg.mw-fig g.hb { cursor: pointer; } svg.mw-fig g.hb:hover text { fill: var(--in
 .mw-disp { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin: 12px 0 8px; font-size: .88rem; color: var(--ink-soft); }
 .mw-disp select { width: auto !important; }
 #mw-comp-row.off { opacity: .45; }
+.mw-d-list { display: flex; flex-wrap: wrap; gap: 2px 18px; max-height: 150px; overflow: auto; border: 1px solid var(--rule); border-radius: 5px; padding: 8px 10px; margin: 12px 0 0; font: .82rem var(--f-mono); }
+.mw-d-list label { display: inline-flex; gap: 6px; align-items: center; }
+.mw-d-list label[hidden] { display: none; }
+.mw-d-grid { display: grid; gap: 10px; margin-top: 12px; }
 .mw-help { display: grid; grid-template-columns: 13em 1fr; gap: 18px 28px; align-items: start; }
 @media (max-width: 720px) { .mw-help { grid-template-columns: 1fr; } }
 .mw-h-nav { display: flex; flex-direction: column; gap: 6px; position: sticky; top: 12px; }
@@ -142,14 +146,14 @@ svg.mw-fig g.hb { cursor: pointer; } svg.mw-fig g.hb:hover text { fill: var(--in
 </section>
 
 <section class="mw-full" id="workbench" aria-label="MILS Calibration Workbench">
-<div class="mw-app" data-milsweb data-ver="d299cab8" data-base="assets/mils/">
+<div class="mw-app" data-milsweb data-ver="5146e522" data-base="assets/mils/">
   <div class="mw-top"><h3>MILS Calibration Workbench</h3></div>
   <div class="mw-gate">
     <p>Press the button to start the workbench. It loads Python, NumPy and SciPy into this page, which takes a few seconds on a fast connection.</p>
     <button class="button" type="button" id="mw-start">Start the workbench</button>
   </div>
   <p class="mw-status" id="mw-status" aria-live="polite"></p>
-  <div class="mw-tabs" role="tablist" aria-label="Workbench steps"><button type="button" role="tab" data-tab="data" aria-controls="mw-p-data"><span class=no>1</span>Data</button><button type="button" role="tab" data-tab="spectra" aria-controls="mw-p-spectra"><span class=no>2</span>Spectra</button><button type="button" role="tab" data-tab="settings" aria-controls="mw-p-settings"><span class=no>3</span>Methods & validation</button><button type="button" role="tab" data-tab="results" aria-controls="mw-p-results"><span class=no>4</span>Run & results</button><button type="button" role="tab" data-tab="predict" aria-controls="mw-p-predict"><span class=no>5</span>Predict</button><button type="button" role="tab" data-tab="lc" aria-controls="mw-p-lc"><span class=no>6</span>Learning curve</button><button type="button" role="tab" data-tab="noise" aria-controls="mw-p-noise"><span class=no>7</span>Noise robustness</button><button type="button" role="tab" data-tab="log" aria-controls="mw-p-log">Log</button><button type="button" role="tab" data-tab="help" aria-controls="mw-p-help">Help</button></div>
+  <div class="mw-tabs" role="tablist" aria-label="Workbench steps"><button type="button" role="tab" data-tab="data" aria-controls="mw-p-data"><span class=no>1</span>Data</button><button type="button" role="tab" data-tab="spectra" aria-controls="mw-p-spectra"><span class=no>2</span>Spectra</button><button type="button" role="tab" data-tab="settings" aria-controls="mw-p-settings"><span class=no>3</span>Methods & validation</button><button type="button" role="tab" data-tab="results" aria-controls="mw-p-results"><span class=no>4</span>Run & results</button><button type="button" role="tab" data-tab="display" aria-controls="mw-p-display">Display</button><button type="button" role="tab" data-tab="predict" aria-controls="mw-p-predict"><span class=no>5</span>Predict</button><button type="button" role="tab" data-tab="lc" aria-controls="mw-p-lc"><span class=no>6</span>Learning curve</button><button type="button" role="tab" data-tab="noise" aria-controls="mw-p-noise"><span class=no>7</span>Noise robustness</button><button type="button" role="tab" data-tab="log" aria-controls="mw-p-log">Log</button><button type="button" role="tab" data-tab="help" aria-controls="mw-p-help">Help</button></div>
 
   <div class="mw-panel" data-panel="data" id="mw-p-data" role="tabpanel">
     <div class="mw-grid">
@@ -218,7 +222,7 @@ svg.mw-fig g.hb { cursor: pointer; } svg.mw-fig g.hb:hover text { fill: var(--in
 
   <div class="mw-panel" data-panel="results" id="mw-p-results" role="tabpanel" hidden>
     <div class="mw-btns"><button class="button" type="button" id="mw-run" data-needs-ready>Run</button><button class="linkbtn" type="button" id="mw-stop" data-stop="run" disabled>Stop</button>
-      <span id="mw-dl" hidden><button class="linkbtn" type="button" id="mw-dl-table">Results table (CSV)</button> <button class="linkbtn" type="button" id="mw-dl-pred">Predictions of selected row (CSV)</button> <button class="linkbtn" type="button" id="mw-dl-coef">Coefficients of selected row (CSV)</button> <button class="linkbtn" type="button" id="mw-savemodel">Use selected row for prediction (tab 5)</button></span></div>
+      <span id="mw-dl" hidden><button class="linkbtn" type="button" id="mw-dl-table">Results table (CSV)</button> <button class="linkbtn" type="button" id="mw-dl-pred">Predictions of selected row (CSV)</button> <button class="linkbtn" type="button" id="mw-dl-coef">Coefficients of selected row (CSV)</button> <button class="linkbtn" type="button" id="mw-dl-xlsx">Results (Excel)</button> <button class="linkbtn" type="button" id="mw-dl-npz">Results (NPZ)</button> <button class="linkbtn" type="button" id="mw-savemodel">Use selected row for prediction (tab 5)</button></span></div>
     <div class="mw-prog" id="mw-prog" hidden><progress id="mw-prog-bar" value="0" max="1"></progress><span id="mw-prog-txt"></span></div>
     <div class="mw-tablewrap" style="margin-top:14px"><table class="mw-table" id="mw-table"><thead><tr><th>Representation</th><th>Method</th><th>EC</th><th>k / LV</th><th>LOO MAE</th><th>LOO RMSE</th><th>LOO R²</th><th>Closure MAE</th><th>MC mean MAE</th><th>MC SD</th><th>Status</th></tr></thead><tbody></tbody></table></div>
     <p class="mw-sel" id="mw-sel"></p>
@@ -229,6 +233,21 @@ svg.mw-fig g.hb { cursor: pointer; } svg.mw-fig g.hb:hover text { fill: var(--in
       <svg class="mw-fig" id="mw-lv" viewBox="0 0 640 300" role="img" aria-label="Error versus number of latent variables"></svg>
       <svg class="mw-fig" id="mw-mc" viewBox="0 0 640 300" role="img" aria-label="Distribution of Monte-Carlo split errors"></svg>
     </div>
+  </div>
+
+  <div class="mw-panel" data-panel="display" id="mw-p-display" role="tabpanel" hidden>
+    <p class="note mw-key" style="margin-top:0">Compare several results side by side. Choose the results in the list, the kind of plot and the number of columns. The figure can be saved as SVG or PNG.</p>
+    <div class="mw-ctl">
+      <label class="f">Representation<select id="mw-d-ch"><option value="All">All</option></select></label>
+      <label class="f">Method<select id="mw-d-me"><option value="All">All</option></select></label>
+      <label class="f">Plot type<select id="mw-d-type" style="width:17em"><option>Comparison bar (LOO MAE)</option><option>Prediction scatter (all selected)</option><option>Coefficients (all selected)</option><option>MAE vs k / LV (all selected)</option><option>Variance / scree (PCR / PLS)</option><option>Loadings / weights (PCR / PLS)</option></select></label>
+      <label class="f">Columns<input type="number" id="mw-d-cols" value="2" min="1" max="6" step="1"></label>
+      <span class="mw-btns" style="margin:0"><button class="linkbtn" type="button" id="mw-d-all">Select all</button><button class="linkbtn" type="button" id="mw-d-none">Clear</button></span>
+    </div>
+    <div class="mw-d-list" id="mw-d-list"><p class="note">Run the workbench first (tab 4).</p></div>
+    <div class="mw-btns"><span class="note" style="margin:0">Save figure:</span><button class="linkbtn" type="button" id="mw-d-svg">SVG</button><button class="linkbtn" type="button" id="mw-d-png">PNG</button>
+      <span class="note" style="margin:0 0 0 12px">Save data:</span><button class="linkbtn" type="button" id="mw-d-csv" title="Variance ratios and loadings/weights of the selected PCR / PLS results, as CSV files in one ZIP">Decomposition CSV (ZIP)</button></div>
+    <div class="mw-d-grid" id="mw-d-grid"></div>
   </div>
 
   <div class="mw-panel" data-panel="predict" id="mw-p-predict" role="tabpanel" hidden>
@@ -247,7 +266,7 @@ svg.mw-fig g.hb { cursor: pointer; } svg.mw-fig g.hb:hover text { fill: var(--in
         <div class="mw-row"><label for="mw-puse">Or use</label><select id="mw-puse" style="max-width:none" data-needs-ready><option value="">choose …</option><option value="train">the loaded calibration spectra</option><option value="{&quot;spec&quot;: &quot;jj.txt&quot;, &quot;label&quot;: &quot;Benzene\u2013toluene, complex refractive index (11 mixtures)&quot;}">example: Benzene–toluene, complex refractive index (11 mixtures)</option><option value="{&quot;spec&quot;: &quot;jjBC.txt&quot;, &quot;label&quot;: &quot;Benzene\u2013cyclohexane, complex refractive index (11 mixtures)&quot;}">example: Benzene–cyclohexane, complex refractive index (11 mixtures)</option><option value="{&quot;spec&quot;: &quot;JJBCCl4.txt&quot;, &quot;label&quot;: &quot;Benzene\u2013CCl\u2084, complex refractive index (11 mixtures)&quot;}">example: Benzene–CCl₄, complex refractive index (11 mixtures)</option><option value="{&quot;spec&quot;: &quot;C.txt&quot;, &quot;label&quot;: &quot;Benzene\u2013toluene, absorbance only, complex via Kramers\u2013Kronig&quot;}">example: Benzene–toluene, absorbance only, complex via Kramers–Kronig</option><option value="{&quot;spec&quot;: &quot;ternary_LL_spectra.txt&quot;, &quot;label&quot;: &quot;Synthetic ternary mixtures, Lorentz\u2013Lorenz (21 samples)&quot;}">example: Synthetic ternary mixtures, Lorentz–Lorenz (21 samples)</option></select></div>
         <p class="note">Same file format as the calibration data. The spectra are read as complex spectra on the model’s wavenumber grid, as in the desktop program.</p>
         <div class="mw-row"><label for="mw-ppost">Post-processing</label><select id="mw-ppost"><option>Raw</option><option selected>Closure</option><option>Simplex</option></select></div>
-        <div class="mw-btns"><button class="button" type="button" id="mw-predict" data-needs-ready>Predict</button><button class="linkbtn" type="button" id="mw-dl-ptable" hidden>Predictions (CSV)</button></div>
+        <div class="mw-btns"><button class="button" type="button" id="mw-predict" data-needs-ready>Predict</button><button class="linkbtn" type="button" id="mw-dl-ptable" hidden>Predictions (CSV)</button><button class="linkbtn" type="button" id="mw-dl-pxlsx" hidden>Predictions (Excel)</button></div>
       </div>
     </div>
     <div class="mw-tablewrap" style="margin-top:16px"><table class="mw-table" id="mw-ptable"></table></div>
@@ -294,7 +313,7 @@ svg.mw-fig g.hb { cursor: pointer; } svg.mw-fig g.hb:hover text { fill: var(--in
   </div>
 
   <div class="mw-panel" data-panel="help" id="mw-p-help" role="tabpanel" hidden>
-    <div class="mw-help"><nav class="mw-h-nav" aria-label="Help sections"><button type="button" class="linkbtn" data-help="start">Getting started</button><button type="button" class="linkbtn" data-help="data">Data</button><button type="button" class="linkbtn" data-help="spectra">Spectra</button><button type="button" class="linkbtn" data-help="settings">Methods &amp; validation</button><button type="button" class="linkbtn" data-help="results">Run &amp; results</button><button type="button" class="linkbtn" data-help="predict">Predict</button><button type="button" class="linkbtn" data-help="lc">Learning curve</button><button type="button" class="linkbtn" data-help="noise">Noise robustness</button><button type="button" class="linkbtn" data-help="log">Log</button></nav><div class="mw-h-body"><section class="mw-h-sec" data-hsec="start" data-for="" hidden><h3 class="mw-h-title">Getting started</h3>
+    <div class="mw-help"><nav class="mw-h-nav" aria-label="Help sections"><button type="button" class="linkbtn" data-help="start">Getting started</button><button type="button" class="linkbtn" data-help="data">Data</button><button type="button" class="linkbtn" data-help="spectra">Spectra</button><button type="button" class="linkbtn" data-help="settings">Methods &amp; validation</button><button type="button" class="linkbtn" data-help="results">Run &amp; results</button><button type="button" class="linkbtn" data-help="display">Display</button><button type="button" class="linkbtn" data-help="predict">Predict</button><button type="button" class="linkbtn" data-help="lc">Learning curve</button><button type="button" class="linkbtn" data-help="noise">Noise robustness</button><button type="button" class="linkbtn" data-help="log">Log</button></nav><div class="mw-h-body"><section class="mw-h-sec" data-hsec="start" data-for="" hidden><h3 class="mw-h-title">Getting started</h3>
 <p>The workbench compares calibration methods on a set of spectra with known compositions and tells you how well each
 combination of spectral representation and method predicts the composition. A typical session:</p>
 <ol>
@@ -391,8 +410,15 @@ error is selected. Click a row (or a bar in the comparison chart) to show its pl
 </ul>
 <p class="mw-h-tip">A good result is not only a low MAE. It should also behave sensibly for closed mixtures and stay robust under Monte Carlo or nested validation.</p>
 <h3>Saving</h3>
-<p>The results table, the predictions and the coefficients of the selected row can be saved as CSV files.
+<p>The results table, the predictions and the coefficients of the selected row can be saved as CSV files. <b>Results (Excel)</b> writes the desktop program's workbook (Summary, PerComponent and Wavenumbers sheets); <b>Results (NPZ)</b> saves all numbers, including predictions and coefficients, as a NumPy archive.
 <b>Use selected row for prediction</b> turns the selected result into a model for tab 5.</p>
+</section><section class="mw-h-sec" data-hsec="display" data-for="display" hidden><h3 class="mw-h-title">Display</h3>
+<p>The Display tab puts several results side by side. It is filled after each run. Filter the list by representation
+and method, tick the results you want to see, and choose a plot type and the number of columns.</p>
+<div class="mw-tablewrap"><table class="mw-table mw-h-table"><thead><tr><th>Plot type</th><th>What it shows</th></tr></thead><tbody><tr><td>Comparison bar</td><td>One bar per result: the Monte Carlo mean MAE with ± 1 SD and the LOO MAE as a diamond when all selected results have Monte Carlo values, otherwise the LOO MAE.</td></tr><tr><td>Prediction scatter</td><td>One panel per result: predicted against true composition, with the diagonal.</td></tr><tr><td>Coef spectra</td><td>One panel per result: the regression coefficients (real part) against wavenumber.</td></tr><tr><td>MAE vs k / LV</td><td>LOO MAE against the number of latent variables or components, one line per PLS or PCR result; the larger dot marks the best value.</td></tr><tr><td>Scree plot</td><td>PCR: explained variance of the first eight components (real and imaginary part side by side for Re/Im). PLS: explained X and Y variance per LV.</td></tr><tr><td>Loadings / weights</td><td>PCR loadings or PLS weights of the first two components; dotted lines are the imaginary part.</td></tr></tbody></table></div>
+<p>Scree plots and loadings are computed from all calibration samples of the selected results, as in the desktop
+program. <b>SVG</b> and <b>PNG</b> save the shown figure; <b>Decomposition CSV (ZIP)</b> saves the variance ratios and
+the loadings or weights of the selected PCR and PLS results with the desktop program's file names.</p>
 </section><section class="mw-h-sec" data-hsec="predict" data-for="predict" hidden><h3 class="mw-h-title">Predict</h3>
 <p>The Predict tab applies a calibration model to new spectra. It does not validate the model again, so use it only for a
 model you have already judged with the validation tools.</p>
@@ -412,7 +438,7 @@ same units, same preprocessing and correction.</p>
 <h3>Post-processing and output</h3>
 <p>Raw, Closure and Simplex work as in tab 3; Closure is preselected, as in the desktop program, and should be changed to
 Raw for open concentrations. The table lists one row per unknown sample and one column per component, plus the sum.
-The values can be saved as CSV.</p>
+The values can be saved as CSV or as an Excel file.</p>
 </section><section class="mw-h-sec" data-hsec="lc" data-for="lc" hidden><h3 class="mw-h-title">Learning curve</h3>
 <p>The learning curve shows how the prediction error changes when fewer calibration samples are available. For each
 training-set size, the samples are split at random into a training set and a held-out test set, many times. Each
@@ -461,11 +487,11 @@ the page is open.</p>
 
 <section class="prose" id="notes">
   <h2>What this version does, and what it leaves to the desktop program</h2>
-  <p>This browser version covers the main workflow: loading data, choosing representations, methods and validation, running, and inspecting the results with predictions, regression coefficients, the error along the latent variables and the Monte-Carlo distribution. A result can be kept as a model and used to predict unknown samples; the model files are the same as those of the desktop program, in both directions. Learning curves and noise-robustness sweeps use the desktop program’s own routines. Results can be saved as CSV files.</p>
-  <p>Batch runs, the speed benchmark, the empirical preprocessing comparator, Excel export and figure export are in the <a href="mils-workbench.html">desktop program</a>, which is free <a href="https://doi.org/10.5281/zenodo.20728960" rel="noopener">on Zenodo</a> together with all data sets.</p>
+  <p>This browser version covers the main workflow: loading data, choosing representations, methods and validation, running, and inspecting the results with predictions, regression coefficients, the error along the latent variables and the Monte-Carlo distribution. A result can be kept as a model and used to predict unknown samples; the model files are the same as those of the desktop program, in both directions. Learning curves and noise-robustness sweeps use the desktop program’s own routines. Results can be saved as CSV files and in the desktop program’s Excel and NPZ formats; the Display tab compares several results side by side.</p>
+  <p>Batch runs, the speed benchmark and the empirical preprocessing comparator are in the <a href="mils-workbench.html">desktop program</a>, which is free <a href="https://doi.org/10.5281/zenodo.20728960" rel="noopener">on Zenodo</a> together with all data sets.</p>
   <p>A browser runs one calculation at a time, so long Monte-Carlo runs take longer here than on a desktop computer with several cores.</p>
 </section>
-<script src="assets/mils/app.js?v=d299cab8" defer></script>
+<script src="assets/mils/app.js?v=5146e522" defer></script>
 
 </main>
 <footer class="site-foot">
