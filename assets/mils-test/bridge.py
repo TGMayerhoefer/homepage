@@ -49,6 +49,28 @@ except ImportError:
     sys.modules[_sq.__name__] = _sq
 
 import numpy as np  # noqa: E402
+
+# Correction of the per-component error (Thomas asked for it, 2026-12-08). In v0.40.20,
+# wb_models.score_per_component compares C_true[:, j] (shape n) with C_pred[:, j:j+1]
+# (shape n x 1); NumPy broadcasts this to an n x n table of all sample pairs, so the
+# value is not the error of component j. Only the per-component values change; overall
+# LOO/MC errors, predictions and coefficients use score_overall and are not affected.
+# build.py sets this to True for the pages that carry the fix.
+FIX_PER_COMP = True
+if FIX_PER_COMP:
+    import spectral_workbench.wb_models as _wm
+
+    def _score_per_component(C_true, C_pred, metric="MAE"):
+        C_true = np.asarray(C_true, dtype=float)
+        C_pred = np.asarray(C_pred, dtype=float)
+        return np.array([_wm.score_overall(C_true[:, j], C_pred[:, j], metric)
+                         for j in range(C_true.shape[1])])
+    _wm.score_per_component = _score_per_component
+    import spectral_workbench.parallel as _par
+    import spectral_workbench.methods.base as _mb
+    _par.score_per_component = _score_per_component
+    _mb.score_per_component = _score_per_component
+
 from spectral_workbench.io_utils import build_fusion_dataset, load_spectral_table  # noqa: E402
 from spectral_workbench.wb_models import (  # noqa: E402
     WorkbenchParams, PostProcessing, ValidationMode, APP_VERSION)
