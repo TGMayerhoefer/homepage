@@ -64,4 +64,16 @@
   var grp = location.hash.match(/^#grp-([\w-]+)$/);
   if (grp) { var t0 = document.querySelector('#grp-' + grp[1] + ' .sf-tile'); if (t0) h = t0.dataset.sf; }
   show(document.getElementById('sf-' + h) ? h : tiles[0].dataset.sf, false);
+  // Links such as #sf-beer (e.g. the "New to this?" line): open that topic and scroll to it
+  function jump() {
+    var m = location.hash.match(/^#sf-([\w-]+)$/), el = m && document.getElementById('sf-' + m[1]);
+    if (!el) return;
+    show(m[1], false);
+    var t = document.querySelector('.sf-tile[data-sf="' + m[1] + '"]');
+    var target = window.matchMedia('(max-width: 860px)').matches ? el : (document.getElementById('map-h') || el);
+    target.style.scrollMarginTop = target === el ? '175px' : '160px';
+    target.scrollIntoView({ block: 'start' });
+  }
+  window.addEventListener('hashchange', jump); jump();
+  window.addEventListener('load', function () { setTimeout(jump, 0); });  // after the browser's own jump to the anchor
 })();
