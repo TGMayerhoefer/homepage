@@ -117,6 +117,21 @@ svg.mw-fig g.hb { cursor: pointer; } svg.mw-fig g.hb:hover text { fill: var(--in
 .mw-disp { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin: 12px 0 8px; font-size: .88rem; color: var(--ink-soft); }
 .mw-disp select { width: auto !important; }
 #mw-comp-row.off { opacity: .45; }
+.mw-help { display: grid; grid-template-columns: 13em 1fr; gap: 18px 28px; align-items: start; }
+@media (max-width: 720px) { .mw-help { grid-template-columns: 1fr; } }
+.mw-h-nav { display: flex; flex-direction: column; gap: 6px; position: sticky; top: 12px; }
+@media (max-width: 720px) { .mw-h-nav { flex-direction: row; flex-wrap: wrap; position: static; } }
+.mw-h-nav .linkbtn { text-align: left; }
+.mw-h-nav .linkbtn[aria-current=true] { border-color: var(--k); color: var(--ink); }
+.mw-h-body { max-width: 78ch; font-size: .94rem; line-height: 1.6; color: var(--ink-soft); }
+.mw-h-body h3 { font-size: 1.02rem; color: var(--ink); margin: 1.3em 0 .4em; }
+.mw-h-body h3.mw-h-title { font-size: 1.25rem; margin-top: 0; }
+.mw-h-body li { margin: .25em 0; }
+.mw-h-body b { color: var(--ink); font-weight: 600; }
+.mw-h-tip, .mw-h-warn { border-left: 3px solid var(--n); background: rgba(255,255,255,.03); padding: 7px 12px; margin: 10px 0; }
+.mw-h-warn { border-left-color: var(--k); }
+.mw-h-table td { white-space: normal; vertical-align: top; }
+.mw-h-table td:first-child { white-space: nowrap; color: var(--ink); }
 #mw-model-meta { font: .8rem/1.45 var(--f-mono); color: var(--ink-soft); margin: 8px 0 0; }
 </style>
 
@@ -127,14 +142,14 @@ svg.mw-fig g.hb { cursor: pointer; } svg.mw-fig g.hb:hover text { fill: var(--in
 </section>
 
 <section class="mw-full" id="workbench" aria-label="MILS Calibration Workbench">
-<div class="mw-app" data-milsweb data-ver="d608ad65" data-base="assets/mils/">
+<div class="mw-app" data-milsweb data-ver="d299cab8" data-base="assets/mils/">
   <div class="mw-top"><h3>MILS Calibration Workbench</h3></div>
   <div class="mw-gate">
     <p>Press the button to start the workbench. It loads Python, NumPy and SciPy into this page, which takes a few seconds on a fast connection.</p>
     <button class="button" type="button" id="mw-start">Start the workbench</button>
   </div>
   <p class="mw-status" id="mw-status" aria-live="polite"></p>
-  <div class="mw-tabs" role="tablist" aria-label="Workbench steps"><button type="button" role="tab" data-tab="data" aria-controls="mw-p-data"><span class=no>1</span>Data</button><button type="button" role="tab" data-tab="spectra" aria-controls="mw-p-spectra"><span class=no>2</span>Spectra</button><button type="button" role="tab" data-tab="settings" aria-controls="mw-p-settings"><span class=no>3</span>Methods & validation</button><button type="button" role="tab" data-tab="results" aria-controls="mw-p-results"><span class=no>4</span>Run & results</button><button type="button" role="tab" data-tab="predict" aria-controls="mw-p-predict"><span class=no>5</span>Predict</button><button type="button" role="tab" data-tab="lc" aria-controls="mw-p-lc"><span class=no>6</span>Learning curve</button><button type="button" role="tab" data-tab="noise" aria-controls="mw-p-noise"><span class=no>7</span>Noise robustness</button><button type="button" role="tab" data-tab="log" aria-controls="mw-p-log">Log</button></div>
+  <div class="mw-tabs" role="tablist" aria-label="Workbench steps"><button type="button" role="tab" data-tab="data" aria-controls="mw-p-data"><span class=no>1</span>Data</button><button type="button" role="tab" data-tab="spectra" aria-controls="mw-p-spectra"><span class=no>2</span>Spectra</button><button type="button" role="tab" data-tab="settings" aria-controls="mw-p-settings"><span class=no>3</span>Methods & validation</button><button type="button" role="tab" data-tab="results" aria-controls="mw-p-results"><span class=no>4</span>Run & results</button><button type="button" role="tab" data-tab="predict" aria-controls="mw-p-predict"><span class=no>5</span>Predict</button><button type="button" role="tab" data-tab="lc" aria-controls="mw-p-lc"><span class=no>6</span>Learning curve</button><button type="button" role="tab" data-tab="noise" aria-controls="mw-p-noise"><span class=no>7</span>Noise robustness</button><button type="button" role="tab" data-tab="log" aria-controls="mw-p-log">Log</button><button type="button" role="tab" data-tab="help" aria-controls="mw-p-help">Help</button></div>
 
   <div class="mw-panel" data-panel="data" id="mw-p-data" role="tabpanel">
     <div class="mw-grid">
@@ -277,6 +292,170 @@ svg.mw-fig g.hb { cursor: pointer; } svg.mw-fig g.hb:hover text { fill: var(--in
   <div class="mw-panel" data-panel="log" id="mw-p-log" role="tabpanel" hidden>
     <div class="mw-log" id="mw-log" role="log"></div>
   </div>
+
+  <div class="mw-panel" data-panel="help" id="mw-p-help" role="tabpanel" hidden>
+    <div class="mw-help"><nav class="mw-h-nav" aria-label="Help sections"><button type="button" class="linkbtn" data-help="start">Getting started</button><button type="button" class="linkbtn" data-help="data">Data</button><button type="button" class="linkbtn" data-help="spectra">Spectra</button><button type="button" class="linkbtn" data-help="settings">Methods &amp; validation</button><button type="button" class="linkbtn" data-help="results">Run &amp; results</button><button type="button" class="linkbtn" data-help="predict">Predict</button><button type="button" class="linkbtn" data-help="lc">Learning curve</button><button type="button" class="linkbtn" data-help="noise">Noise robustness</button><button type="button" class="linkbtn" data-help="log">Log</button></nav><div class="mw-h-body"><section class="mw-h-sec" data-hsec="start" data-for="" hidden><h3 class="mw-h-title">Getting started</h3>
+<p>The workbench compares calibration methods on a set of spectra with known compositions and tells you how well each
+combination of spectral representation and method predicts the composition. A typical session:</p>
+<ol>
+  <li><b>Data:</b> load the spectra and the compositions (or an example), and check the summary.</li>
+  <li><b>Spectra:</b> look at the loaded spectra to make sure they were read as intended.</li>
+  <li><b>Methods &amp; validation:</b> choose representations, methods and the validation mode.</li>
+  <li><b>Run &amp; results:</b> run, then compare the rows and inspect the plots of the best candidates.</li>
+  <li><b>Predict:</b> use a chosen result as a model for unknown samples.</li>
+  <li><b>Learning curve</b> and <b>Noise robustness:</b> test the few most promising candidates further.</li>
+</ol>
+<p class="mw-h-tip">Use fast settings first (LOO only, a coarser grid) to find promising combinations. Use stronger validation only for the candidates that still look interesting.</p>
+<p>Everything runs in your browser, one calculation after another. Your files are not uploaded. A running calculation
+can be stopped with <b>Stop</b>; the engine then restarts and reloads your data, which takes a few seconds.</p>
+</section><section class="mw-h-sec" data-hsec="data" data-for="data" hidden><h3 class="mw-h-title">Data</h3>
+<p>The Data tab defines the spectra, how they are read, the composition matrix and the common wavenumber grid.
+After changing a setting, the data are read again so that all later tabs use the updated data set.</p>
+<p class="mw-h-tip">The workbench handles binary as well as multicomponent problems. Ternary, quaternary and higher-component composition matrices can be loaded from a file.</p>
+<h3>Spectral file</h3>
+<p>The spectral file does not have to contain infrared spectra. UV–vis, Raman, absorbance-like, refractive-index-like
+or other spectral data work as well, as long as the file has the expected layout: a plain text table whose first column
+is the spectral axis (usually wavenumber in cm⁻¹) and whose other columns are the sample spectra. A transposed table
+(first row = axis, each further row = one sample) is recognised too: the loader looks for the monotonic row or column.</p>
+<p>Blank lines and lines starting with <code>#</code> or <code>%</code> are ignored. Values may be separated by tabs,
+spaces, semicolons or commas. Decimal numbers must use a dot.</p>
+<p class="mw-h-warn">Comma decimals such as 1,4507 are not supported, because commas are read as separators. Export with decimal dots.</p>
+<p><b>Three ways to load a file:</b> the file button, dropping the file onto its box, or pasting the file contents into
+the text box below it. All three give the same result.</p>
+<h3>Data mode</h3>
+<div class="mw-tablewrap"><table class="mw-table mw-h-table"><thead><tr><th>Mode</th><th>Meaning</th><th>Typical use</th></tr></thead><tbody><tr><td>Complex spectra</td><td>The values are used as complex spectra. Files with real values only get a zero imaginary part.</td><td>ATR-corrected complex refractive index, complex dielectric function, other complex spectra.</td></tr><tr><td>Imag-only + FFT-KK</td><td>The values are taken as the imaginary part. A real part is reconstructed by an FFT/Hilbert Kramers–Kronig transform, with the KK offset / n∞ added as its baseline.</td><td>Absorbance-like spectra that should be turned into a complex representation.</td></tr></tbody></table></div>
+<p>Complex values can be written as <code>1.4507+4.657e-3j</code>, <code>1.4507+4.657e-3*I</code> or in Mathematica
+notation (<code>1.4507+4.657*^-3*I</code>).</p>
+<h3>Composition</h3>
+<p>The composition matrix holds the reference values: one row per sample, in the same order as the spectra, and one
+column per component. A header line with component names and a first column with sample names are allowed. If the matrix
+is transposed, it is turned round when that makes the number of rows match the number of spectra.</p>
+<ul>
+  <li><b>Automatic binary series:</b> equally spaced fractions; for 11 spectra the series 0, 0.1, … 1. Handy for quick tests.</li>
+  <li><b>Composition file:</b> for ternary and higher systems, open concentrations, non-equidistant series, or any other order.</li>
+</ul>
+<p>The compositions are not forced to add up to one, so open quantities such as molar concentrations are allowed.
+Closure and simplex are choices of post-processing, not assumptions of the loader.</p>
+<h3>Wavenumber grid</h3>
+<p>All spectra are interpolated linearly (real and imaginary parts separately) onto a uniform grid from ν min to ν max
+with spacing Δν. When a new file is loaded, the range is set to the range of the file. The original spacing does not
+have to match Δν, and non-uniform axes are fine.</p>
+<div class="mw-tablewrap"><table class="mw-table mw-h-table"><thead><tr><th></th><th>Effect</th></tr></thead><tbody><tr><td>Smaller Δν</td><td>More spectral detail, more variables, slower.</td></tr><tr><td>Larger Δν</td><td>Faster exploratory runs, but narrow features can be lost.</td></tr></tbody></table></div>
+<p class="mw-h-warn">The grid is a computational resampling choice, not the instrumental resolution of the data.</p>
+<p class="mw-h-warn">The most common serious error is not a reading error but a sample-order error: spectra and composition rows must correspond exactly.</p>
+</section><section class="mw-h-sec" data-hsec="spectra" data-for="spectra" hidden><h3 class="mw-h-title">Spectra</h3>
+<p>The Spectra tab shows the loaded spectra on the common grid, coloured by the fraction of the first component. It
+only displays data; it fits nothing and changes nothing.</p>
+<p>Switch between the real and the imaginary part. With “Imag-only + FFT-KK”, the imaginary part is your input signal and
+the real part is the Kramers–Kronig-derived counterpart with the entered offset as baseline.</p>
+<p class="mw-h-tip">Look at the spectra before interpreting any result: check the number of samples, the range and whether the colours change in the expected order with composition.</p>
+<p class="mw-h-warn">For ternary and higher systems, the colour shows only the first component.</p>
+</section><section class="mw-h-sec" data-hsec="settings" data-for="settings" hidden><h3 class="mw-h-title">Methods &amp; validation</h3>
+<p>A run is a matrix of comparisons: every selected representation is combined with every selected method, and each
+combination is validated with the chosen mode.</p>
+<p class="mw-h-tip">For clean comparisons change one layer at a time: fix the methods and compare representations, or fix the representation and compare methods.</p>
+<h3>Representations</h3>
+<div class="mw-tablewrap"><table class="mw-table mw-h-table"><thead><tr><th>Representation</th><th>Meaning</th></tr></thead><tbody><tr><td>Complex IR</td><td>The full complex spectrum, for example n̂ = n + i·k. For ATR-corrected refractive-index data the most complete representation; it keeps the causal link between dispersion and absorption.</td></tr><tr><td>Real IR</td><td>Only the real part, n(ν̃). Smooth and dispersive; carries a composition-dependent background when the components differ in their high-frequency refractive index.</td></tr><tr><td>Imaginary IR</td><td>Only the imaginary part, k(ν̃). Band-localised, close to a conventional absorption spectrum.</td></tr></tbody></table></div>
+<p class="mw-h-tip">For benzene–toluene, where the high-frequency refractive-index contrast is small, the complex representation is usually best. For mixtures with a larger n∞ contrast, the real part often wins. Compare all three.</p>
+<h3>Methods</h3>
+<div class="mw-tablewrap"><table class="mw-table mw-h-table"><thead><tr><th>Method</th><th>Idea</th></tr></thead><tbody><tr><td>CLS</td><td>Classical least squares: fit component spectra from the known compositions, then invert the spectral model. Most sensitive to deviations from additivity, which makes it a useful reference.</td></tr><tr><td>MILS</td><td>Minimum-norm inverse least squares: predicts composition directly from the whole spectrum with the Moore–Penrose pseudoinverse of the centred spectral matrix. No wavenumber selection, no number of latent variables, no regularisation parameter. Its performance depends strongly on the representation.</td></tr><tr><td>PLS1, PLS2</td><td>Partial least squares; the number of latent variables is selected by validation up to “Max LVs”. PLS1 models one component at a time, PLS2 all components jointly.</td></tr><tr><td>PCR</td><td>Principal component regression on the complex spectral matrix; the number of components is selected up to “Max LVs”.</td></tr><tr><td>PLS (fixed rank)</td><td>PLS1 at a rank fixed in advance (2), without any selection step, as when the rank is chosen from chemical knowledge.</td></tr><tr><td>Ridge (Tikhonov)</td><td>Regularised inverse regression (λ = 1), the continuous alternative to rank truncation. λ = 0 would give MILS exactly.</td></tr></tbody></table></div>
+<h3>Options</h3>
+<ul>
+  <li><b>Error correction (EC):</b> for complex representations, a complex CLS model is evaluated with an error-correction coefficient estimated on the training samples only (by inner leave-one-out) and then applied to the test samples. It does not apply to PLS and PCR.</li>
+  <li><b>Post-processing:</b> Raw keeps the predictions; Closure divides each predicted composition by its sum; Simplex projects it onto non-negative fractions that add up to one.</li>
+  <li><b>Error metric:</b> MAE (mean absolute error, robust and easy to read) or RMSE (penalises large errors more).</li>
+</ul>
+<p class="mw-h-warn">Use Closure or Simplex only when the reference values are genuinely closed fractions. For open concentrations, raw predictions are the meaningful output.</p>
+<h3>Validation modes</h3>
+<div class="mw-tablewrap"><table class="mw-table mw-h-table"><thead><tr><th>Mode</th><th>What happens</th></tr></thead><tbody><tr><td>LOO only</td><td>Leave-one-out: each sample is left out once, the model is fitted on the rest and predicts it. The number of latent variables is selected on the LOO path. Fast and deterministic.</td></tr><tr><td>LOO + MC report</td><td>As LOO only, plus repeated random train/test splits (Monte Carlo) as a robustness report.</td></tr><tr><td>MC-assisted selection</td><td>Monte Carlo splits; the number of latent variables is selected by an inner LOO inside each training set.</td></tr><tr><td>Fully nested MC</td><td>Selection and evaluation both happen inside the Monte Carlo loop, so the test samples never influence any choice. Slowest, and the honest choice for final comparisons.</td></tr></tbody></table></div>
+<p>The Monte Carlo settings are the number of splits, the number of training samples per split and the random seed
+(the presets Quick, Standard and Thorough set typical values). A method with a slightly higher mean error but a much
+smaller split-to-split spread can be the more robust choice. For very small data sets, Monte Carlo splits become
+unstable simply because too few samples remain.</p>
+<p class="mw-h-warn">LOO can be optimistic when the number of latent variables or EC parameters is tuned on all samples. For final claims, prefer the nested modes.</p>
+<p>CLS and MILS have nothing to tune, so their validation is simpler. For PLS and PCR, where the number of latent
+variables is selected, the level at which it is selected matters.</p>
+</section><section class="mw-h-sec" data-hsec="results" data-for="results" hidden><h3 class="mw-h-title">Run &amp; results</h3>
+<p>Press <b>Run</b>. Results appear row by row while the run proceeds; when it finishes, the row with the lowest LOO
+error is selected. Click a row (or a bar in the comparison chart) to show its plots.</p>
+<p class="mw-h-tip">Run with a coarse grid (for example Δν = 2 cm⁻¹) first to check the settings, then repeat at full resolution for the final result.</p>
+<h3>Table columns</h3>
+<div class="mw-tablewrap"><table class="mw-table mw-h-table"><thead><tr><th>Column</th><th>Meaning</th></tr></thead><tbody><tr><td>Representation, Method</td><td>The combination evaluated in this row.</td></tr><tr><td>EC</td><td>Whether error correction was applied.</td></tr><tr><td>k / LV</td><td>The selected number of latent variables or components (PLS, PCR). Empty for CLS and MILS, which have none. With Monte Carlo it can summarise the values selected in the splits.</td></tr><tr><td>LOO MAE, RMSE, R²</td><td>Leave-one-out errors. MAE has the unit of the reference values; if RMSE is much larger than MAE, look for outliers.</td></tr><tr><td>Closure MAE</td><td>Mean deviation of the predicted component sum from one. Meaningful only for closed fractions.</td></tr><tr><td>MC mean MAE, MC SD</td><td>Mean and spread of the test error over the Monte Carlo splits; the SD indicates how much the result depends on which samples are in the training set.</td></tr><tr><td>Status</td><td>“ok”, or the reason why a combination could not be evaluated. Read it before interpreting the numbers.</td></tr></tbody></table></div>
+<h3>Plots</h3>
+<ul>
+  <li><b>Comparison:</b> all successful rows; with Monte Carlo the bars show MC mean ± 1 SD and the diamond the LOO error, which shows whether LOO was optimistic.</li>
+  <li><b>Predicted vs reference:</b> each component separately; the diagonal is perfect prediction. Inspect all components, because a low average can hide one biased component. With Monte Carlo, error bars show ±1 SD of the predictions over the splits.</li>
+  <li><b>Regression coefficients:</b> show which spectral regions drive the prediction. They depend on scaling, collinearity, representation and model complexity, so read them as diagnostics, not as pure component spectra.</li>
+  <li><b>MAE vs number of latent variables</b> (PLS, PCR): a broad plateau is more trustworthy than a sharp minimum at one value.</li>
+  <li><b>MC split errors:</b> the distribution of the test errors of all Monte Carlo splits; a long tail means some splits are much worse than others.</li>
+</ul>
+<p class="mw-h-tip">A good result is not only a low MAE. It should also behave sensibly for closed mixtures and stay robust under Monte Carlo or nested validation.</p>
+<h3>Saving</h3>
+<p>The results table, the predictions and the coefficients of the selected row can be saved as CSV files.
+<b>Use selected row for prediction</b> turns the selected result into a model for tab 5.</p>
+</section><section class="mw-h-sec" data-hsec="predict" data-for="predict" hidden><h3 class="mw-h-title">Predict</h3>
+<p>The Predict tab applies a calibration model to new spectra. It does not validate the model again, so use it only for a
+model you have already judged with the validation tools.</p>
+<h3>Models</h3>
+<p><b>Use selected row for prediction</b> (tab 4) fits the selected combination once more on all calibration samples, exactly
+as “Save selected model…” does in the desktop program. A model consists of two files with the same name:</p>
+<div class="mw-tablewrap"><table class="mw-table mw-h-table"><thead><tr><th>File</th><th>Content</th></tr></thead><tbody><tr><td>.json</td><td>Readable metadata: method, representation, wavenumber range and grid, number of components, validation errors of the row.</td></tr><tr><td>.npz</td><td>The numbers needed for prediction, for example regression coefficients, means and loadings.</td></tr></tbody></table></div>
+<p>Both files can be saved from this tab and used in the desktop Predict tab. Models saved by the desktop program can be
+loaded here: choose or drop both files, the .json and the .npz, together. The training spectra are not part of a model.</p>
+<p class="mw-h-warn">Models can be made for CLS, MILS, PLS1, PLS2 and PCR, as in the desktop program. Fixed-rank PLS and ridge are comparison methods without a stored model.</p>
+<h3>New spectra</h3>
+<p>Load the spectra of the unknowns in the same format as the calibration data (file, drop or paste), or use an example
+file or the calibration spectra themselves. They are read as complex spectra on the model's wavenumber grid, as in the
+desktop program. They should have the same physical meaning as the training spectra: same kind of spectral quantity,
+same units, same preprocessing and correction.</p>
+<p class="mw-h-warn">Interpolation onto the model grid is a numerical convenience. It does not make spectra from different instruments, geometries or correction procedures comparable.</p>
+<h3>Post-processing and output</h3>
+<p>Raw, Closure and Simplex work as in tab 3; Closure is preselected, as in the desktop program, and should be changed to
+Raw for open concentrations. The table lists one row per unknown sample and one column per component, plus the sum.
+The values can be saved as CSV.</p>
+</section><section class="mw-h-sec" data-hsec="lc" data-for="lc" hidden><h3 class="mw-h-title">Learning curve</h3>
+<p>The learning curve shows how the prediction error changes when fewer calibration samples are available. For each
+training-set size, the samples are split at random into a training set and a held-out test set, many times. Each
+method is fitted on the training set, with its number of latent variables selected on the training set alone, and
+predicts the held-out samples. The plot shows the mean test error against the training-set size.</p>
+<p class="mw-h-tip">A learning curve is not LOO on the full data set plotted differently. It is an external train/test experiment repeated over many random subsets.</p>
+<p>Methods, representations, post-processing, EC and the validation mode come from tab 3. Inside each training set,
+“LOO only” and “LOO + MC report” select by inner LOO; the two Monte Carlo modes select by inner Monte Carlo splits.
+The held-out samples never influence any choice.</p>
+<div class="mw-tablewrap"><table class="mw-table mw-h-table"><thead><tr><th>Setting</th><th>Meaning</th></tr></thead><tbody><tr><td>Train size min / max</td><td>Range of training-set sizes. The maximum is at most the number of samples minus one, so at least one sample is left for testing.</td></tr><tr><td>Repeats</td><td>Random splits per training-set size.</td></tr><tr><td>Seed</td><td>Makes the sequence of splits reproducible.</td></tr></tbody></table></div>
+<p>Very small training sets are allowed so that the unstable region can be seen; some methods then fail for some
+splits. The shaded band is the 5–95 % range over the repeats and shows how much the result depends on which samples
+were drawn. For PLS and PCR, a second plot shows the selected number of latent variables.</p>
+<h3>Reading the curve</h3>
+<ul>
+  <li>A curve that still falls means the method would profit from more calibration samples.</li>
+  <li>A flat curve at a high error points to an unsuitable representation or method, not to too few data.</li>
+  <li>A low mean with a broad band means the result depends strongly on which samples are in the calibration set.</li>
+  <li>The best method for large training sets is not necessarily the best one for small sets.</li>
+</ul>
+<p class="mw-h-warn">This is the heaviest calculation of the workbench and it runs one step after another in the browser. Select only a few candidates and start with few repeats.</p>
+</section><section class="mw-h-sec" data-hsec="noise" data-for="noise" hidden><h3 class="mw-h-title">Noise robustness</h3>
+<p>The noise sweep tests how stable the calibration is when artificial noise is added to the spectra. For each noise
+level σ, Gaussian noise is added to the real and imaginary parts of the loaded spectra (before the representations are
+formed), and the whole calibration of tab 4 is repeated: representations, methods, validation mode, selection of the
+number of latent variables, EC and post-processing all come from tab 3. Each level is repeated with different random
+noise, and the plot shows the mean LOO error with its 5–95 % band.</p>
+<div class="mw-tablewrap"><table class="mw-table mw-h-table"><thead><tr><th>Setting</th><th>Meaning</th></tr></thead><tbody><tr><td>σ min, σ max, Steps</td><td>Range and number of noise levels, in the units of the spectra.</td></tr><tr><td>Log σ scale</td><td>Logarithmically spaced levels; usually preferable, because robustness is judged over orders of magnitude.</td></tr><tr><td>Repeats, Seed</td><td>Noise realisations per level, and the seed that makes them reproducible.</td></tr></tbody></table></div>
+<p>The <b>clean</b> error (σ = 0) is shown as a dotted line. The <b>estimated noise floor</b>, a vertical dashed line, is
+estimated from the high-wavenumber tail of the imaginary part; it helps to orient the plot but should not be
+over-interpreted for spectra with strong structure or baseline artefacts.</p>
+<p class="mw-h-warn">σ is a numerical perturbation amplitude, not a signal-to-noise ratio, and it is not transferable between files with different scales.</p>
+<p>A robust method is not necessarily the one with the lowest clean error: a method can be excellent at σ = 0 and
+degrade quickly, while another starts slightly higher and stays stable over a wider range. For CLS and MILS, robustness
+is governed by the geometry of the full spectral matrix; for PLS and PCR it also depends on how the selected number of
+latent variables reacts to the noise.</p>
+<p class="mw-h-tip">Run the clean analysis first, select a few promising combinations, try a short sweep with few repeats, then increase steps and repeats for the final comparison.</p>
+</section><section class="mw-h-sec" data-hsec="log" data-for="log" hidden><h3 class="mw-h-title">Log</h3>
+<p>The Log tab records what happened: loading, the settings of each run, progress, timings and any error messages with
+their full Python traceback. If something does not work as expected, the log usually says why. It is kept only while
+the page is open.</p>
+</section></div></div>
+  </div>
 </div>
 </section>
 
@@ -286,7 +465,7 @@ svg.mw-fig g.hb { cursor: pointer; } svg.mw-fig g.hb:hover text { fill: var(--in
   <p>Batch runs, the speed benchmark, the empirical preprocessing comparator, Excel export and figure export are in the <a href="mils-workbench.html">desktop program</a>, which is free <a href="https://doi.org/10.5281/zenodo.20728960" rel="noopener">on Zenodo</a> together with all data sets.</p>
   <p>A browser runs one calculation at a time, so long Monte-Carlo runs take longer here than on a desktop computer with several cores.</p>
 </section>
-<script src="assets/mils/app.js?v=d608ad65" defer></script>
+<script src="assets/mils/app.js?v=d299cab8" defer></script>
 
 </main>
 <footer class="site-foot">

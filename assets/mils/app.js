@@ -49,7 +49,17 @@
     if (name === "predict") drawPredict();
     if (name === "lc") drawLC();
     if (name === "noise") drawNoise();
+    if (name === "help") { showHelp(helpFor); } else helpFor = name;
   }
+  // help: opens at the section of the tab you came from, like the desktop program
+  let helpFor = "data";
+  function showHelp(tab) {
+    const secs = [...root.querySelectorAll("[data-hsec]")];
+    const s = secs.find((x) => x.dataset.hsec === tab || x.dataset.for === tab) || secs[0];
+    secs.forEach((x) => { x.hidden = x !== s; });
+    root.querySelectorAll("[data-help]").forEach((b) => b.setAttribute("aria-current", b.dataset.help === s.dataset.hsec ? "true" : "false"));
+  }
+  root.querySelectorAll("[data-help]").forEach((b) => b.addEventListener("click", () => showHelp(b.dataset.help)));
   root.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
 
   // ---------------------------------------------------------------- worker
