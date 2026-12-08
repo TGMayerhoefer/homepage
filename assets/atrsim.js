@@ -130,7 +130,7 @@
   // plotting into <svg viewBox="0 0 680 H">; x axis runs from high to low wavenumber
   function plot(svg, o) {
     var vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
-    var L = 62, R = o.right ? 58 : 22, Tm = 34, B = 44;
+    var L = 62, R = 58, Tm = 34, B = 44;   // same margins in every plot, so stacked plots share their x axis
     function X(v) { return L + (v - o.x0) / (o.x1 - o.x0) * (W - L - R); }
     function Y(v, a) { a = a || o; var y = Math.min(Math.max(v, a.y0 - (a.y1 - a.y0) * 0.02), a.y1 + (a.y1 - a.y0) * 0.02); return Tm + (a.y1 - y) / (a.y1 - a.y0) * (H - Tm - B); }
     var s = '', yt = ticks(o.y0, o.y1, 5), xt = ticks(o.x0, o.x1, 7), yf = tf(yt.st);
@@ -268,7 +268,7 @@
       }
     }
     var pk = peak(xs, aSel), pB = peak(xs, aT), deq = pk.y / pB.y, pT = p.cmp === 'beer' ? pB : peak(xs, aF);
-    stickyTop(); sizeSvg($('as-plot'), 300, 340); sizeSvg($('as-plot2'), 220, 230);
+    stickyTop(); sizeSvg($('as-plot'), 300, 340); sizeSvg($('as-plot2'), 220, 220 * 340 / 300);   // same scale as the upper plot
     lastDeq = deq;
     var aTs = aT.map(function (v) { return v * p.df; });   // ideal (Beer) transmission absorbance of the same film
     var bands = [], st = null;
