@@ -58,3 +58,53 @@
   dial.addEventListener('pointercancel', function () { drag = false; });
   set(parseFloat(sl.value));
 })();
+
+// From Molecules to Spectra 02: single damped harmonic oscillator.
+(function () {
+  var box = document.querySelector('[data-tu-osc]');
+  if (!box) return;
+  var D = {S: 300, g: 40, eb: 1.0, nu: 1000}, NU0 = 1000, LO = 600, HI = 1400;
+  var ids = {S: 'tu-S', g: 'tu-g', eb: 'tu-eb', nu: 'tu-nu'};
+  var el = {}; Object.keys(ids).forEach(function (k) { el[k] = document.getElementById(ids[k]); el[k + 'o'] = document.getElementById(ids[k] + '-o'); });
+  var L = 52, R = 448, T = 28, B = 168;
+  function eps(nu, S, g, eb) {
+    var a = NU0 * NU0 - nu * nu, b = g * nu, d = a * a + b * b;
+    return [eb + S * S * a / d, S * S * b / d];
+  }
+  function nice(lo, hi) {
+    var span = hi - lo || 1, step = Math.pow(10, Math.floor(Math.log10(span / 4))), m = span / 4 / step;
+    step *= m > 5 ? 10 : m > 2 ? 5 : m > 1 ? 2 : 1;
+    return [Math.floor(lo / step) * step, Math.ceil(hi / step) * step, step];
+  }
+  function fmt(v) { return (Math.abs(v) < 1e-9 ? 0 : v).toFixed(Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : 2).replace('-', '−'); }
+  function draw(svg, xs, ys, cls, base, nu, val) {
+    var lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
+    if (base !== null) { lo = Math.min(lo, base); hi = Math.max(hi, base); }
+    if (hi - lo < 1e-6) { lo -= 1; hi += 1; }
+    var n = nice(lo, hi), y0 = n[0], y1 = n[1], st = n[2];
+    var X = function (v) { return L + (v - LO) / (HI - LO) * (R - L); }, Y = function (v) { return B - (v - y0) / (y1 - y0) * (B - T); };
+    var s = '';
+    for (var v = y0; v <= y1 + st / 2; v += st) s += '<line class="grid" x1="' + L + '" x2="' + R + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/><text class="tick" x="' + (L - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + fmt(v) + '</text>';
+    for (var x = LO; x <= HI; x += 200) s += '<line class="grid" y1="' + T + '" y2="' + B + '" x1="' + X(x) + '" x2="' + X(x) + '"/><text class="tick" y="' + (B + 16) + '" x="' + X(x) + '" text-anchor="middle">' + x + '</text>';
+    if (base !== null) s += '<line class="bgl" x1="' + L + '" x2="' + R + '" y1="' + Y(base).toFixed(1) + '" y2="' + Y(base).toFixed(1) + '"/><text class="tick" x="' + (R - 4) + '" y="' + (Y(base) - 5).toFixed(1) + '" text-anchor="end">ε<tspan dy="3" font-size="9">b</tspan></text>';
+    s += '<rect class="frame" x="' + L + '" y="' + T + '" width="' + (R - L) + '" height="' + (B - T) + '"/>';
+    s += '<polyline class="' + cls + '" points="' + xs.map(function (x, i) { return X(x).toFixed(1) + ',' + Y(ys[i]).toFixed(1); }).join(' ') + '"/>';
+    s += '<line class="live-l" x1="' + X(nu) + '" x2="' + X(nu) + '" y1="' + T + '" y2="' + B + '"/><circle class="live-p" r="5" cx="' + X(nu).toFixed(1) + '" cy="' + Y(val).toFixed(1) + '"/>';
+    s += '<text class="tick" x="' + ((L + R) / 2) + '" y="' + (B + 30) + '" text-anchor="middle">Wavenumber / cm⁻¹</text>';
+    svg.querySelector('.plot').innerHTML = s;
+  }
+  function update() {
+    var S = +el.S.value, g = +el.g.value, eb = +el.eb.value, nu = +el.nu.value;
+    el.So.textContent = S + ' cm⁻¹'; el.go.textContent = g + ' cm⁻¹'; el.ebo.textContent = eb.toFixed(2); el.nuo.textContent = nu + ' cm⁻¹';
+    var xs = [], re = [], im = [];
+    for (var x = LO; x <= HI; x += 2) { var e = eps(x, S, g, eb); xs.push(x); re.push(e[0]); im.push(e[1]); }
+    var e0 = eps(nu, S, g, eb);
+    draw(document.getElementById('tu-re'), xs, re, 'c-re', eb, nu, e0[0]);
+    draw(document.getElementById('tu-im'), xs, im, 'c-im', null, nu, e0[1]);
+    document.getElementById('tu-er').textContent = e0[0].toFixed(3).replace('-', '−');
+    document.getElementById('tu-ei').textContent = e0[1].toFixed(3);
+  }
+  Object.keys(ids).forEach(function (k) { el[k].addEventListener('input', update); });
+  document.getElementById('tu-reset').addEventListener('click', function () { Object.keys(D).forEach(function (k) { el[k].value = D[k]; }); update(); });
+  update();
+})();
