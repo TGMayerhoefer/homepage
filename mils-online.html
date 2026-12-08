@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>MILS Calibration Workbench in your browser · Thomas G. Mayerhöfer</title>
+<meta name="description" content="Run the MILS Calibration Workbench in your web browser: load spectra, compare MILS, CLS, PLS, PCR and ridge across optical representations with leave-one-out and Monte-Carlo validation. Your data stay on your computer.">
+<meta http-equiv="content-language" content="en">
+<link rel="canonical" href="https://www.thomas-g-mayerhoefer.de/mils-online.html">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css?v=5dad62ea">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<meta name="application-name" content="Thomas G. Mayerhöfer">
+<meta property="og:site_name" content="Thomas G. Mayerhöfer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MILS Calibration Workbench in your browser · Thomas G. Mayerhöfer">
+<meta property="og:url" content="https://www.thomas-g-mayerhoefer.de/mils-online.html"><meta name="robots" content="noindex, nofollow">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <div class="brand-wrap"><a class="brand" href="./"><span class="brand-name">Thomas G. Mayerhöfer</span><span class="brand-tag">Infrared spectroscopy from wave optics and dispersion theory</span></a>
+    <p class="brand-affil"><a href="https://www.leibniz-ipht.de" rel="noopener">Leibniz IPHT</a> · Friedrich Schiller University Jena</p></div>
+    <nav class="nav" aria-label="Main"><ul><li><a href="./">Home</a></li><li><a href="field.html">The fragmented field</a></li><li><a href="theory.html">Theory</a></li><li><a href="chemometrics.html">Chemometrics</a></li><li><a href="research.html">Research</a></li><li><a href="books.html">Books</a></li><li><a href="software.html" aria-current="page">Software</a></li><li><a href="faq.html">FAQ</a></li><li><a href="perspectives.html">Perspectives</a></li><li><a href="media.html">Media</a></li><li><a href="about.html">About</a></li></ul></nav>
+  </div>
+  <div class="spectrum-rule" aria-hidden="true"></div>
+</header>
+<section class="hero hero-page" style="background-image:url('assets/img/banner-cuvette.jpg')">
+  <div class="wrap hero-inner">
+<header class="page-head"><p class="eyebrow"><a href="software.html">Software</a> · Runs in your browser</p>
+<h1>MILS Calibration Workbench in your browser</h1>
+<p class="lede">Load a set of spectra with known compositions and compare minimum-norm inverse least squares (MILS) with CLS, PLS, PCR and ridge regression, for the real part, the imaginary part and the complex refractive index. Nothing to install, and your data never leave your computer.</p>
+</header>
+  <p class="hero-caption">Background: the computed electric field of infrared light passing through a thin absorbing liquid between two window plates, as in a transmission cell. The wave weakens inside the liquid, and even the small reflections at the windows already change what the spectrum shows.</p>
+  </div>
+</section>
+<main class="wrap main">
+<style>
+.mw-app { margin: 1.4em 0 2em; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; position: relative; overflow: hidden; }
+.mw-app::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--spectrum); }
+@media (min-width: 1240px) { .mw-full { margin-inline: min(0px, calc((100% - min(1400px, 100vw - 48px)) / 2)); } }
+.mw-top { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 16px 18px 10px; }
+.mw-top h3 { margin: 0; font-size: 1.2rem; flex: 1 1 auto; }
+.mw-status { font-size: .9rem; color: var(--ink-soft); background: var(--surface-2); border-radius: 4px; padding: 8px 12px; margin: 0 18px 12px; min-height: 1.6em; }
+.mw-status[data-kind=err] { color: #ffb4a8; border-left: 3px solid var(--k); }
+.mw-status[data-kind=ok] { border-left: 3px solid #6fdc8c; }
+.mw-tabs { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid var(--rule); padding: 0 12px; }
+.mw-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--ink-soft); font: 500 .86rem/1 var(--f-mono); letter-spacing: .02em; padding: 12px 12px 10px; cursor: pointer; }
+.mw-tabs button[aria-selected=true] { color: var(--ink); border-bottom-color: var(--k); }
+.mw-tabs button:focus-visible { outline: 2px solid var(--n); outline-offset: -2px; }
+.mw-tabs button .no { color: var(--muted); margin-right: 5px; }
+.mw-panel { padding: 16px 18px 20px; }
+.mw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px 28px; align-items: start; }
+.mw-box { border: 1px solid var(--rule); border-radius: 5px; padding: 12px 14px; background: rgba(255,255,255,.015); }
+.mw-box h4 { margin: 0 0 8px; font: 500 .74rem/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.mw-box p.note { font-size: .84rem; color: var(--muted); margin: 6px 0 0; }
+.mw-row { display: grid; grid-template-columns: 11em 1fr; gap: 10px; align-items: center; margin: 7px 0; font-size: .9rem; color: var(--ink-soft); }
+.mw-row.off { opacity: .45; }
+.mw-app input[type=number], .mw-app select { background: var(--surface-2); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; padding: 5px 8px; font: .9rem var(--f-mono); width: 100%; max-width: 16em; }
+.mw-app input[type=file] { font-size: .85rem; color: var(--ink-soft); max-width: 100%; }
+.mw-app input[type=checkbox], .mw-app input[type=radio] { accent-color: var(--k); }
+.mw-chk { display: flex; gap: 8px; align-items: center; font-size: .9rem; color: var(--ink-soft); margin: 5px 0; }
+.mw-fname { font: .82rem var(--f-mono); color: var(--n); word-break: break-all; }
+.mw-ex { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.mw-ex .linkbtn { text-align: left; }
+pre.mw-sum { font: .8rem/1.45 var(--f-mono); color: var(--ink-soft); background: var(--surface-2); border-radius: 4px; padding: 10px 12px; max-height: 260px; overflow: auto; margin: 12px 0 0; white-space: pre; }
+.mw-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 0; }
+.mw-app button.button { padding: .5rem 1.1rem; border-radius: 6px; border: 0; background: var(--n); color: var(--bg); font: 600 .92rem var(--f-body); cursor: pointer; }
+.mw-app button.button:hover:not(:disabled), .mw-app button.button:focus-visible { background: var(--link); }
+.mw-app button.button:disabled, .mw-app .linkbtn:disabled { opacity: .4; cursor: default; }
+.mw-prog { display: flex; gap: 12px; align-items: center; margin: 12px 0 0; font: .82rem var(--f-mono); color: var(--ink-soft); }
+.mw-prog progress { flex: 0 0 220px; accent-color: var(--k); height: 10px; }
+.mw-tablewrap { overflow-x: auto; margin: 0 0 14px; }
+table.mw-table { border-collapse: collapse; width: 100%; font-size: .84rem; }
+.mw-table th, .mw-table td { padding: 6px 9px; border-bottom: 1px solid var(--rule); text-align: left; white-space: nowrap; }
+.mw-table th { font: 500 .72rem/1.3 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.mw-table td.num { font-family: var(--f-mono); text-align: right; }
+.mw-table td.best { color: #6fdc8c; }
+.mw-table tbody tr[data-i] { cursor: pointer; }
+.mw-table tbody tr[data-i]:hover { background: var(--surface-2); }
+.mw-table tbody tr[aria-selected=true] { background: rgba(255,107,61,.12); box-shadow: inset 3px 0 0 var(--k); }
+.mw-table td.mw-empty { color: var(--muted); text-align: center; padding: 18px; white-space: normal; }
+.mw-plots { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 12px 20px; }
+@media (max-width: 520px) { .mw-plots { grid-template-columns: 1fr; } .mw-row { grid-template-columns: 1fr; gap: 2px; } }
+.mw-sel { font: .85rem var(--f-mono); color: var(--ink); margin: 4px 0 8px; }
+svg.mw-fig { width: 100%; height: auto; display: block; background: var(--bg); border-radius: 4px; }
+svg.mw-fig .tick, svg.mw-fig .lab, svg.mw-fig .key { fill: var(--ink-soft); font: 11px var(--f-body); }
+svg.mw-fig .lab { font-size: 12px; }
+svg.mw-fig .ttl { fill: var(--ink); font: 500 12.5px var(--f-body); }
+svg.mw-fig .ax { stroke: var(--muted); } svg.mw-fig .grid { stroke: var(--rule); stroke-width: .7; }
+svg.mw-fig .diag { stroke: var(--muted); stroke-dasharray: 5 4; }
+#mw-bar { grid-column: 1 / -1; }
+svg.mw-fig g.hb { cursor: pointer; } svg.mw-fig g.hb:hover text { fill: var(--ink); }
+.mw-log { font: .78rem/1.5 var(--f-mono); color: var(--ink-soft); background: var(--bg); border-radius: 4px; padding: 10px 12px; height: 340px; overflow: auto; }
+.mw-log .err { color: #ffb4a8; white-space: pre-wrap; }
+.mw-gate { padding: 26px 18px 28px; text-align: center; }
+.mw-gate p { color: var(--ink-soft); max-width: 60ch; margin: 0 auto 14px; font-size: .95rem; }
+.mw-app:not(.mw-started) .mw-tabs, .mw-app:not(.mw-started) .mw-panel, .mw-app:not(.mw-started) .mw-status { display: none; }
+.mw-app.mw-started .mw-gate { display: none; }
+.mw-app:not(.mw-ready) [data-needs-ready] { opacity: .4; pointer-events: none; }
+.mw-seg { display: inline-flex; gap: 14px; font-size: .9rem; color: var(--ink-soft); margin: 0 0 8px; flex-wrap: wrap; }
+.mw-key { font-size: .85rem; color: var(--muted); margin: 6px 0 0; }
+.mw-vp { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.mw-drop { border: 1px dashed var(--rule); border-radius: 5px; padding: 8px 10px; margin: 6px 0; transition: border-color .15s, background .15s; }
+.mw-drop.mw-over { border-color: var(--k); background: rgba(255,107,61,.08); }
+.mw-drop .hint { display: block; font-size: .8rem; color: var(--muted); margin-top: 3px; }
+.mw-app details.mw-paste { margin: 6px 0 0; font-size: .86rem; color: var(--ink-soft); }
+.mw-app details.mw-paste summary { cursor: pointer; color: var(--n); }
+.mw-app textarea { width: 100%; min-height: 110px; margin: 6px 0 4px; background: var(--surface-2); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 8px; font: .78rem/1.4 var(--f-mono); resize: vertical; box-sizing: border-box; }
+.mw-lgs { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .82rem; color: var(--ink-soft); margin: 6px 0 0; }
+.mw-lg { display: inline-flex; align-items: center; gap: 6px; }
+.mw-ctl { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: end; }
+.mw-ctl label.f { display: flex; flex-direction: column; gap: 3px; font-size: .82rem; color: var(--muted); }
+.mw-ctl label.f input, .mw-ctl label.f select { width: 9em; }
+.mw-disp { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin: 12px 0 8px; font-size: .88rem; color: var(--ink-soft); }
+.mw-disp select { width: auto !important; }
+#mw-comp-row.off { opacity: .45; }
+#mw-model-meta { font: .8rem/1.45 var(--f-mono); color: var(--ink-soft); margin: 8px 0 0; }
+</style>
+
+
+<section class="prose" id="about-app">
+  <p>This page runs the same calculation code as the desktop <a href="mils-workbench.html">MILS Calibration Workbench</a> (version 0.40.20, <a href="https://doi.org/10.5281/zenodo.20728960" rel="noopener">on Zenodo</a>), which accompanies the paper <a href="https://doi.org/10.1021/acs.analchem.6c04207" rel="noopener">on MILS in Analytical Chemistry</a>. The Python modules are unchanged; they run inside your browser, compiled to WebAssembly. Only the user interface is new. For the same data and settings, the numbers agree with the desktop program.</p>
+  <p>The files you load are read by your browser and are not uploaded anywhere. The first start downloads the calculation engine (about 36 MB); your browser keeps it for later visits.</p>
+</section>
+
+<section class="mw-full" id="workbench" aria-label="MILS Calibration Workbench">
+<div class="mw-app" data-milsweb data-ver="d608ad65" data-base="assets/mils/">
+  <div class="mw-top"><h3>MILS Calibration Workbench</h3></div>
+  <div class="mw-gate">
+    <p>Press the button to start the workbench. It loads Python, NumPy and SciPy into this page, which takes a few seconds on a fast connection.</p>
+    <button class="button" type="button" id="mw-start">Start the workbench</button>
+  </div>
+  <p class="mw-status" id="mw-status" aria-live="polite"></p>
+  <div class="mw-tabs" role="tablist" aria-label="Workbench steps"><button type="button" role="tab" data-tab="data" aria-controls="mw-p-data"><span class=no>1</span>Data</button><button type="button" role="tab" data-tab="spectra" aria-controls="mw-p-spectra"><span class=no>2</span>Spectra</button><button type="button" role="tab" data-tab="settings" aria-controls="mw-p-settings"><span class=no>3</span>Methods & validation</button><button type="button" role="tab" data-tab="results" aria-controls="mw-p-results"><span class=no>4</span>Run & results</button><button type="button" role="tab" data-tab="predict" aria-controls="mw-p-predict"><span class=no>5</span>Predict</button><button type="button" role="tab" data-tab="lc" aria-controls="mw-p-lc"><span class=no>6</span>Learning curve</button><button type="button" role="tab" data-tab="noise" aria-controls="mw-p-noise"><span class=no>7</span>Noise robustness</button><button type="button" role="tab" data-tab="log" aria-controls="mw-p-log">Log</button></div>
+
+  <div class="mw-panel" data-panel="data" id="mw-p-data" role="tabpanel">
+    <div class="mw-grid">
+      <div class="mw-box" data-needs-ready>
+        <h4>Try an example</h4>
+        <div class="mw-ex"><button class="linkbtn" type="button" data-example="{&quot;label&quot;: &quot;Benzene\u2013toluene, complex refractive index (11 mixtures)&quot;, &quot;spec&quot;: &quot;jj.txt&quot;}">Benzene–toluene, complex refractive index (11 mixtures)</button><button class="linkbtn" type="button" data-example="{&quot;label&quot;: &quot;Benzene\u2013cyclohexane, complex refractive index (11 mixtures)&quot;, &quot;spec&quot;: &quot;jjBC.txt&quot;}">Benzene–cyclohexane, complex refractive index (11 mixtures)</button><button class="linkbtn" type="button" data-example="{&quot;label&quot;: &quot;Benzene\u2013CCl\u2084, complex refractive index (11 mixtures)&quot;, &quot;spec&quot;: &quot;JJBCCl4.txt&quot;}">Benzene–CCl₄, complex refractive index (11 mixtures)</button><button class="linkbtn" type="button" data-example="{&quot;label&quot;: &quot;Benzene\u2013toluene, absorbance only, complex via Kramers\u2013Kronig&quot;, &quot;spec&quot;: &quot;C.txt&quot;, &quot;mode&quot;: &quot;Imag-only + FFT-KK&quot;}">Benzene–toluene, absorbance only, complex via Kramers–Kronig</button><button class="linkbtn" type="button" data-example="{&quot;label&quot;: &quot;Synthetic ternary mixtures, Lorentz\u2013Lorenz (21 samples)&quot;, &quot;spec&quot;: &quot;ternary_LL_spectra.txt&quot;, &quot;comp&quot;: &quot;ternary_LL_compositions.txt&quot;, &quot;compLabel&quot;: &quot;ternary_LL_compositions.dat&quot;}">Synthetic ternary mixtures, Lorentz–Lorenz (21 samples)</button></div>
+        <p class="note">The data sets of the MILS paper, from the Zenodo package.</p>
+      </div>
+      <div class="mw-box">
+        <h4>Or load your own spectra</h4>
+        <div class="mw-drop" data-drop="mw-spec"><input type="file" id="mw-spec" accept=".dat,.txt,.csv,.tsv" data-needs-ready><span class="hint">or drop the file here</span><span class="mw-fname" id="mw-spec-name"></span></div><details class="mw-paste"><summary>…or paste the file contents</summary><textarea id="mw-spec-paste" spellcheck="false" aria-label="Paste the spectral file"></textarea><button class="linkbtn" type="button" id="mw-spec-paste-use" data-needs-ready>Use the pasted text</button></details>
+        <div class="mw-row"><label for="mw-mode">Data mode</label><select id="mw-mode"><option>Complex spectra</option><option>Imag-only + FFT-KK</option></select></div>
+        <div class="mw-row"><label for="mw-kk">KK offset / n∞</label><input type="number" id="mw-kk" value="1.45" step="0.01"></div>
+        <p class="note">Text file: first column wavenumber, one column per sample. Complex values may be written as <code>1.51+0.0057j</code> or in Mathematica notation (<code>1.51+0.0057*I</code>). Tab, comma, semicolon or space separated. With “Imag-only + FFT-KK”, real spectra (for example absorbance) are made complex by a Kramers–Kronig transform.</p>
+      </div>
+      <div class="mw-box">
+        <h4>Composition</h4>
+        <label class="mw-chk"><input type="radio" name="mw-cmode" id="mw-comp-auto" value="auto" checked> Automatic binary series (0, 0.1, … 1 for 11 samples)</label>
+        <label class="mw-chk"><input type="radio" name="mw-cmode" id="mw-comp-file" value="file"> Composition file</label>
+        <div id="mw-comp-row"><div class="mw-drop" data-drop="mw-comp"><input type="file" id="mw-comp" accept=".dat,.txt,.csv,.tsv" data-needs-ready><span class="hint">or drop the file here</span><span class="mw-fname" id="mw-comp-name"></span></div><details class="mw-paste"><summary>…or paste the file contents</summary><textarea id="mw-comp-paste" spellcheck="false" aria-label="Paste the composition file"></textarea><button class="linkbtn" type="button" id="mw-comp-paste-use" data-needs-ready>Use the pasted text</button></details></div>
+        <p class="note">One row per sample, one column per component; an optional header line gives the component names.</p>
+        <h4 style="margin-top:14px">Wavenumber grid</h4>
+        <div class="mw-row"><label for="mw-numin">ν min / cm⁻¹</label><input type="number" id="mw-numin" value="400" step="0.1"></div>
+        <div class="mw-row"><label for="mw-numax">ν max / cm⁻¹</label><input type="number" id="mw-numax" value="4000" step="0.1"></div>
+        <div class="mw-row"><label for="mw-dnu">Δν / cm⁻¹</label><input type="number" id="mw-dnu" value="0.5" min="0.01" max="100" step="0.01"></div>
+        <div class="mw-btns"><button class="linkbtn" type="button" id="mw-reload" data-needs-ready>Reload data with these settings</button></div>
+      </div>
+    </div>
+    <pre class="mw-sum" id="mw-summary">No data loaded yet.</pre>
+  </div>
+
+  <div class="mw-panel" data-panel="spectra" id="mw-p-spectra" role="tabpanel" hidden>
+    <div class="mw-seg"><label><input type="radio" name="mw-part" value="re"> Real part</label><label><input type="radio" name="mw-part" value="im" checked> Imaginary part</label><label><input type="checkbox" id="mw-xrev" checked> Wavenumber decreasing to the right</label></div>
+    <svg class="mw-fig" id="mw-specplot" viewBox="0 0 640 340" role="img" aria-label="Loaded spectra, coloured by composition"></svg>
+    <p class="mw-key" id="mw-spec-key">Load data first.</p>
+  </div>
+
+  <div class="mw-panel" data-panel="settings" id="mw-p-settings" role="tabpanel" hidden>
+    <div class="mw-grid">
+      <div class="mw-box"><h4>Representations</h4><div id="mw-ch"></div>
+        <h4 style="margin-top:14px">Methods</h4><div id="mw-me"></div></div>
+      <div class="mw-box"><h4>Options</h4>
+        <label class="mw-chk"><input type="checkbox" id="mw-ec"> Error correction (EC) where applicable</label>
+        <div class="mw-row"><label for="mw-post">Post-processing</label><select id="mw-post"></select></div>
+        <div class="mw-row"><label for="mw-metric">Error metric</label><select id="mw-metric"><option>MAE</option><option>RMSE</option></select></div>
+        <div class="mw-row"><label for="mw-maxlv">Max LVs (PLS, PCR)</label><input type="number" id="mw-maxlv" value="6" min="1" max="50" step="1"></div>
+        <p class="note">Post-processing: Raw keeps the predictions, Closure divides each row by its sum, Simplex projects onto non-negative fractions that add up to one.</p>
+      </div>
+      <div class="mw-box"><h4>Validation</h4>
+        <div class="mw-row"><label for="mw-val">Mode</label><select id="mw-val"></select></div>
+        <p class="note" id="mw-val-desc"></p>
+        <div id="mw-outer">
+          <div class="mw-row"><span>Presets</span><span class="mw-vp"><button class="linkbtn" type="button" data-vpreset="Quick">Quick</button><button class="linkbtn" type="button" data-vpreset="Standard">Standard</button><button class="linkbtn" type="button" data-vpreset="Thorough">Thorough</button></span></div>
+          <div class="mw-row"><label for="mw-mc-splits">MC splits</label><input type="number" id="mw-mc-splits" value="100" min="1" max="10000" step="1"></div>
+          <div class="mw-row"><label for="mw-mc-train">Train samples per split</label><input type="number" id="mw-mc-train" value="8" min="2" max="1000" step="1"></div>
+          <div class="mw-row"><label for="mw-mc-seed">Seed</label><input type="number" id="mw-mc-seed" value="97531" min="0" max="999999" step="1"></div>
+        </div>
+        <div id="mw-inner">
+          <div class="mw-row"><label for="mw-in-splits">Inner LOO splits</label><input type="number" id="mw-in-splits" value="20" min="1" max="1000" step="1"></div>
+          <div class="mw-row"><label for="mw-in-seed">Inner seed</label><input type="number" id="mw-in-seed" value="12345" min="0" max="999999" step="1"></div>
+        </div>
+        <p class="note">Monte-Carlo modes repeat the whole calibration many times and run one after another in the browser. Fully nested MC with 100 splits takes a few minutes for all methods and representations.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="mw-panel" data-panel="results" id="mw-p-results" role="tabpanel" hidden>
+    <div class="mw-btns"><button class="button" type="button" id="mw-run" data-needs-ready>Run</button><button class="linkbtn" type="button" id="mw-stop" data-stop="run" disabled>Stop</button>
+      <span id="mw-dl" hidden><button class="linkbtn" type="button" id="mw-dl-table">Results table (CSV)</button> <button class="linkbtn" type="button" id="mw-dl-pred">Predictions of selected row (CSV)</button> <button class="linkbtn" type="button" id="mw-dl-coef">Coefficients of selected row (CSV)</button> <button class="linkbtn" type="button" id="mw-savemodel">Use selected row for prediction (tab 5)</button></span></div>
+    <div class="mw-prog" id="mw-prog" hidden><progress id="mw-prog-bar" value="0" max="1"></progress><span id="mw-prog-txt"></span></div>
+    <div class="mw-tablewrap" style="margin-top:14px"><table class="mw-table" id="mw-table"><thead><tr><th>Representation</th><th>Method</th><th>EC</th><th>k / LV</th><th>LOO MAE</th><th>LOO RMSE</th><th>LOO R²</th><th>Closure MAE</th><th>MC mean MAE</th><th>MC SD</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    <p class="mw-sel" id="mw-sel"></p>
+    <div class="mw-plots">
+      <svg class="mw-fig" id="mw-bar" viewBox="0 0 640 300" role="img" aria-label="Comparison of all results"></svg>
+      <svg class="mw-fig" id="mw-pred" viewBox="0 0 640 300" role="img" aria-label="Predicted versus reference composition"></svg>
+      <svg class="mw-fig" id="mw-coef" viewBox="0 0 640 300" role="img" aria-label="Regression coefficients"></svg>
+      <svg class="mw-fig" id="mw-lv" viewBox="0 0 640 300" role="img" aria-label="Error versus number of latent variables"></svg>
+      <svg class="mw-fig" id="mw-mc" viewBox="0 0 640 300" role="img" aria-label="Distribution of Monte-Carlo split errors"></svg>
+    </div>
+  </div>
+
+  <div class="mw-panel" data-panel="predict" id="mw-p-predict" role="tabpanel" hidden>
+    <div class="mw-grid">
+      <div class="mw-box"><h4>Model</h4>
+        <div class="mw-row"><label for="mw-model-sel">Model</label><select id="mw-model-sel" style="max-width:none"></select></div>
+        <p id="mw-model-meta"></p>
+        <div class="mw-btns" id="mw-model-dl" hidden><button class="linkbtn" type="button" id="mw-dl-mjson">Save model .json</button><button class="linkbtn" type="button" id="mw-dl-mnpz">Save model .npz</button></div>
+        <p class="note">A model is the selected result of tab 4, fitted once more on all calibration samples, exactly as “Save selected model…” does in the desktop program. The two files can be used in the desktop Predict tab and loaded here again.</p>
+        <h4 style="margin-top:14px">Or load a model saved by the desktop program</h4>
+        <div class="mw-drop" data-drop="mw-model"><input type="file" id="mw-model" accept=".json,.npz" multiple data-needs-ready><span class="hint">or drop the files here</span><span class="mw-fname" id="mw-model-name"></span></div>
+        <p class="note">Choose or drop both files of the model, the .json and the .npz with the same name.</p>
+      </div>
+      <div class="mw-box"><h4>New spectra (unknowns)</h4>
+        <div class="mw-drop" data-drop="mw-pspec"><input type="file" id="mw-pspec" accept=".dat,.txt,.csv,.tsv" data-needs-ready><span class="hint">or drop the file here</span><span class="mw-fname" id="mw-pspec-name"></span></div><details class="mw-paste"><summary>…or paste the file contents</summary><textarea id="mw-pspec-paste" spellcheck="false" aria-label="Paste the spectra of the unknowns"></textarea><button class="linkbtn" type="button" id="mw-pspec-paste-use" data-needs-ready>Use the pasted text</button></details>
+        <div class="mw-row"><label for="mw-puse">Or use</label><select id="mw-puse" style="max-width:none" data-needs-ready><option value="">choose …</option><option value="train">the loaded calibration spectra</option><option value="{&quot;spec&quot;: &quot;jj.txt&quot;, &quot;label&quot;: &quot;Benzene\u2013toluene, complex refractive index (11 mixtures)&quot;}">example: Benzene–toluene, complex refractive index (11 mixtures)</option><option value="{&quot;spec&quot;: &quot;jjBC.txt&quot;, &quot;label&quot;: &quot;Benzene\u2013cyclohexane, complex refractive index (11 mixtures)&quot;}">example: Benzene–cyclohexane, complex refractive index (11 mixtures)</option><option value="{&quot;spec&quot;: &quot;JJBCCl4.txt&quot;, &quot;label&quot;: &quot;Benzene\u2013CCl\u2084, complex refractive index (11 mixtures)&quot;}">example: Benzene–CCl₄, complex refractive index (11 mixtures)</option><option value="{&quot;spec&quot;: &quot;C.txt&quot;, &quot;label&quot;: &quot;Benzene\u2013toluene, absorbance only, complex via Kramers\u2013Kronig&quot;}">example: Benzene–toluene, absorbance only, complex via Kramers–Kronig</option><option value="{&quot;spec&quot;: &quot;ternary_LL_spectra.txt&quot;, &quot;label&quot;: &quot;Synthetic ternary mixtures, Lorentz\u2013Lorenz (21 samples)&quot;}">example: Synthetic ternary mixtures, Lorentz–Lorenz (21 samples)</option></select></div>
+        <p class="note">Same file format as the calibration data. The spectra are read as complex spectra on the model’s wavenumber grid, as in the desktop program.</p>
+        <div class="mw-row"><label for="mw-ppost">Post-processing</label><select id="mw-ppost"><option>Raw</option><option selected>Closure</option><option>Simplex</option></select></div>
+        <div class="mw-btns"><button class="button" type="button" id="mw-predict" data-needs-ready>Predict</button><button class="linkbtn" type="button" id="mw-dl-ptable" hidden>Predictions (CSV)</button></div>
+      </div>
+    </div>
+    <div class="mw-tablewrap" style="margin-top:16px"><table class="mw-table" id="mw-ptable"></table></div>
+    <svg class="mw-fig" id="mw-pplot" viewBox="0 0 640 260" role="img" aria-label="Predicted composition of each sample"></svg>
+  </div>
+
+  <div class="mw-panel" data-panel="lc" id="mw-p-lc" role="tabpanel" hidden>
+    <p class="note mw-key" style="margin-top:0">For each training-set size, the samples are split at random into a training and a test set, many times. Each method selects its number of latent variables on the training samples alone (with the validation mode of tab 3), is fitted, and predicts the held-out test samples. Methods, representations, post-processing and EC come from tab 3. This is the heaviest calculation of the workbench: for 21 samples, three methods, three representations and 10 repeats it takes about nine minutes in the browser, so start with fewer repeats or a narrower size range.</p>
+    <div class="mw-ctl">
+      <label class="f">Train size min<input type="number" id="mw-lc-min" value="2" min="2" max="9999" step="1"></label>
+      <label class="f">Train size max<input type="number" id="mw-lc-max" value="10" min="2" max="9999" step="1"></label>
+      <label class="f">Repeats<input type="number" id="mw-lc-rep" value="20" min="1" max="10000" step="1"></label>
+      <label class="f">Seed<input type="number" id="mw-lc-seed" value="42" min="0" max="2147483647" step="1"></label>
+      <span class="mw-btns" style="margin:0"><button class="button" type="button" id="mw-lc-run" data-needs-ready>Compute learning curve</button><button class="linkbtn" type="button" data-stop="lc" disabled>Stop</button><button class="linkbtn" type="button" id="mw-dl-lc" hidden>Curves (CSV)</button></span>
+    </div>
+    <div class="mw-prog" id="mw-lc-prog" hidden><progress id="mw-lc-prog-bar" value="0" max="100"></progress><span id="mw-lc-prog-txt"></span></div>
+    <div class="mw-disp"><label><input type="checkbox" id="mw-lc-band" checked> Show 5–95 % band</label><label><input type="checkbox" id="mw-lc-logy"> Log y-axis</label>
+      <label>Representation <select id="mw-lc-ch"><option>All</option></select></label><label>Method <select id="mw-lc-me"><option>All</option></select></label></div>
+    <svg class="mw-fig" id="mw-lcplot" viewBox="0 0 640 340" role="img" aria-label="Learning curves"></svg>
+    <div class="mw-lgs" id="mw-lc-key"></div>
+    <svg class="mw-fig" id="mw-lcsel" viewBox="0 0 640 260" role="img" aria-label="Selected number of latent variables versus training set size" style="margin-top:14px" hidden></svg>
+  </div>
+
+  <div class="mw-panel" data-panel="noise" id="mw-p-noise" role="tabpanel" hidden>
+    <p class="note mw-key" style="margin-top:0">For each noise level σ, Gaussian noise is added to the real and imaginary parts of the spectra, and the whole calibration of tab 4 is repeated (methods, representations, validation, latent-variable selection, EC and post-processing from tab 3), several times with different noise. Each run is a full calibration, so this takes a while.</p>
+    <div class="mw-ctl">
+      <label class="f">σ min<input type="number" id="mw-nz-smin" value="0.00001" min="0" max="100" step="any"></label>
+      <label class="f">σ max<input type="number" id="mw-nz-smax" value="0.05" min="0" max="100" step="any"></label>
+      <label class="f">Steps<input type="number" id="mw-nz-steps" value="12" min="2" max="200" step="1"></label>
+      <label class="f">Repeats<input type="number" id="mw-nz-rep" value="5" min="1" max="1000" step="1"></label>
+      <label class="f">Seed<input type="number" id="mw-nz-seed" value="42" min="0" max="2147483647" step="1"></label>
+      <label class="mw-chk"><input type="checkbox" id="mw-nz-log" checked> Log σ scale</label>
+      <span class="mw-btns" style="margin:0"><button class="button" type="button" id="mw-nz-run" data-needs-ready>Run noise sweep</button><button class="linkbtn" type="button" data-stop="noise" disabled>Stop</button><button class="linkbtn" type="button" id="mw-dl-nz" hidden>Curves (CSV)</button></span>
+    </div>
+    <div class="mw-prog" id="mw-nz-prog" hidden><progress id="mw-nz-prog-bar" value="0" max="100"></progress><span id="mw-nz-prog-txt"></span></div>
+    <div class="mw-disp"><label><input type="checkbox" id="mw-nz-band" checked> Show 5–95 % band</label><label><input type="checkbox" id="mw-nz-logy"> Log MAE axis</label><label><input type="checkbox" id="mw-nz-floor" checked> Show estimated noise floor</label><label><input type="checkbox" id="mw-nz-clean" checked> Show clean MAE (σ = 0)</label>
+      <label>Representation <select id="mw-nz-ch"><option>All</option></select></label><label>Method <select id="mw-nz-me"><option>All</option></select></label></div>
+    <svg class="mw-fig" id="mw-nzplot" viewBox="0 0 640 340" role="img" aria-label="Error versus added noise"></svg>
+    <div class="mw-lgs" id="mw-nz-key"></div>
+  </div>
+
+  <div class="mw-panel" data-panel="log" id="mw-p-log" role="tabpanel" hidden>
+    <div class="mw-log" id="mw-log" role="log"></div>
+  </div>
+</div>
+</section>
+
+<section class="prose" id="notes">
+  <h2>What this version does, and what it leaves to the desktop program</h2>
+  <p>This browser version covers the main workflow: loading data, choosing representations, methods and validation, running, and inspecting the results with predictions, regression coefficients, the error along the latent variables and the Monte-Carlo distribution. A result can be kept as a model and used to predict unknown samples; the model files are the same as those of the desktop program, in both directions. Learning curves and noise-robustness sweeps use the desktop program’s own routines. Results can be saved as CSV files.</p>
+  <p>Batch runs, the speed benchmark, the empirical preprocessing comparator, Excel export and figure export are in the <a href="mils-workbench.html">desktop program</a>, which is free <a href="https://doi.org/10.5281/zenodo.20728960" rel="noopener">on Zenodo</a> together with all data sets.</p>
+  <p>A browser runs one calculation at a time, so long Monte-Carlo runs take longer here than on a desktop computer with several cores.</p>
+</section>
+<script src="assets/mils/app.js?v=d608ad65" defer></script>
+
+</main>
+<footer class="site-foot">
+  <div class="spectrum-rule" aria-hidden="true"></div>
+  <div class="wrap foot-inner">
+    <p>PD Dr. Thomas G. Mayerhöfer · <a href="https://www.leibniz-ipht.de" rel="noopener">Leibniz Institute of Photonic Technology</a> and Friedrich Schiller University, Jena</p>
+    <p><a href="about.html#contact">Contact</a> · <a href="https://orcid.org/0000-0001-9396-7365" rel="me noopener">ORCID</a> · <a href="https://scholar.google.com/citations?user=q7iMV-MAAAAJ" rel="me noopener">Google Scholar</a> · <a href="https://www.researchgate.net/profile/Thomas-Mayerhoefer" rel="me noopener">ResearchGate</a> · <a href="https://www.linkedin.com/in/thomas-mayerh%C3%B6fer-45419b243/" rel="me noopener">LinkedIn</a> · <a href="https://www.leibniz-ipht.de/en/author/1566/" rel="me noopener">Leibniz IPHT</a> · <a href="impressum.html">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>
+  </div>
+</footer>
+<script src="assets/site.js?v=6fd231da" defer></script>
+<script data-goatcounter="https://mayerhoefer.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
