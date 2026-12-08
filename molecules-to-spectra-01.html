@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Tutorial 01: What Does a Molecule Actually Absorb? · Thomas G. Mayerhöfer</title>
+<meta name="description" content="Beyond Absorbance, From Molecules to Spectra, Tutorial 01: the electric-dipole interaction, transition moments and the squared-cosine relationship, and why molecular excitation is not yet a theory of infrared absorbance.">
+<meta http-equiv="content-language" content="en">
+<link rel="canonical" href="https://www.thomas-g-mayerhoefer.de/molecules-to-spectra-01.html">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css?v=5dad62ea">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<meta name="application-name" content="Thomas G. Mayerhöfer">
+<meta property="og:site_name" content="Thomas G. Mayerhöfer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tutorial 01: What Does a Molecule Actually Absorb? · Thomas G. Mayerhöfer">
+<meta property="og:url" content="https://www.thomas-g-mayerhoefer.de/molecules-to-spectra-01.html">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <div class="brand-wrap"><a class="brand" href="./"><span class="brand-name">Thomas G. Mayerhöfer</span><span class="brand-tag">Infrared spectroscopy from wave optics and dispersion theory</span></a>
+    <p class="brand-affil"><a href="https://www.leibniz-ipht.de" rel="noopener">Leibniz IPHT</a> · Friedrich Schiller University Jena</p></div>
+    <nav class="nav" aria-label="Main"><ul><li><a href="./">Home</a></li><li><a href="field.html">The fragmented field</a></li><li><a href="theory.html">Theory</a></li><li><a href="chemometrics.html">Chemometrics</a></li><li><a href="research.html">Research</a></li><li><a href="books.html">Books &amp; software</a></li><li><a href="faq.html">FAQ</a></li><li><a href="perspectives.html" aria-current="page">Perspectives</a></li><li><a href="media.html">Media</a></li><li><a href="about.html">About</a></li></ul></nav>
+  </div>
+  <div class="spectrum-rule" aria-hidden="true"></div>
+</header>
+<section class="hero hero-page" style="background-image:url('assets/img/banner-slab.jpg')">
+  <div class="wrap hero-inner">
+<header class="page-head"><nav class="ba-sub" aria-label="Beyond Absorbance"><a href="perspectives.html">Perspectives</a><a href="tutorials.html">Tutorials</a></nav><p class="eyebrow">Beyond Absorbance · From Molecules to Spectra · Part I — From the molecule to the material</p>
+<h1>What Does a Molecule Actually Absorb?</h1>
+<p class="pv-tag">Why a molecular transition probability is not yet a theory of infrared absorbance.</p>
+<p class="pv-byline">Thomas G. Mayerhöfer</p>
+<ul class="pv-meta"><li><b>Tutorial</b> 01</li><li><b>Published</b> <time datetime="2026-12-08">8 December 2026</time></li><li><b>Version</b> 1.0</li><li><b>Permanent address</b> molecules-to-spectra-01.html</li><li><a href="#cite">How to cite</a></li></ul>
+<nav class="toc" aria-label="On this page"><a href="#start">A familiar starting point</a><a href="#field">The molecule and the field</a><a href="#demo">Try it</a><a href="#rotate">Rotating the molecule</a><a href="#many">From one molecule to many</a><a href="#missing">What is missing</a><a href="#validity">Map of validity</a><a href="#lesson">The central lesson</a><a href="#next">Where next</a></nav>
+</header>
+  <p class="hero-caption">Background: the computed electric field when infrared light enters a weakly absorbing plate of high refractive index. Inside the plate the wave is refracted and slowly attenuated, and the partial reflections at both surfaces interfere.</p>
+  </div>
+</section>
+<main class="wrap main">
+<style>
+.pv-motto { font: italic 400 1.25rem/1.5 var(--f-display); color: var(--ink); border-left: 3px solid; border-image: var(--spectrum) 1; padding: 4px 0 4px 18px; margin: 1.6em 0; max-width: 60ch; }
+.pv-tag { font: italic 400 1.15rem/1.4 var(--f-display); color: var(--ink-soft); margin: -.2em 0 .8em; }
+.pv-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font: .8rem/1.5 var(--f-mono); color: var(--muted); margin: 1em 0 0; padding: 0; list-style: none; }
+.pv-meta b { color: var(--ink-soft); font-weight: 500; }
+.pv-byline { font-size: 1rem; color: var(--ink-soft); margin: .4em 0 0; }
+.eq { display: flex; align-items: center; gap: 12px; overflow-x: auto; overflow-y: hidden; margin: 1em 0; padding: 2px 0; }
+.eq .katex-display { margin: 0; flex: 1; }
+.eqno { font: .85rem var(--f-mono); color: var(--muted); }
+.katex { font-size: 1.08em; color: var(--ink); }
+.prose .katex { white-space: nowrap; }
+.pv-tech { margin: 1.6em 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.pv-tech > summary { cursor: pointer; list-style: none; padding: 14px 44px 14px 18px; position: relative; font: 500 1.08rem/1.35 var(--f-display); }
+.pv-tech > summary::-webkit-details-marker { display: none; }
+.pv-tech > summary::after { content: "+"; position: absolute; right: 16px; top: 10px; font: 400 1.4rem var(--f-mono); color: var(--k); }
+.pv-tech[open] > summary::after { content: "−"; }
+.pv-tech > summary span { display: block; font: .78rem/1.4 var(--f-mono); color: var(--muted); letter-spacing: .04em; margin-top: 2px; }
+.pv-tech .tb { padding: 0 18px 12px; border-top: 1px solid var(--rule); }
+.pv-calc { margin: 1.6em 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 18px 18px 14px; position: relative; overflow: hidden; }
+.pv-calc::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--spectrum); }
+.pv-calc h3 { margin: 0 0 .2em; font-size: 1.2rem; }
+.pv-calc .hint { font-size: .88rem; color: var(--muted); margin: 0 0 12px; }
+.pv-sl { display: grid; grid-template-columns: 6.5em 1fr 3.6em; gap: 12px; align-items: center; margin: 8px 0; }
+.pv-sl label { font: .9rem var(--f-mono); color: var(--ink-soft); }
+.pv-sl output { font: 500 1rem var(--f-mono); color: var(--ink); text-align: right; }
+.pv-sl input[type=range] { width: 100%; accent-color: var(--k); }
+.pv-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 14px; }
+.pv-res div { background: var(--surface-2); border-radius: 4px; padding: 10px 12px; }
+.pv-res > div > span { display: block; font: .72rem/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.pv-res strong { font: 500 1.45rem/1.3 var(--f-display); color: var(--ink); }
+.pv-res .big strong { color: var(--k); } .pv-res > div > span.nt { text-transform: none; letter-spacing: 0; font-size: .8rem; }
+.pv-res .ref strong { color: var(--n); }
+.pv-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.pv-calc noscript p { color: var(--muted); font-size: .9rem; }
+table.pv-t { border-collapse: collapse; width: 100%; font-size: .95rem; }
+table.pv-t th, table.pv-t td { padding: 8px 12px; border-bottom: 1px solid var(--rule); text-align: right; }
+table.pv-t th { font: 500 .8rem/1.3 var(--f-body); color: var(--muted); background: var(--surface); }
+.table-wrap + p { margin-top: 1.2em; }
+table.pv-t td { color: var(--ink-soft); font-family: var(--f-mono); }
+.pv-refs { padding-left: 2.2em; font-size: .95rem; color: var(--ink-soft); }
+.pv-refs li { margin-bottom: .55em; }
+.pv-refs li::marker { font-family: var(--f-mono); color: var(--muted); }
+.pv-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 16px 18px; margin: 1.4em 0; }
+.pv-box h3 { margin: 0 0 .4em; font-size: 1.15rem; }
+.pv-box p:last-child { margin-bottom: 0; }
+.pv-cite { font: .85rem/1.55 var(--f-mono); color: var(--ink-soft); background: var(--surface-2); padding: 10px 12px; border-radius: 4px; overflow-wrap: anywhere; }
+.pv-related { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 1em 0; }
+.pv-related div { border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; }
+.pv-related h3 { font: 500 .74rem/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .6em; }
+.pv-related ul { margin: 0; padding-left: 1.1em; font-size: .92rem; } .pv-related li { margin-bottom: .45em; }
+.pv-related li::marker { color: var(--k); }
+.pv-card { display: block; text-decoration: none; color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: 20px 22px; margin: 1em 0; position: relative; overflow: hidden; transition: border-color .2s, background .2s; max-width: var(--col); }
+.pv-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--spectrum); }
+.pv-card:hover { border-color: var(--n); background: var(--surface); color: var(--ink); }
+.pv-card .no { font: 500 .78rem var(--f-mono); color: var(--k); letter-spacing: .1em; }
+.pv-card strong { display: block; font: 500 1.35rem/1.3 var(--f-display); margin: .25em 0; }
+.pv-card .s { color: var(--ink-soft); font-size: .95rem; display: block; }
+.pv-card .d { font: .78rem var(--f-mono); color: var(--muted); display: block; margin-top: 8px; }
+.pv-series { max-width: var(--col); }
+.pv-series h3 { font-size: 1.1rem; margin: 1.3em 0 .4em; }
+.pv-series ol { margin: 0; padding-left: 2.4em; color: var(--ink-soft); }
+.pv-series li { margin-bottom: .3em; } .pv-series li::marker { font: .85rem var(--f-mono); color: var(--muted); }
+.pv-series .live a { font-weight: 500; }
+.pv-series .soon { font: .72rem var(--f-mono); color: var(--muted); margin-left: .4em; letter-spacing: .04em; }
+ol.pv-steps { padding-left: 1.6em; } ol.pv-steps li { margin-bottom: .4em; } ol.pv-steps li::marker { color: var(--k); font-family: var(--f-mono); }
+dl.pv-map { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 1em 0; }
+dl.pv-map dt { font-weight: 600; } dl.pv-map dt a { text-decoration: none; } dl.pv-map dd { margin: 0; color: var(--ink-soft); }
+dl.pv-map .here { color: var(--k); }
+@media (max-width: 560px) { .figure:has(svg.pv-fig) { overflow-x: auto; } svg.pv-fig { min-width: 540px; } }
+@media (max-width: 560px) { dl.pv-map { grid-template-columns: 1fr; } dl.pv-map dd { margin-bottom: 8px; } .pv-sl { grid-template-columns: 5.2em 1fr 3.2em; } }
+.pv-brief { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 18px; margin: 0; max-width: var(--col); }
+.pv-brief dt { font: 500 .74rem/1.6 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.pv-brief dd { margin: 0; color: var(--ink-soft); }
+@media (max-width: 560px) { .pv-brief { grid-template-columns: 1fr; } .pv-brief dd { margin-bottom: 6px; } }
+svg.pv-fig text { font-size: 12.5px; }
+svg.pv-fig .ttl { fill: var(--ink); font: 500 15px var(--f-display); }
+svg.pv-fig .sub, svg.pv-fig .side { fill: var(--ink-soft); font-size: 12.5px; }
+svg.pv-fig .cube-face { fill: rgba(92, 200, 255, .07); stroke: var(--ink-soft); stroke-width: 1.3; stroke-linejoin: round; }
+svg.pv-fig .cube-hid { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; opacity: .7; }
+svg.pv-fig .c-axis { stroke: var(--k); stroke-width: 2.4; }
+svg.pv-fig .kvec { stroke: var(--n); stroke-width: 2; }
+svg.pv-fig .kdot { fill: var(--n); }
+svg.pv-fig .dvec { stroke: var(--n); stroke-width: 2.4; }
+svg.pv-fig .evec { stroke: #ffb340; stroke-width: 2.4; }
+svg.pv-fig .svec { stroke: var(--ink-soft); stroke-width: 1.8; stroke-dasharray: 6 4; }
+svg.pv-fig .front { stroke: var(--rule); stroke-width: 1.2; }
+svg.pv-fig .arc { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+svg.pv-fig .arc-m { stroke: #ffb340; }
+svg.pv-fig .arc-t { fill: var(--ink-soft); font-size: 12px; }
+svg.pv-fig .lbl-k { fill: var(--k); } svg.pv-fig .lbl-k.sm { font-size: 11.5px; }
+svg.pv-fig .lbl-n, svg.pv-fig .lbl-kvec, svg.pv-fig .lbl-dvec { fill: var(--n); }
+svg.pv-fig .big { font-size: 16px; }
+svg.pv-fig .mi { font-family: KaTeX_Math, "Times New Roman", serif; font-style: italic; font-size: 1.12em; }
+svg.pv-fig .mb { font-family: KaTeX_Main, "Times New Roman", serif; font-weight: bold; font-size: 1.12em; }
+svg.pv-fig .mbi { font-family: KaTeX_Math, "Times New Roman", serif; font-weight: bold; font-style: italic; font-size: 1.12em; }
+svg.pv-fig .sb.mi { font-size: 10.5px; } svg.pv-fig .sb { font-size: 10px; } svg.pv-fig .side.dim { fill: var(--muted); }
+svg.pv-fig .lbl-evec { fill: #ffb340; } svg.pv-fig .lbl-svec { fill: var(--ink-soft); }
+svg.pv-fig .mk-k { fill: var(--k); } svg.pv-fig .mk-n { fill: var(--n); } svg.pv-fig .mk-m { fill: #ffb340; } svg.pv-fig .mk-s { fill: var(--ink-soft); }
+svg.pv-fig .grid { stroke: var(--rule); stroke-width: 1; } svg.pv-fig .grid.strong { stroke: var(--muted); stroke-dasharray: 2 4; }
+svg.pv-fig .dash { stroke-dasharray: 7 5; }
+svg.pv-fig .pt { fill: var(--bg); stroke: var(--k); stroke-width: 2; }
+svg.pv-fig .live-l { stroke: #f4e04d; stroke-width: 1; stroke-dasharray: 3 3; } svg.pv-fig .live-p { fill: #f4e04d; stroke: var(--bg); stroke-width: 2; }
+</style>
+<style>
+.ba-sub { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--rule); border-radius: 999px; margin: 0 0 1.1em; }
+.ba-sub a { font: 500 .74rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; color: var(--muted); padding: 7px 14px; border-radius: 999px; }
+.ba-sub a:hover { color: #fff; }
+.ba-sub a[aria-current] { background: var(--surface-2); color: var(--ink); }
+.tu-levels { margin: 1.6em 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 16px 18px 18px; position: relative; overflow: hidden; }
+.tu-levels::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--spectrum); }
+.tu-levels > p { font: 500 .74rem/1.3 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+.tu-levels ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; counter-reset: lv; }
+.tu-levels li { position: relative; border: 1px solid var(--rule); border-radius: 5px; padding: 10px 10px 11px; opacity: .55; }
+.tu-levels li b { display: block; font: 500 .98rem/1.25 var(--f-display); color: var(--ink); }
+.tu-levels li span { display: block; font-size: .78rem; line-height: 1.35; color: var(--ink-soft); margin-top: 4px; }
+.tu-levels li i { font: 500 .78rem var(--f-mono); font-style: normal; color: var(--muted); display: block; margin-bottom: 4px; }
+.tu-levels li:not(:last-child)::after { content: "›"; position: absolute; right: -8px; top: 50%; transform: translateY(-50%); color: var(--muted); font: 1rem var(--f-mono); z-index: 1; }
+.tu-levels.all li { opacity: 1; }
+.tu-levels li.on { opacity: 1; border-color: var(--k); background: rgba(255, 107, 61, .08); }
+.tu-levels li.on i { color: var(--k); }
+.tu-levels li.on i::after { content: " · here"; letter-spacing: .04em; }
+@media (max-width: 900px) { .tu-levels ol { grid-template-columns: repeat(3, 1fr); } .tu-levels li:nth-child(3)::after { display: none; } }
+@media (max-width: 560px) { .tu-levels ol { grid-template-columns: 1fr; } .tu-levels li::after { display: none; } }
+.tu-lesson { margin: 1.6em 0; padding: 18px 22px; border-left: 3px solid; border-image: var(--spectrum) 1; background: var(--surface); }
+.tu-lesson p { font: 400 1.3rem/1.45 var(--f-display); color: var(--ink); margin: 0; }
+table.tu-t { border-collapse: collapse; width: 100%; font-size: .95rem; }
+table.tu-t th, table.tu-t td { padding: 10px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+table.tu-t th { font: 500 .8rem/1.3 var(--f-body); color: var(--muted); background: var(--surface); }
+table.tu-t td:first-child { color: var(--ink); width: 46%; }
+table.tu-t td { color: var(--ink-soft); }
+table.tu-t tr:last-child td { border-bottom: 0; }
+.tu-fig { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: center; }
+@media (max-width: 760px) { .tu-fig { grid-template-columns: 1fr; } }
+.tu-fig svg { width: 100%; height: auto; display: block; }
+svg.tu-dial { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.pv-calc figcaption { font-size: .88rem; color: var(--muted); margin-top: 12px; }
+svg.tu-dial:active { cursor: grabbing; }
+.tu-svg text { font: 12.5px var(--f-body); fill: var(--ink-soft); }
+.tu-svg .mi { font-family: KaTeX_Math, "Times New Roman", serif; font-style: italic; font-size: 16px; }
+.tu-svg .mb { font-family: KaTeX_Main, "Times New Roman", serif; font-weight: bold; font-size: 16px; }
+.tu-svg .mbi { font-family: KaTeX_Math, "Times New Roman", serif; font-weight: bold; font-style: italic; font-size: 16px; }
+.tu-svg .sb { font-size: 11px; }
+.tu-svg .ring { fill: none; stroke: var(--rule); stroke-width: 1.2; }
+.tu-svg .axis { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 3 4; }
+.tu-svg .ev { stroke: #ffb340; stroke-width: 3; } .tu-svg .ev-h { fill: #ffb340; } .tu-svg .lbl-e { fill: #ffb340; }
+.tu-svg .mv { stroke: var(--n); stroke-width: 3; } .tu-svg .mv-h { fill: var(--n); } .tu-svg .lbl-m { fill: var(--n); }
+.tu-svg .proj { stroke: #ffb340; stroke-width: 7; stroke-linecap: round; opacity: .35; }
+.tu-svg .drop { stroke: #ffb340; stroke-width: 1.2; stroke-dasharray: 3 3; opacity: .8; }
+.tu-svg .arc { fill: none; stroke: var(--ink-soft); stroke-width: 1.3; }
+.tu-svg .atom { fill: var(--surface-2); stroke: var(--n); stroke-width: 1.5; }
+.tu-svg .bond { stroke: var(--n); stroke-width: 4; opacity: .35; stroke-linecap: round; }
+.tu-svg .grid { stroke: var(--rule); stroke-width: 1; }
+.tu-svg .frame { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+.tu-svg .curve { fill: none; stroke: var(--k); stroke-width: 2.4; }
+.tu-svg .live-l { stroke: #f4e04d; stroke-width: 1; stroke-dasharray: 3 3; }
+.tu-svg .live-p { fill: #f4e04d; stroke: var(--bg); stroke-width: 2; }
+.tu-svg .tick { fill: var(--muted); font-size: 11.5px; }
+.tu-svg .ttl { fill: var(--ink); font: 500 14px var(--f-display); }
+.tu-pn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 2em 0 0; max-width: var(--col); }
+.tu-pn a, .tu-pn span.soon { display: block; border: 1px solid var(--rule); border-radius: 6px; padding: 12px 16px; text-decoration: none; color: var(--ink); }
+.tu-pn a:hover { border-color: var(--n); background: var(--surface); }
+.tu-pn small { display: block; font: 500 .72rem/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.tu-pn .nx { text-align: right; }
+.tu-pn span.soon { color: var(--ink-soft); border-style: dashed; }
+@media (max-width: 560px) { .tu-pn { grid-template-columns: 1fr; } .tu-pn .nx { text-align: left; } }
+.tu-toc { max-width: var(--col); }
+.tu-toc h3 { font-size: 1.1rem; margin: 1.4em 0 .5em; }
+.tu-toc h3 small { display: block; font: 500 .74rem/1.3 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.tu-toc p.pd { color: var(--ink-soft); font-size: .95rem; margin: 0 0 .5em; }
+.tu-toc ol { list-style: none; margin: 0; padding: 0; }
+.tu-toc li { display: grid; grid-template-columns: 2.6em 1fr; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.tu-toc li .no { font: 500 .9rem/1.6 var(--f-mono); color: var(--muted); }
+.tu-toc li.live .no { color: var(--k); }
+.tu-toc li .t { color: var(--ink-soft); }
+.tu-toc li.live .t a { font-weight: 500; }
+.tu-toc li .t em { display: block; font-size: .88rem; color: var(--muted); }
+.tu-toc .soon { font: .72rem var(--f-mono); color: var(--muted); margin-left: .5em; letter-spacing: .04em; }
+dl.tu-pr { margin: 1em 0; } dl.tu-pr dt { font-weight: 600; margin-top: .8em; } dl.tu-pr dd { margin: .2em 0 0; color: var(--ink-soft); }
+</style>
+
+
+<div class="tu-levels" role="group" aria-label="Our journey from molecules to spectra"><p>Our journey from molecules to spectra</p><ol><li class="on"><i>Level 1</i><b>Molecular physics</b><span>Transition moments and excitation probabilities</span></li><li><i>Level 2</i><b>Constitutive electrodynamics</b><span>Susceptibility and dielectric response</span></li><li><i>Level 3</i><b>Crystal optics</b><span>Electromagnetic eigenwaves</span></li><li><i>Level 4</i><b>Wave optics</b><span>Interfaces and propagation</span></li><li><i>Level 5</i><b>Optical measurement</b><span>Transmitted and reflected intensities</span></li><li><i>Level 6</i><b>Spectroscopic evaluation</b><span>Absorbance and material characterization</span></li></ol></div>
+
+<section class="prose" id="start">
+  <h2>A familiar starting point</h2>
+  <p>Imagine a single molecule exposed to infrared light. The molecule possesses a vibration that can be excited by electromagnetic radiation of the appropriate frequency.</p>
+  <p>Whether this excitation occurs depends not only on the frequency of the radiation but also on its polarization relative to the molecule.</p>
+  <p>If the electric field is parallel to the transition dipole moment, the probability of excitation is maximal. If the two are perpendicular, the excitation probability vanishes within the electric-dipole approximation. At intermediate angles, the probability follows a familiar squared-cosine relationship.</p>
+  <p>This simple relationship is among the most widely used concepts in polarized infrared spectroscopy.</p>
+  <p>But what exactly does it describe?</p>
+  <p>The answer is worth considering carefully, because it will accompany us throughout this tutorial series.</p>
+</section>
+
+<section class="prose" id="field">
+  <h2>The molecule and the electric field</h2>
+  <p>Consider a vibration characterized by a transition dipole moment <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold-italic">μ</mi></mrow><annotation encoding="application/x-tex">\boldsymbol{\mu}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord"><span class="mord boldsymbol">μ</span></span></span></span></span></span>. Unlike the permanent dipole moment of a molecule, the transition dipole moment characterizes the coupling between two quantum states through their interaction with an electric field.</p>
+  <p>For a linearly polarized electric field with amplitude <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold">E</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\mathbf{E}_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8361em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathbf">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>, the probability of exciting the vibration, in the weak-excitation regime and under otherwise identical conditions, is proportional to</p>
+  <div class="eq"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo>∝</mo><msup><mrow><mo fence="true">∣</mo><mi mathvariant="bold-italic">μ</mi><mo>⋅</mo><msub><mi mathvariant="bold">E</mi><mn>0</mn></msub><mo fence="true">∣</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">P\propto\left|\boldsymbol{\mu}\cdot\mathbf{E}_0\right|^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∝</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.204em;vertical-align:-0.25em;"></span><span class="minner"><span class="minner"><span class="mopen delimcenter" style="top:0em;">∣</span><span class="mord"><span class="mord"><span class="mord boldsymbol">μ</span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathbf">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;">∣</span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.954em;"><span style="top:-3.2029em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span><span class="eqno">(1)</span></div>
+  <p>Strictly speaking, Fermi's golden rule gives an excitation rate, that is, a probability per unit time. Under otherwise identical conditions the two are proportional, so we will simply speak of the excitation probability.</p>
+  <p>For a real transition dipole moment, this becomes</p>
+  <div class="eq"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo>∝</mo><msup><mi>μ</mi><mn>2</mn></msup><msubsup><mi>E</mi><mn>0</mn><mn>2</mn></msubsup><msup><mrow><mi>cos</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>φ</mi></mrow><annotation encoding="application/x-tex">P\propto\mu^2E_0^2\cos^2\varphi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∝</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1111em;vertical-align:-0.247em;"></span><span class="mord"><span class="mord mathnormal">μ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-2.453em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">cos</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">φ</span></span></span></span></span><span class="eqno">(2)</span></div>
+  <p>where <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi></mrow><annotation encoding="application/x-tex">\varphi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">φ</span></span></span></span> is the angle between the transition dipole moment and the electric field.</p>
+  <p>This applies to a single, nondegenerate transition. A degenerate vibration, whose two components have perpendicular transition moments, does not follow a simple squared-cosine law with respect to one transition moment: the contributions of both components add up.</p>
+  <p>The physical meaning of this relationship is straightforward. Only the component of the electric field parallel to the transition dipole moment contributes to the excitation of this particular transition.</p>
+  <p>At an angle of 45°, the excitation probability is half its maximum value. At 60°, it is one quarter.</p>
+  <p>Importantly, this does not mean that the molecule absorbs half or one quarter of a photon. Rather, the probability of exciting the molecule changes.</p>
+  <p>The energy associated with the transition remains the same.</p>
+  <figure class="pv-calc" id="demo" data-tu-cos2>
+  <h3>Try it: the molecular squared-cosine relationship</h3>
+  <p class="hint">Rotate the transition dipole moment relative to the prescribed electric field. There is no sample, no interface and no crystal yet.</p>
+  <div class="tu-fig"><svg class="tu-svg tu-dial" id="tu-dial" viewBox="0 0 300 290" role="img" aria-label="Transition dipole moment at an angle to the electric field. Drag to rotate.">
+<text class="ttl" x="12" y="22">Molecule and field</text>
+<circle class="ring" cx="150" cy="150" r="108"/>
+<line class="axis" x1="42" y1="150" x2="258" y2="150"/>
+<g id="tu-mol"><line class="bond" x1="135.9" y1="164.1" x2="164.1" y2="135.9"/>
+<circle class="atom" cx="135.9" cy="164.1" r="9"/><circle class="atom" cx="164.1" cy="135.9" r="6.5"/></g>
+<line class="proj" id="tu-proj" x1="150" y1="150" x2="196.4" y2="103.6"/>
+<line class="drop" id="tu-drop" x1="242.9" y1="150" x2="196.4" y2="103.6"/>
+<line class="ev" x1="150.0" y1="150.0" x2="231.9" y2="150.0"/><polygon class="ev-h" points="242.9,150.0 231.9,156.0 231.9,144.0"/>
+<g id="tu-mu"><line class="mv" x1="150.0" y1="150.0" x2="207.9" y2="92.1"/><polygon class="mv-h" points="215.7,84.3 212.1,96.3 203.7,87.9"/></g>
+<path class="arc" id="tu-arc" d="M184.0,150.0 A34,34 0 0 0 174.0,126.0"/>
+<text id="tu-phil" x="196.2" y="135.9"><tspan class="mi">φ</tspan></text>
+<text class="lbl-e" x="236.9" y="176" text-anchor="middle"><tspan class="mb lbl-e">E</tspan><tspan class="sb lbl-e" dy="4">0</tspan></text>
+<text class="lbl-m" id="tu-mul" x="227.0" y="78.0" text-anchor="middle"><tspan class="mbi lbl-m">μ</tspan></text>
+<text x="12" y="284" class="tick">Drag the transition moment, or use the slider.</text>
+</svg><svg class="tu-svg" id="tu-plot" viewBox="0 0 430 250" role="img" aria-label="Normalized excitation probability, cos squared phi, against the angle phi from 0 to 180 degrees."
+ data-l="48" data-r="410" data-t="34" data-b="214">
+<text class="ttl" x="48" y="20">Normalized excitation probability</text>
+<line class="grid" x1="48.0" y1="34" x2="48.0" y2="214"/><text class="tick" x="48.0" y="231" text-anchor="middle">0°</text><line class="grid" x1="108.3" y1="34" x2="108.3" y2="214"/><text class="tick" x="108.3" y="231" text-anchor="middle">30°</text><line class="grid" x1="138.5" y1="34" x2="138.5" y2="214"/><text class="tick" x="138.5" y="231" text-anchor="middle">45°</text><line class="grid" x1="168.7" y1="34" x2="168.7" y2="214"/><text class="tick" x="168.7" y="231" text-anchor="middle">60°</text><line class="grid" x1="229.0" y1="34" x2="229.0" y2="214"/><text class="tick" x="229.0" y="231" text-anchor="middle">90°</text><line class="grid" x1="410.0" y1="34" x2="410.0" y2="214"/><text class="tick" x="410.0" y="231" text-anchor="middle">180°</text><line class="grid" x1="48" y1="214.0" x2="410" y2="214.0"/><text class="tick" x="40" y="218.0" text-anchor="end">0</text><line class="grid" x1="48" y1="169.0" x2="410" y2="169.0"/><text class="tick" x="40" y="173.0" text-anchor="end">0.25</text><line class="grid" x1="48" y1="124.0" x2="410" y2="124.0"/><text class="tick" x="40" y="128.0" text-anchor="end">0.5</text><line class="grid" x1="48" y1="79.0" x2="410" y2="79.0"/><text class="tick" x="40" y="83.0" text-anchor="end">0.75</text><line class="grid" x1="48" y1="34.0" x2="410" y2="34.0"/><text class="tick" x="40" y="38.0" text-anchor="end">1</text>
+<rect class="frame" x="48" y="34" width="362" height="180"/>
+<polyline class="curve" points="48.0,34.0 50.0,34.1 52.0,34.2 54.0,34.5 56.0,34.9 58.1,35.4 60.1,36.0 62.1,36.7 64.1,37.5 66.1,38.4 68.1,39.4 70.1,40.6 72.1,41.8 74.1,43.1 76.2,44.5 78.2,46.1 80.2,47.7 82.2,49.4 84.2,51.2 86.2,53.1 88.2,55.1 90.2,57.1 92.2,59.3 94.3,61.5 96.3,63.8 98.3,66.1 100.3,68.6 102.3,71.1 104.3,73.7 106.3,76.3 108.3,79.0 110.3,81.7 112.4,84.5 114.4,87.4 116.4,90.3 118.4,93.2 120.4,96.2 122.4,99.2 124.4,102.2 126.4,105.3 128.4,108.4 130.5,111.5 132.5,114.6 134.5,117.7 136.5,120.9 138.5,124.0 140.5,127.1 142.5,130.3 144.5,133.4 146.5,136.5 148.6,139.6 150.6,142.7 152.6,145.8 154.6,148.8 156.6,151.8 158.6,154.8 160.6,157.7 162.6,160.6 164.6,163.5 166.7,166.3 168.7,169.0 170.7,171.7 172.7,174.3 174.7,176.9 176.7,179.4 178.7,181.9 180.7,184.2 182.7,186.5 184.8,188.7 186.8,190.9 188.8,192.9 190.8,194.9 192.8,196.8 194.8,198.6 196.8,200.3 198.8,201.9 200.8,203.5 202.9,204.9 204.9,206.2 206.9,207.4 208.9,208.6 210.9,209.6 212.9,210.5 214.9,211.3 216.9,212.0 218.9,212.6 221.0,213.1 223.0,213.5 225.0,213.8 227.0,213.9 229.0,214.0 231.0,213.9 233.0,213.8 235.0,213.5 237.0,213.1 239.1,212.6 241.1,212.0 243.1,211.3 245.1,210.5 247.1,209.6 249.1,208.6 251.1,207.4 253.1,206.2 255.1,204.9 257.2,203.5 259.2,201.9 261.2,200.3 263.2,198.6 265.2,196.8 267.2,194.9 269.2,192.9 271.2,190.9 273.2,188.7 275.3,186.5 277.3,184.2 279.3,181.9 281.3,179.4 283.3,176.9 285.3,174.3 287.3,171.7 289.3,169.0 291.3,166.3 293.4,163.5 295.4,160.6 297.4,157.7 299.4,154.8 301.4,151.8 303.4,148.8 305.4,145.8 307.4,142.7 309.4,139.6 311.5,136.5 313.5,133.4 315.5,130.3 317.5,127.1 319.5,124.0 321.5,120.9 323.5,117.7 325.5,114.6 327.5,111.5 329.6,108.4 331.6,105.3 333.6,102.2 335.6,99.2 337.6,96.2 339.6,93.2 341.6,90.3 343.6,87.4 345.6,84.5 347.7,81.7 349.7,79.0 351.7,76.3 353.7,73.7 355.7,71.1 357.7,68.6 359.7,66.1 361.7,63.8 363.7,61.5 365.8,59.3 367.8,57.1 369.8,55.1 371.8,53.1 373.8,51.2 375.8,49.4 377.8,47.7 379.8,46.1 381.8,44.5 383.9,43.1 385.9,41.8 387.9,40.6 389.9,39.4 391.9,38.4 393.9,37.5 395.9,36.7 397.9,36.0 399.9,35.4 402.0,34.9 404.0,34.5 406.0,34.2 408.0,34.1 410.0,34.0"/>
+<line class="live-l" id="tu-ll" x1="138.5" y1="34" x2="138.5" y2="214"/>
+<circle class="live-p" id="tu-lp" cx="138.5" cy="124.0" r="6"/>
+<text x="229.0" y="248" text-anchor="middle">Relative angle <tspan class="mi">φ</tspan></text>
+</svg></div>
+  <div class="pv-sl"><label for="tu-phi">Angle φ</label><input type="range" id="tu-phi" min="0" max="180" step="0.5" value="45"><output id="tu-phi-o" for="tu-phi">45°</output></div>
+  <div class="pv-presets"><button type="button" class="linkbtn" data-phi="0">0°</button><button type="button" class="linkbtn" data-phi="30">30°</button><button type="button" class="linkbtn" data-phi="45">45°</button><button type="button" class="linkbtn" data-phi="60">60°</button><button type="button" class="linkbtn" data-phi="90">90°</button><button type="button" class="linkbtn" data-phi="180">180°</button></div>
+  <div class="pv-res">
+    <div class="big"><span>Normalized excitation probability</span><strong id="tu-p">50.0 %</strong></div>
+    <div><span>Normalized squared projection</span><strong id="tu-c">0.500</strong></div>
+  </div>
+  <figcaption>The probability is normalized to its maximum value. The simulation describes molecular excitation, not absorbance or transmittance.</figcaption>
+</figure>
+</section>
+
+<section class="prose" id="rotate">
+  <h2>What happens when we rotate the molecule?</h2>
+  <p>Imagine that we can rotate our molecule freely in space while keeping the electric field unchanged.</p>
+  <p>As far as the electric-dipole excitation probability is concerned, there is no distinction between rotating the molecule relative to the field and rotating the field relative to the molecule.</p>
+  <p>Only their relative orientation matters.</p>
+  <p>Moreover, we can rotate the molecule around the electric field direction without changing the excitation probability, provided the angle <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi></mrow><annotation encoding="application/x-tex">\varphi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">φ</span></span></span></span> remains constant.</p>
+  <p>There is no sample surface to consider. There is no distinction between a direction parallel to a surface and a direction perpendicular to it.</p>
+  <p>The problem is characterized by the transition dipole moment and the electric field that acts upon it.</p>
+  <p>This apparent simplicity is important. As we will discover later, it does not survive unchanged when we move from an isolated molecule to a macroscopic optical experiment.</p>
+</section>
+
+<section class="prose" id="many">
+  <h2>From one molecule to many</h2>
+  <p>Now imagine a large number of identical molecules, all exposed to the same prescribed electric field.</p>
+  <p>If the molecules are sufficiently far apart that their interactions and their collective influence on the field can be neglected, we can consider their excitation probabilities individually.</p>
+  <p>For perfectly aligned molecules, the same squared-cosine relationship applies to the entire ensemble.</p>
+  <p>For randomly oriented molecules, we must average the excitation probability over all possible molecular orientations. The orientational average of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mi>cos</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>φ</mi></mrow><annotation encoding="application/x-tex">\cos^2\varphi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0085em;vertical-align:-0.1944em;"></span><span class="mop"><span class="mop">cos</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">φ</span></span></span></span> in three dimensions is 1/3.</p>
+  <p>A randomly oriented ensemble therefore exhibits, per molecule, one third of the maximum excitation probability of a perfectly aligned ensemble under otherwise identical excitation conditions.</p>
+  <p>This is a perfectly legitimate application of geometrical averaging.</p>
+  <p>Notice, however, what we have averaged: molecular excitation probabilities.</p>
+  <p>We have not averaged refractive indices, transmission spectra or absorbances.</p>
+</section>
+
+<section class="prose" id="missing">
+  <h2>What is missing from this picture?</h2>
+  <p>In a conventional infrared experiment, we do not normally observe individual molecules undergoing transitions.</p>
+  <p>Instead, we illuminate a sample and determine how much radiation emerges from it. From the measured transmittance <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span></span></span></span>, we calculate the absorbance:</p>
+  <div class="eq"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mo>=</mo><mo>−</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mi>T</mi></mrow><annotation encoding="application/x-tex">A=-\log_{10}T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span></span></span></span></span><span class="eqno">(3)</span></div>
+  <p>To connect this absorbance to molecular excitation probabilities, we still need to answer several questions.</p>
+  <ul>
+    <li>What is the electric field experienced by the molecules inside the sample?</li>
+    <li>How does the collective response of the molecules modify this field?</li>
+    <li>How does electromagnetic radiation propagate through the material?</li>
+    <li>How is the radiation transmitted through the sample boundaries?</li>
+  </ul>
+  <p>None of these questions is answered by the squared-cosine relationship.</p>
+  <p>In sufficiently dilute molecular systems, the additional physical processes may permit a simple connection between molecular excitation and measured absorbance.</p>
+  <p>But the existence of this connection, and the conditions under which it is valid, must be established separately.</p>
+</section>
+
+<section class="prose" id="validity">
+  <h2>Map of validity</h2>
+  <div class="table-wrap"><table class="tu-t">
+    <thead><tr><th scope="col">Physical situation</th><th scope="col">Applicability of the molecular squared-cosine relationship</th></tr></thead>
+    <tbody><tr><td>An isolated electric-dipole transition in a prescribed, linearly polarized field</td><td>Valid for the weak-excitation probability of a real transition dipole</td></tr><tr><td>A dilute ensemble of noninteracting molecules experiencing the same field</td><td>Individual excitation probabilities can be averaged</td></tr><tr><td>Strong excitation or saturation</td><td>The squared interaction matrix element alone no longer determines the excitation probability</td></tr><tr><td>Molecules in a condensed material</td><td>The microscopic field acting on the molecules must be considered</td></tr><tr><td>Measured absorbance of a macroscopic sample</td><td>An additional theory connecting molecular response, wave propagation and measurement is required</td></tr></tbody>
+  </table></div>
+  <p>The molecular squared-cosine relationship is not the problem.</p>
+  <p>The important question is which physical quantity it describes.</p>
+</section>
+
+<section class="prose" id="lesson">
+  <h2>The central lesson</h2>
+  <div class="tu-lesson"><p>A transition probability is not an absorption coefficient, and an absorption coefficient is not yet an absorbance.</p></div>
+  <p>The squared-cosine relationship provides an excellent starting point for understanding polarized infrared spectroscopy.</p>
+  <p>But it is only a starting point.</p>
+</section>
+
+<section class="prose" id="next">
+  <h2>Where do we go from here?</h2>
+  <p>So far, we have treated the electric field as something externally prescribed. The molecule responds to this field, but we have not considered how the molecule itself influences the field.</p>
+  <p>What happens when we bring more and more molecules together?</p>
+  <p>At what point do we need to stop thinking exclusively in terms of individual molecules and begin thinking in terms of the optical properties of a material?</p>
+  <p>This will be the subject of our next installment.</p>
+  <p><b>Next: 02 — When Molecules Become Matter</b></p>
+</section>
+
+<section class="prose" id="related">
+  <h2>Related on this site</h2>
+  <div class="pv-related">
+    <div><h3>Perspectives</h3><ul>
+      <li><a href="perspective-01.html">Can Three Perpendicular Measurements Recover the Total Absorbance of a Crystal?</a></li>
+      <li><a href="perspective-02.html">What Really Happens Between Crossed Polarizers?</a></li>
+    </ul></div>
+    <div><h3>FAQ</h3><ul>
+      <li><a href="faq.html#aniso-ld">Can polarized spectra tell me molecular orientation through the cos² law?</a></li>
+    </ul></div>
+    <div><h3>Theory and books</h3><ul>
+      <li><a href="theory.html#anisotropy">Theory: anisotropy and polycrystals</a></li>
+      <li><a href="books.html#wave-optics">The book: <i>Wave Optics in Infrared Spectroscopy</i></a></li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="prose" id="cite">
+  <div class="pv-box">
+    <h3>How to cite this installment</h3>
+    <p class="pv-cite">Mayerhöfer, T. G. What Does a Molecule Actually Absorb? Beyond Absorbance: From Molecules to Spectra, Tutorial 01, version 1.0, 8 December 2026. https://www.thomas-g-mayerhoefer.de/molecules-to-spectra-01.html</p>
+    <p class="note">The address of this installment will not change. If the text is revised, the version number and date above change, and earlier versions remain available on request.</p>
+  </div>
+  <div class="pv-box" id="respond">
+    <h3>Questions and corrections are welcome</h3>
+    <p>As with the Perspectives, scientific discussion, corrections and alternative explanations are welcome. Please write to <a href="mailto:Thomas.Mayerhoefer@leibniz-ipht.de?subject=From%20Molecules%20to%20Spectra%2C%20Tutorial%2001">Thomas.Mayerhoefer@leibniz-ipht.de</a>.</p>
+  </div>
+  <nav class="tu-pn" aria-label="Installments"><a href="tutorials.html"><small>Series overview</small>From Molecules to Spectra</a><span class="soon nx"><small>Next · 02 · in preparation</small>When Molecules Become Matter</span></nav>
+  <p class="note" style="margin-top:1em"><a href="tutorials.html">All installments of From Molecules to Spectra</a> · <a href="perspectives.html">Perspectives</a></p>
+</section>
+<script src="assets/tutorials.js" defer></script>
+
+</main>
+<footer class="site-foot">
+  <div class="spectrum-rule" aria-hidden="true"></div>
+  <div class="wrap foot-inner">
+    <p>PD Dr. Thomas G. Mayerhöfer · <a href="https://www.leibniz-ipht.de" rel="noopener">Leibniz Institute of Photonic Technology</a> and Friedrich Schiller University, Jena</p>
+    <p><a href="about.html#contact">Contact</a> · <a href="https://orcid.org/0000-0001-9396-7365" rel="me noopener">ORCID</a> · <a href="https://scholar.google.com/citations?user=q7iMV-MAAAAJ" rel="me noopener">Google Scholar</a> · <a href="https://www.researchgate.net/profile/Thomas-Mayerhoefer" rel="me noopener">ResearchGate</a> · <a href="https://www.linkedin.com/in/thomas-mayerh%C3%B6fer-45419b243/" rel="me noopener">LinkedIn</a> · <a href="https://www.leibniz-ipht.de/en/author/1566/" rel="me noopener">Leibniz IPHT</a> · <a href="impressum.html">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>
+  </div>
+</footer>
+<script src="assets/site.js?v=bfe3742c" defer></script>
+<script data-goatcounter="https://mayerhoefer.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

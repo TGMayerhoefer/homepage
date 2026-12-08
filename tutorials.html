@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Tutorials: From Molecules to Spectra · Thomas G. Mayerhöfer</title>
+<meta name="description" content="Beyond Absorbance, Tutorial Series 01: From Molecules to Spectra. A wave-optical tutorial on the foundations of polarized infrared spectroscopy, from the molecule to the measured spectrum.">
+<meta http-equiv="content-language" content="en">
+<link rel="canonical" href="https://www.thomas-g-mayerhoefer.de/tutorials.html">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css?v=5dad62ea">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<meta name="application-name" content="Thomas G. Mayerhöfer">
+<meta property="og:site_name" content="Thomas G. Mayerhöfer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tutorials: From Molecules to Spectra · Thomas G. Mayerhöfer">
+<meta property="og:url" content="https://www.thomas-g-mayerhoefer.de/tutorials.html">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <div class="brand-wrap"><a class="brand" href="./"><span class="brand-name">Thomas G. Mayerhöfer</span><span class="brand-tag">Infrared spectroscopy from wave optics and dispersion theory</span></a>
+    <p class="brand-affil"><a href="https://www.leibniz-ipht.de" rel="noopener">Leibniz IPHT</a> · Friedrich Schiller University Jena</p></div>
+    <nav class="nav" aria-label="Main"><ul><li><a href="./">Home</a></li><li><a href="field.html">The fragmented field</a></li><li><a href="theory.html">Theory</a></li><li><a href="chemometrics.html">Chemometrics</a></li><li><a href="research.html">Research</a></li><li><a href="books.html">Books &amp; software</a></li><li><a href="faq.html">FAQ</a></li><li><a href="perspectives.html" aria-current="page">Perspectives</a></li><li><a href="media.html">Media</a></li><li><a href="about.html">About</a></li></ul></nav>
+  </div>
+  <div class="spectrum-rule" aria-hidden="true"></div>
+</header>
+<section class="hero hero-page" style="background-image:url('assets/img/banner-slab.jpg')">
+  <div class="wrap hero-inner">
+<header class="page-head"><nav class="ba-sub" aria-label="Beyond Absorbance"><a href="perspectives.html">Perspectives</a><a href="tutorials.html" aria-current="page">Tutorials</a></nav><p class="eyebrow">Beyond Absorbance · Tutorial Series 01</p>
+<h1>From Molecules to Spectra</h1>
+<p class="pv-tag">A wave-optical tutorial on the foundations of polarized infrared spectroscopy</p>
+<p class="lede">The physical journey from an individual molecule to a measured infrared spectrum, one level of description at a time.</p>
+</header>
+  <p class="hero-caption">Background: the computed electric field when infrared light enters a weakly absorbing plate of high refractive index. Inside the plate the wave is refracted and slowly attenuated, and the partial reflections at both surfaces interfere.</p>
+  </div>
+</section>
+<main class="wrap main">
+<style>
+.pv-motto { font: italic 400 1.25rem/1.5 var(--f-display); color: var(--ink); border-left: 3px solid; border-image: var(--spectrum) 1; padding: 4px 0 4px 18px; margin: 1.6em 0; max-width: 60ch; }
+.pv-tag { font: italic 400 1.15rem/1.4 var(--f-display); color: var(--ink-soft); margin: -.2em 0 .8em; }
+.pv-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font: .8rem/1.5 var(--f-mono); color: var(--muted); margin: 1em 0 0; padding: 0; list-style: none; }
+.pv-meta b { color: var(--ink-soft); font-weight: 500; }
+.pv-byline { font-size: 1rem; color: var(--ink-soft); margin: .4em 0 0; }
+.eq { display: flex; align-items: center; gap: 12px; overflow-x: auto; overflow-y: hidden; margin: 1em 0; padding: 2px 0; }
+.eq .katex-display { margin: 0; flex: 1; }
+.eqno { font: .85rem var(--f-mono); color: var(--muted); }
+.katex { font-size: 1.08em; color: var(--ink); }
+.prose .katex { white-space: nowrap; }
+.pv-tech { margin: 1.6em 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.pv-tech > summary { cursor: pointer; list-style: none; padding: 14px 44px 14px 18px; position: relative; font: 500 1.08rem/1.35 var(--f-display); }
+.pv-tech > summary::-webkit-details-marker { display: none; }
+.pv-tech > summary::after { content: "+"; position: absolute; right: 16px; top: 10px; font: 400 1.4rem var(--f-mono); color: var(--k); }
+.pv-tech[open] > summary::after { content: "−"; }
+.pv-tech > summary span { display: block; font: .78rem/1.4 var(--f-mono); color: var(--muted); letter-spacing: .04em; margin-top: 2px; }
+.pv-tech .tb { padding: 0 18px 12px; border-top: 1px solid var(--rule); }
+.pv-calc { margin: 1.6em 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 18px 18px 14px; position: relative; overflow: hidden; }
+.pv-calc::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--spectrum); }
+.pv-calc h3 { margin: 0 0 .2em; font-size: 1.2rem; }
+.pv-calc .hint { font-size: .88rem; color: var(--muted); margin: 0 0 12px; }
+.pv-sl { display: grid; grid-template-columns: 6.5em 1fr 3.6em; gap: 12px; align-items: center; margin: 8px 0; }
+.pv-sl label { font: .9rem var(--f-mono); color: var(--ink-soft); }
+.pv-sl output { font: 500 1rem var(--f-mono); color: var(--ink); text-align: right; }
+.pv-sl input[type=range] { width: 100%; accent-color: var(--k); }
+.pv-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 14px; }
+.pv-res div { background: var(--surface-2); border-radius: 4px; padding: 10px 12px; }
+.pv-res > div > span { display: block; font: .72rem/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.pv-res strong { font: 500 1.45rem/1.3 var(--f-display); color: var(--ink); }
+.pv-res .big strong { color: var(--k); } .pv-res > div > span.nt { text-transform: none; letter-spacing: 0; font-size: .8rem; }
+.pv-res .ref strong { color: var(--n); }
+.pv-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.pv-calc noscript p { color: var(--muted); font-size: .9rem; }
+table.pv-t { border-collapse: collapse; width: 100%; font-size: .95rem; }
+table.pv-t th, table.pv-t td { padding: 8px 12px; border-bottom: 1px solid var(--rule); text-align: right; }
+table.pv-t th { font: 500 .8rem/1.3 var(--f-body); color: var(--muted); background: var(--surface); }
+.table-wrap + p { margin-top: 1.2em; }
+table.pv-t td { color: var(--ink-soft); font-family: var(--f-mono); }
+.pv-refs { padding-left: 2.2em; font-size: .95rem; color: var(--ink-soft); }
+.pv-refs li { margin-bottom: .55em; }
+.pv-refs li::marker { font-family: var(--f-mono); color: var(--muted); }
+.pv-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 16px 18px; margin: 1.4em 0; }
+.pv-box h3 { margin: 0 0 .4em; font-size: 1.15rem; }
+.pv-box p:last-child { margin-bottom: 0; }
+.pv-cite { font: .85rem/1.55 var(--f-mono); color: var(--ink-soft); background: var(--surface-2); padding: 10px 12px; border-radius: 4px; overflow-wrap: anywhere; }
+.pv-related { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 1em 0; }
+.pv-related div { border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; }
+.pv-related h3 { font: 500 .74rem/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .6em; }
+.pv-related ul { margin: 0; padding-left: 1.1em; font-size: .92rem; } .pv-related li { margin-bottom: .45em; }
+.pv-related li::marker { color: var(--k); }
+.pv-card { display: block; text-decoration: none; color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: 20px 22px; margin: 1em 0; position: relative; overflow: hidden; transition: border-color .2s, background .2s; max-width: var(--col); }
+.pv-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--spectrum); }
+.pv-card:hover { border-color: var(--n); background: var(--surface); color: var(--ink); }
+.pv-card .no { font: 500 .78rem var(--f-mono); color: var(--k); letter-spacing: .1em; }
+.pv-card strong { display: block; font: 500 1.35rem/1.3 var(--f-display); margin: .25em 0; }
+.pv-card .s { color: var(--ink-soft); font-size: .95rem; display: block; }
+.pv-card .d { font: .78rem var(--f-mono); color: var(--muted); display: block; margin-top: 8px; }
+.pv-series { max-width: var(--col); }
+.pv-series h3 { font-size: 1.1rem; margin: 1.3em 0 .4em; }
+.pv-series ol { margin: 0; padding-left: 2.4em; color: var(--ink-soft); }
+.pv-series li { margin-bottom: .3em; } .pv-series li::marker { font: .85rem var(--f-mono); color: var(--muted); }
+.pv-series .live a { font-weight: 500; }
+.pv-series .soon { font: .72rem var(--f-mono); color: var(--muted); margin-left: .4em; letter-spacing: .04em; }
+ol.pv-steps { padding-left: 1.6em; } ol.pv-steps li { margin-bottom: .4em; } ol.pv-steps li::marker { color: var(--k); font-family: var(--f-mono); }
+dl.pv-map { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 1em 0; }
+dl.pv-map dt { font-weight: 600; } dl.pv-map dt a { text-decoration: none; } dl.pv-map dd { margin: 0; color: var(--ink-soft); }
+dl.pv-map .here { color: var(--k); }
+@media (max-width: 560px) { .figure:has(svg.pv-fig) { overflow-x: auto; } svg.pv-fig { min-width: 540px; } }
+@media (max-width: 560px) { dl.pv-map { grid-template-columns: 1fr; } dl.pv-map dd { margin-bottom: 8px; } .pv-sl { grid-template-columns: 5.2em 1fr 3.2em; } }
+.pv-brief { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 18px; margin: 0; max-width: var(--col); }
+.pv-brief dt { font: 500 .74rem/1.6 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.pv-brief dd { margin: 0; color: var(--ink-soft); }
+@media (max-width: 560px) { .pv-brief { grid-template-columns: 1fr; } .pv-brief dd { margin-bottom: 6px; } }
+svg.pv-fig text { font-size: 12.5px; }
+svg.pv-fig .ttl { fill: var(--ink); font: 500 15px var(--f-display); }
+svg.pv-fig .sub, svg.pv-fig .side { fill: var(--ink-soft); font-size: 12.5px; }
+svg.pv-fig .cube-face { fill: rgba(92, 200, 255, .07); stroke: var(--ink-soft); stroke-width: 1.3; stroke-linejoin: round; }
+svg.pv-fig .cube-hid { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; opacity: .7; }
+svg.pv-fig .c-axis { stroke: var(--k); stroke-width: 2.4; }
+svg.pv-fig .kvec { stroke: var(--n); stroke-width: 2; }
+svg.pv-fig .kdot { fill: var(--n); }
+svg.pv-fig .dvec { stroke: var(--n); stroke-width: 2.4; }
+svg.pv-fig .evec { stroke: #ffb340; stroke-width: 2.4; }
+svg.pv-fig .svec { stroke: var(--ink-soft); stroke-width: 1.8; stroke-dasharray: 6 4; }
+svg.pv-fig .front { stroke: var(--rule); stroke-width: 1.2; }
+svg.pv-fig .arc { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+svg.pv-fig .arc-m { stroke: #ffb340; }
+svg.pv-fig .arc-t { fill: var(--ink-soft); font-size: 12px; }
+svg.pv-fig .lbl-k { fill: var(--k); } svg.pv-fig .lbl-k.sm { font-size: 11.5px; }
+svg.pv-fig .lbl-n, svg.pv-fig .lbl-kvec, svg.pv-fig .lbl-dvec { fill: var(--n); }
+svg.pv-fig .big { font-size: 16px; }
+svg.pv-fig .mi { font-family: KaTeX_Math, "Times New Roman", serif; font-style: italic; font-size: 1.12em; }
+svg.pv-fig .mb { font-family: KaTeX_Main, "Times New Roman", serif; font-weight: bold; font-size: 1.12em; }
+svg.pv-fig .mbi { font-family: KaTeX_Math, "Times New Roman", serif; font-weight: bold; font-style: italic; font-size: 1.12em; }
+svg.pv-fig .sb.mi { font-size: 10.5px; } svg.pv-fig .sb { font-size: 10px; } svg.pv-fig .side.dim { fill: var(--muted); }
+svg.pv-fig .lbl-evec { fill: #ffb340; } svg.pv-fig .lbl-svec { fill: var(--ink-soft); }
+svg.pv-fig .mk-k { fill: var(--k); } svg.pv-fig .mk-n { fill: var(--n); } svg.pv-fig .mk-m { fill: #ffb340; } svg.pv-fig .mk-s { fill: var(--ink-soft); }
+svg.pv-fig .grid { stroke: var(--rule); stroke-width: 1; } svg.pv-fig .grid.strong { stroke: var(--muted); stroke-dasharray: 2 4; }
+svg.pv-fig .dash { stroke-dasharray: 7 5; }
+svg.pv-fig .pt { fill: var(--bg); stroke: var(--k); stroke-width: 2; }
+svg.pv-fig .live-l { stroke: #f4e04d; stroke-width: 1; stroke-dasharray: 3 3; } svg.pv-fig .live-p { fill: #f4e04d; stroke: var(--bg); stroke-width: 2; }
+</style>
+<style>
+.ba-sub { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--rule); border-radius: 999px; margin: 0 0 1.1em; }
+.ba-sub a { font: 500 .74rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; color: var(--muted); padding: 7px 14px; border-radius: 999px; }
+.ba-sub a:hover { color: #fff; }
+.ba-sub a[aria-current] { background: var(--surface-2); color: var(--ink); }
+.tu-levels { margin: 1.6em 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 16px 18px 18px; position: relative; overflow: hidden; }
+.tu-levels::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--spectrum); }
+.tu-levels > p { font: 500 .74rem/1.3 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+.tu-levels ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; counter-reset: lv; }
+.tu-levels li { position: relative; border: 1px solid var(--rule); border-radius: 5px; padding: 10px 10px 11px; opacity: .55; }
+.tu-levels li b { display: block; font: 500 .98rem/1.25 var(--f-display); color: var(--ink); }
+.tu-levels li span { display: block; font-size: .78rem; line-height: 1.35; color: var(--ink-soft); margin-top: 4px; }
+.tu-levels li i { font: 500 .78rem var(--f-mono); font-style: normal; color: var(--muted); display: block; margin-bottom: 4px; }
+.tu-levels li:not(:last-child)::after { content: "›"; position: absolute; right: -8px; top: 50%; transform: translateY(-50%); color: var(--muted); font: 1rem var(--f-mono); z-index: 1; }
+.tu-levels.all li { opacity: 1; }
+.tu-levels li.on { opacity: 1; border-color: var(--k); background: rgba(255, 107, 61, .08); }
+.tu-levels li.on i { color: var(--k); }
+.tu-levels li.on i::after { content: " · here"; letter-spacing: .04em; }
+@media (max-width: 900px) { .tu-levels ol { grid-template-columns: repeat(3, 1fr); } .tu-levels li:nth-child(3)::after { display: none; } }
+@media (max-width: 560px) { .tu-levels ol { grid-template-columns: 1fr; } .tu-levels li::after { display: none; } }
+.tu-lesson { margin: 1.6em 0; padding: 18px 22px; border-left: 3px solid; border-image: var(--spectrum) 1; background: var(--surface); }
+.tu-lesson p { font: 400 1.3rem/1.45 var(--f-display); color: var(--ink); margin: 0; }
+table.tu-t { border-collapse: collapse; width: 100%; font-size: .95rem; }
+table.tu-t th, table.tu-t td { padding: 10px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+table.tu-t th { font: 500 .8rem/1.3 var(--f-body); color: var(--muted); background: var(--surface); }
+table.tu-t td:first-child { color: var(--ink); width: 46%; }
+table.tu-t td { color: var(--ink-soft); }
+table.tu-t tr:last-child td { border-bottom: 0; }
+.tu-fig { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: center; }
+@media (max-width: 760px) { .tu-fig { grid-template-columns: 1fr; } }
+.tu-fig svg { width: 100%; height: auto; display: block; }
+svg.tu-dial { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.pv-calc figcaption { font-size: .88rem; color: var(--muted); margin-top: 12px; }
+svg.tu-dial:active { cursor: grabbing; }
+.tu-svg text { font: 12.5px var(--f-body); fill: var(--ink-soft); }
+.tu-svg .mi { font-family: KaTeX_Math, "Times New Roman", serif; font-style: italic; font-size: 16px; }
+.tu-svg .mb { font-family: KaTeX_Main, "Times New Roman", serif; font-weight: bold; font-size: 16px; }
+.tu-svg .mbi { font-family: KaTeX_Math, "Times New Roman", serif; font-weight: bold; font-style: italic; font-size: 16px; }
+.tu-svg .sb { font-size: 11px; }
+.tu-svg .ring { fill: none; stroke: var(--rule); stroke-width: 1.2; }
+.tu-svg .axis { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 3 4; }
+.tu-svg .ev { stroke: #ffb340; stroke-width: 3; } .tu-svg .ev-h { fill: #ffb340; } .tu-svg .lbl-e { fill: #ffb340; }
+.tu-svg .mv { stroke: var(--n); stroke-width: 3; } .tu-svg .mv-h { fill: var(--n); } .tu-svg .lbl-m { fill: var(--n); }
+.tu-svg .proj { stroke: #ffb340; stroke-width: 7; stroke-linecap: round; opacity: .35; }
+.tu-svg .drop { stroke: #ffb340; stroke-width: 1.2; stroke-dasharray: 3 3; opacity: .8; }
+.tu-svg .arc { fill: none; stroke: var(--ink-soft); stroke-width: 1.3; }
+.tu-svg .atom { fill: var(--surface-2); stroke: var(--n); stroke-width: 1.5; }
+.tu-svg .bond { stroke: var(--n); stroke-width: 4; opacity: .35; stroke-linecap: round; }
+.tu-svg .grid { stroke: var(--rule); stroke-width: 1; }
+.tu-svg .frame { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+.tu-svg .curve { fill: none; stroke: var(--k); stroke-width: 2.4; }
+.tu-svg .live-l { stroke: #f4e04d; stroke-width: 1; stroke-dasharray: 3 3; }
+.tu-svg .live-p { fill: #f4e04d; stroke: var(--bg); stroke-width: 2; }
+.tu-svg .tick { fill: var(--muted); font-size: 11.5px; }
+.tu-svg .ttl { fill: var(--ink); font: 500 14px var(--f-display); }
+.tu-pn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 2em 0 0; max-width: var(--col); }
+.tu-pn a, .tu-pn span.soon { display: block; border: 1px solid var(--rule); border-radius: 6px; padding: 12px 16px; text-decoration: none; color: var(--ink); }
+.tu-pn a:hover { border-color: var(--n); background: var(--surface); }
+.tu-pn small { display: block; font: 500 .72rem/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.tu-pn .nx { text-align: right; }
+.tu-pn span.soon { color: var(--ink-soft); border-style: dashed; }
+@media (max-width: 560px) { .tu-pn { grid-template-columns: 1fr; } .tu-pn .nx { text-align: left; } }
+.tu-toc { max-width: var(--col); }
+.tu-toc h3 { font-size: 1.1rem; margin: 1.4em 0 .5em; }
+.tu-toc h3 small { display: block; font: 500 .74rem/1.3 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.tu-toc p.pd { color: var(--ink-soft); font-size: .95rem; margin: 0 0 .5em; }
+.tu-toc ol { list-style: none; margin: 0; padding: 0; }
+.tu-toc li { display: grid; grid-template-columns: 2.6em 1fr; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.tu-toc li .no { font: 500 .9rem/1.6 var(--f-mono); color: var(--muted); }
+.tu-toc li.live .no { color: var(--k); }
+.tu-toc li .t { color: var(--ink-soft); }
+.tu-toc li.live .t a { font-weight: 500; }
+.tu-toc li .t em { display: block; font-size: .88rem; color: var(--muted); }
+.tu-toc .soon { font: .72rem var(--f-mono); color: var(--muted); margin-left: .5em; letter-spacing: .04em; }
+dl.tu-pr { margin: 1em 0; } dl.tu-pr dt { font-weight: 600; margin-top: .8em; } dl.tu-pr dd { margin: .2em 0 0; color: var(--ink-soft); }
+</style>
+
+
+<section class="prose" id="about">
+  <p>Infrared spectroscopy is founded on the interaction of electromagnetic radiation with matter. Yet molecular spectroscopists, mineralogists and physicists describe this interaction with different concepts: transition moments and absorption bands, optical indicatrices and absorption ellipsoids, or dielectric functions, electromagnetic eigenwaves and boundary conditions.</p>
+  <p>Each of these perspectives has its own range of applicability. Problems arise when concepts from different levels of physical description are combined without considering the relationships between them. The necessary theory has long been available in electromagnetic theory and dispersion analysis. What appears to be missing is an accessible explanation of how the different levels are connected. This tutorial series aims to provide it.</p>
+  <p>Each installment concentrates on one physical insight and takes a few minutes to read. The main argument can be followed without the optional technical sections. Selected installments include interactive demonstrations, and each one states where the approximations it discusses can be relied on.</p>
+  <a class="pv-card" href="molecules-to-spectra-01.html"><span class="no">LATEST · TUTORIAL 01 · PART I</span>
+  <strong>What Does a Molecule Actually Absorb?</strong><span class="s">Why a molecular transition probability is not yet a theory of infrared absorbance.</span>
+  <span class="d">8 December 2026 · version 1.0</span></a>
+</section>
+
+<section class="prose" id="levels">
+  <h2>Six levels of physical description</h2>
+  <p>The series follows a hierarchy of six levels. Every installment shows which of them it discusses.</p>
+</section>
+<div class="tu-levels all" role="group" aria-label="Our journey from molecules to spectra"><p>Our journey from molecules to spectra</p><ol><li><i>Level 1</i><b>Molecular physics</b><span>Transition moments and excitation probabilities</span></li><li><i>Level 2</i><b>Constitutive electrodynamics</b><span>Susceptibility and dielectric response</span></li><li><i>Level 3</i><b>Crystal optics</b><span>Electromagnetic eigenwaves</span></li><li><i>Level 4</i><b>Wave optics</b><span>Interfaces and propagation</span></li><li><i>Level 5</i><b>Optical measurement</b><span>Transmitted and reflected intensities</span></li><li><i>Level 6</i><b>Spectroscopic evaluation</b><span>Absorbance and material characterization</span></li></ol></div>
+<section class="prose">
+  <p>Particular attention is paid to operations such as tensor rotation, projection, averaging, exponentiation, logarithm formation and spectral integration, and to why the order in which they are performed matters physically.</p>
+</section>
+
+<section class="prose" id="principles">
+  <h2>Four recurring principles</h2>
+  <dl class="tu-pr">
+    <dt>I. Do not mix different levels of physical theory</dt><dd>A molecular transition probability is not an absorption coefficient. An absorption coefficient is not a transmittance. A transmittance is not an absorbance.</dd>
+    <dt>II. The symmetry of the material is not the symmetry of the measurement</dt><dd>The wave-normal direction and the presence of interfaces introduce preferential directions that a molecule in a prescribed field does not encounter.</dd>
+    <dt>III. Not every scalar becomes a tensor</dt><dd>The dielectric function becomes a tensor in an anisotropic material. The complex refractive indices emerge from the propagation problem as mode-specific scalar quantities.</dd>
+    <dt>IV. Identical mathematics does not imply identical physics</dt><dd>The squared cosine of molecular excitation and the squared cosine of Malus's law have different physical origins.</dd>
+  </dl>
+</section>
+
+<section class="prose" id="contents">
+  <h2>Contents</h2>
+  <p>The series is organized in four parts. New installments appear one at a time.</p>
+  <div class="tu-toc"><h3><small>Part I</small>From the molecule to the material</h3><p class="pd">How a molecule responds to an electric field, and how many molecules together become a material with optical properties.</p><ol><li class="live"><span class="no">01</span><span class="t"><a href="molecules-to-spectra-01.html">What Does a Molecule Actually Absorb?</a><em>8 December 2026 · version 1.0</em></span></li><li><span class="no">02</span><span class="t">When Molecules Become Matter<span class="soon">in preparation</span></span></li><li><span class="no">03</span><span class="t">What Actually Becomes a Tensor?<span class="soon">in preparation</span></span></li></ol><h3><small>Part II</small>From the material to the electromagnetic wave</h3><p class="pd">How the material shapes the electromagnetic waves that travel through it and the interfaces that bound it.</p><p class="note">Installments in preparation.</p><h3><small>Part III</small>From the electromagnetic wave to the measured spectrum</h3><p class="pd">How the waves inside a sample become the intensities that a spectrometer records.</p><p class="note">Installments in preparation.</p><h3><small>Part IV</small>Understanding the consequences</h3><p class="pd">What all this means for band positions, intensities, orientation and quantitative analysis.</p><p class="note">Installments in preparation.</p></div>
+</section>
+
+<section class="prose" id="readers">
+  <h2>Who the series is for</h2>
+  <p>Practicing infrared spectroscopists, researchers and students in chemistry, analytical chemistry, mineralogy, materials science and related fields. Familiarity with absorbance, transmittance and molecular vibrations is assumed. Knowledge of electromagnetic theory, tensor algebra or crystal optics is not: mathematical concepts are introduced when their physical relevance becomes apparent.</p>
+  <p>Scientific discussion, corrections and alternative explanations are welcome. Please write to <a href="mailto:Thomas.Mayerhoefer@leibniz-ipht.de?subject=From%20Molecules%20to%20Spectra">Thomas.Mayerhoefer@leibniz-ipht.de</a>.</p>
+  <p class="pv-motto">Perhaps the most important step towards new discoveries is sometimes to rediscover what we already know.</p>
+</section>
+
+</main>
+<footer class="site-foot">
+  <div class="spectrum-rule" aria-hidden="true"></div>
+  <div class="wrap foot-inner">
+    <p>PD Dr. Thomas G. Mayerhöfer · <a href="https://www.leibniz-ipht.de" rel="noopener">Leibniz Institute of Photonic Technology</a> and Friedrich Schiller University, Jena</p>
+    <p><a href="about.html#contact">Contact</a> · <a href="https://orcid.org/0000-0001-9396-7365" rel="me noopener">ORCID</a> · <a href="https://scholar.google.com/citations?user=q7iMV-MAAAAJ" rel="me noopener">Google Scholar</a> · <a href="https://www.researchgate.net/profile/Thomas-Mayerhoefer" rel="me noopener">ResearchGate</a> · <a href="https://www.linkedin.com/in/thomas-mayerh%C3%B6fer-45419b243/" rel="me noopener">LinkedIn</a> · <a href="https://www.leibniz-ipht.de/en/author/1566/" rel="me noopener">Leibniz IPHT</a> · <a href="impressum.html">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>
+  </div>
+</footer>
+<script src="assets/site.js?v=bfe3742c" defer></script>
+<script data-goatcounter="https://mayerhoefer.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
