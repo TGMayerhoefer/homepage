@@ -93,7 +93,7 @@
   <div class="wrap head-inner">
     <div class="brand-wrap"><a class="brand" href="./"><span class="brand-name">Thomas G. Mayerhöfer</span><span class="brand-tag">Infrared spectroscopy from wave optics and dispersion theory</span></a>
     <p class="brand-affil"><a href="https://www.leibniz-ipht.de" rel="noopener">Leibniz IPHT</a> · Friedrich Schiller University Jena</p></div>
-    <nav class="nav" aria-label="Main"><ul><li><a href="./" aria-current="page">Home</a></li><li><a href="field.html">The fragmented field</a></li><li><a href="theory.html">Theory</a></li><li><a href="chemometrics.html">Chemometrics</a></li><li><a href="research.html">Research</a></li><li><a href="books.html">Books</a></li><li><a href="software.html">Software</a></li><li><a href="faq.html">FAQ</a></li><li><a href="perspectives.html">Perspectives</a></li><li><a href="media.html">Media</a></li><li><a href="about.html">About</a></li></ul></nav>
+    <nav class="nav" aria-label="Main"><ul><li><a href="./" aria-current="page">Home</a></li><li><a href="field.html">The fragmented field</a></li><li><a href="theory.html">Theory</a></li><li><a href="chemometrics.html">Chemometrics</a></li><li><a href="research.html">Research</a></li><li><a href="books.html">Books &amp; software</a></li><li><a href="faq.html">FAQ</a></li><li><a href="perspectives.html">Perspectives</a></li><li><a href="media.html">Media</a></li><li><a href="about.html">About</a></li></ul></nav>
   </div>
   <div class="spectrum-rule" aria-hidden="true"></div>
 </header>
@@ -155,6 +155,7 @@
 .sim-home-r > a { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); } .sim-home-r img { border-left: 0; border-right: 1px solid var(--rule); }
 .sim-home + .sim-home-r, .sim-home-r + .sim-home { margin-top: -1.2em; }
 .sc-soft { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.sc-soft-3 .sc-app img { aspect-ratio: var(--app-ar); }
 @media (max-width: 760px) { .sim-home > a, .sim-home-r > a { grid-template-columns: 1fr; } .sim-home img { border-left: 0; border-right: 0; border-top: 1px solid var(--rule); aspect-ratio: 2 / 1; height: auto; } .sim-home-r img { order: 2; } }
 </style>
 <section class="sim-home" aria-label="Interactive ATR simulator">
@@ -186,12 +187,12 @@
     <a class="sc-book" href="books.html#wave-optics"><img src="assets/img/cover-wave-optics.jpg" alt="" width="420" height="537" loading="lazy"><span><span class="eyebrow">Elsevier, 2024</span><strong>Wave Optics in Infrared Spectroscopy</strong><span class="sc-sub">Theory, simulation and modeling</span></span></a>
     <a class="sc-book" href="books.html#atr"><img src="assets/img/cover-atr.jpg" alt="" width="668" height="1006" loading="lazy"><span><span class="eyebrow">Elsevier, forthcoming 2027</span><strong>Attenuated Total Reflection Infrared Spectroscopy</strong><span class="sc-sub">From wave optics to correction and quantitative analysis</span></span></a>
   </div>
-  <div class="sc-soft">
+  <div class="sc-soft sc-soft-3" style="--app-ar:2.2/1">
     <a class="sc-app" href="atr-workbench.html"><img src="assets/img/atr-wb/field-map.jpg" alt="" loading="lazy"><span class="eyebrow">Companion to the ATR book</span><strong>ATR Workbench</strong><span class="sc-sub">Corrects ATR spectra and turns them into optical constants.</span></a>
     <a class="sc-app" href="adw.html"><img src="img/adw/model.png" alt="" loading="lazy"><span class="eyebrow">Alpha version</span><strong>Anisotropic Dispersion Workbench</strong><span class="sc-sub">Dispersion analysis of anisotropic materials, down to triclinic crystals.</span></a>
     <a class="sc-app" href="mils-workbench.html"><img src="assets/img/mils-wb/res-mae_vs_k.jpg" alt="" loading="lazy"><span class="eyebrow">Free on Zenodo</span><strong>MILS Calibration Workbench</strong><span class="sc-sub">Full-spectrum calibration, compared across methods and representations.</span></a>
-    <a class="sc-app" href="mils-online.html"><img src="assets/img/mils-online.jpg" alt="" loading="lazy"><span class="eyebrow">Free, in your browser</span><strong>MILS Workbench online</strong><span class="sc-sub">The same calculations in your browser, nothing to install.</span></a>
-    <a class="sc-app" href="atr-simulator.html"><img src="assets/img/atr-simulator.jpg" alt="" loading="lazy"><span class="eyebrow">Free, in your browser</span><strong>ATR simulator</strong><span class="sc-sub">Play with IRE, angle, polarization and band, and see the exact ATR spectrum.</span></a><a class="sc-app" href="atr-field-map.html"><img src="assets/img/atr-field-map.jpg" alt="" loading="lazy"><span class="eyebrow">Free, in your browser</span><strong>ATR field map</strong><span class="sc-sub">Watch the field in the IRE and the sample, and where the energy goes.</span></a><a class="sc-app" href="atr-liquids.html"><img src="assets/img/atr-liquids.jpg" alt="" loading="lazy"><span class="eyebrow">Free, in your browser</span><strong>ATR spectra of real liquids</strong><span class="sc-sub">57 liquids with measured optical constants: see how the IRE changes their ATR spectra.</span></a>
+    
+    
   </div>
 </section>
 
