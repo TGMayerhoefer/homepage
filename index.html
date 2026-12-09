@@ -117,6 +117,25 @@
 </section>
 <main class="wrap main">
 <style>
+.film-home { margin: 0 0 2.4em; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; position: relative; }
+.film-home::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--spectrum); z-index: 1; }
+.film-home video { width: 100%; height: auto; display: block; background: #0b0f14; }
+.film-home .t { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px 28px; align-items: end; padding: 18px 24px 20px; border-top: 1px solid var(--rule); }
+.film-home .ey { font: 500 .78rem/1.3 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--k); grid-column: 1 / -1; }
+.film-home strong { display: block; font: 500 clamp(1.3rem, 2.4vw, 1.6rem)/1.25 var(--f-display); margin-bottom: 4px; }
+.film-home .s { color: var(--ink-soft); margin: 0; max-width: 70ch; }
+.film-home .go { font-size: .95rem; color: var(--link); font-weight: 500; white-space: nowrap; }
+@media (max-width: 760px) { .film-home .t { grid-template-columns: 1fr; } }
+</style>
+<section class="film-home" aria-label="Film: light in an ATR measurement">
+  <video src="img/adw/atr-beam.mp4" poster="img/adw/atr-beam.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Simulated pulse of a focused infrared beam reflected at the interface between an internal reflection element and a clear or an absorbing sample"></video>
+  <div class="t"><span class="ey">Full-wave simulation · Anisotropic Dispersion Workbench</span>
+  <div><strong>Light in an ATR measurement</strong>
+  <p class="s">A pulse of a focused infrared beam meets the interface between the internal reflection element and the sample: above, a clear sample; below, one with an absorption band. The field reaches into the sample, and in the absorbing one the oscillators keep ringing after the pulse has gone. Computed from Maxwell's equations, not drawn.</p></div>
+  <a class="go" href="adw.html#atr-film">More on the full-wave module</a></div>
+</section>
+<script>if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { const v = document.querySelector(".film-home video"); if (v) { v.removeAttribute("autoplay"); v.pause(); v.controls = true; } }</script>
+<style>
 .pv-home { margin: 0 0 2.4em; }
 .pv-home .pv-all { margin: 8px 0 0; font-size: .9rem; } .pv-home .pv-all a { display: inline; background: none; border: 0; padding: 0; color: var(--link); text-decoration: underline; } .pv-home .pv-all a::before { display: none; }
 .pv-home > a { display: grid; gap: 4px; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 20px 24px 18px; position: relative; overflow: hidden; transition: border-color .2s; }
