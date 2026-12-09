@@ -108,3 +108,82 @@
   document.getElementById('tu-reset').addEventListener('click', function () { Object.keys(D).forEach(function (k) { el[k].value = D[k]; }); update(); });
   update();
 })();
+
+// From Molecules to Spectra 03: E, P and D in an anisotropic material; rotating an oscillator.
+(function () {
+  function f(v) { return v.toFixed(1); }
+  function arrow(x1, y1, x2, y2, cls) {
+    var a = Math.atan2(y2 - y1, x2 - x1), len = Math.hypot(x2 - x1, y2 - y1), h = Math.min(11, len * 0.5), w = h * 0.55;
+    if (len < 1) return '';
+    var bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), px = -Math.sin(a) * w, py = Math.cos(a) * w;
+    return '<line class="' + cls + '" x1="' + f(x1) + '" y1="' + f(y1) + '" x2="' + f(bx) + '" y2="' + f(by) + '"/>' +
+      '<polygon class="' + cls + '-h" points="' + f(x2) + ',' + f(y2) + ' ' + f(bx + px) + ',' + f(by + py) + ' ' + f(bx - px) + ',' + f(by - py) + '"/>';
+  }
+  function deg(x, y) { var a = Math.atan2(y, x) * 180 / Math.PI; return a < -0.05 ? a + 360 : Math.max(a, 0); }
+  var b1 = document.querySelector('[data-tu-eps]');
+  if (b1) {
+    var ph = document.getElementById('tu-phi3'), ex = document.getElementById('tu-ex'), ey = document.getElementById('tu-ey');
+    var upd1 = function () {
+      var p = +ph.value * Math.PI / 180, a = +ex.value, b = +ey.value;
+      document.getElementById('tu-phi3-o').textContent = ph.value + '°';
+      document.getElementById('tu-ex-o').textContent = a.toFixed(1); document.getElementById('tu-ey-o').textContent = b.toFixed(1);
+      var Ex = Math.cos(p), Ey = Math.sin(p), Dx = a * Ex, Dy = b * Ey, Px = Dx - Ex, Py = Dy - Ey;
+      var cx = 260, cy = 268, sc = 40;   // 6 units -> 240 px
+      var s = '<line class="ax" x1="20" y1="' + cy + '" x2="500" y2="' + cy + '"/><line class="ax" x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="12"/>' +
+        '<text class="axl" x="498" y="' + (cy - 6) + '" text-anchor="end">x</text><text class="axl" x="' + (cx + 8) + '" y="22">y</text>';
+      for (var r = 1; r <= 6; r++) s += '<path class="ring" d="M' + (cx - r * sc) + ',' + cy + ' A' + r * sc + ',' + r * sc + ' 0 0 1 ' + (cx + r * sc) + ',' + cy + '"/>';
+      s += arrow(cx, cy, cx + Px * sc, cy - Py * sc, 'pv') + arrow(cx, cy, cx + Dx * sc, cy - Dy * sc, 'dv') + arrow(cx, cy, cx + Ex * sc, cy - Ey * sc, 'ev');
+      var lab = function (x, y, cls, t) { var L = Math.hypot(x, y) || 1; return '<text class="' + cls + '" x="' + f(cx + (x + 0.45 * x / L) * sc) + '" y="' + f(cy - (y + 0.45 * y / L) * sc + 5) + '" text-anchor="middle">' + t + '</text>'; };
+      s += lab(Ex, Ey, 'lbl-e', '<tspan class="mb lbl-e">E</tspan>') + lab(Dx, Dy, 'lbl-d', '<tspan class="mb lbl-d">D</tspan>/ε₀') + (Math.hypot(Px, Py) > 0.3 ? lab(Px, Py, 'lbl-p', '<tspan class="mb lbl-p">P</tspan>/ε₀') : '');
+      document.querySelector('#tu-edp .plot').innerHTML = s;
+      var aE = deg(Ex, Ey), aD = deg(Dx, Dy);
+      document.getElementById('tu-aE').textContent = aE.toFixed(1) + '°';
+      document.getElementById('tu-aD').textContent = aD.toFixed(1) + '°';
+      document.getElementById('tu-aP').textContent = Math.hypot(Px, Py) < 1e-9 ? '—' : deg(Px, Py).toFixed(1) + '°';
+      document.getElementById('tu-aED').textContent = Math.abs(aE - aD).toFixed(1) + '°';
+    };
+    [ph, ex, ey].forEach(function (e) { e.addEventListener('input', upd1); });
+    document.getElementById('tu-iso').addEventListener('click', function () { ey.value = ex.value; upd1(); });
+    document.getElementById('tu-reset3').addEventListener('click', function () { ph.value = 45; ex.value = 4; ey.value = 2; upd1(); });
+    upd1();
+  }
+  var b2 = document.querySelector('[data-tu-rot]');
+  if (b2) {
+    var S = 300, G = 40, NU0 = 1000, LO = 700, HI = 1300, th = document.getElementById('tu-th');
+    var xs = [], chi = [];
+    for (var x = LO; x <= HI; x += 2) { var a = NU0 * NU0 - x * x, b = G * x, d = a * a + b * b; xs.push(x); chi.push([S * S * a / d, S * S * b / d]); }
+    var L = 52, R = 448, T = 28;
+    function plot(id, part, B, y0, y1, st, c) {
+      var X = function (v) { return L + (v - LO) / (HI - LO) * (R - L); }, Y = function (v) { return B - (v - y0) / (y1 - y0) * (B - T); };
+      var s = '';
+      for (var v = y0; v <= y1 + 1e-9; v += st) s += '<line class="grid" x1="' + L + '" x2="' + R + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/><text class="tick" x="' + (L - 6) + '" y="' + f(Y(v) + 4) + '" text-anchor="end">' + (Math.abs(v) < 1e-9 ? '0' : v.toFixed(1).replace('-', '−')) + '</text>';
+      for (var x = LO; x <= HI; x += 100) s += '<text class="tick" y="' + (B + 16) + '" x="' + X(x) + '" text-anchor="middle">' + (x % 200 === 0 ? x : '') + '</text>';
+      s += '<line class="zero" x1="' + L + '" x2="' + R + '" y1="' + f(Y(0)) + '" y2="' + f(Y(0)) + '"/><rect class="frame" x="' + L + '" y="' + T + '" width="' + (R - L) + '" height="' + (B - T) + '"/>';
+      [['c-xx', c[0]], ['c-yy', c[1]], ['c-xy', c[2]]].forEach(function (q) {
+        s += '<polyline class="' + q[0] + '" points="' + xs.map(function (x, i) { return f(X(x)) + ',' + f(Y(q[1] * chi[i][part])); }).join(' ') + '"/>';
+      });
+      if (B > 170) s += '<text class="tick" x="' + ((L + R) / 2) + '" y="' + (B + 30) + '" text-anchor="middle">Wavenumber / cm⁻¹</text>';
+      document.querySelector('#' + id + ' .plot').innerHTML = s;
+    }
+    var upd2 = function () {
+      var t = +th.value * Math.PI / 180, c = Math.cos(t), s = Math.sin(t), fx = [c * c, s * s, s * c];
+      document.getElementById('tu-th-o').textContent = th.value + '°';
+      ['tu-fxx', 'tu-fyy', 'tu-fxy'].forEach(function (id, i) { var v = Math.abs(fx[i]) < 5e-4 ? 0 : fx[i]; document.getElementById(id).textContent = v.toFixed(3).replace('-', '−'); });
+      plot('tu-rim', 1, 160, -1.5, 2.5, 0.5, fx);
+      plot('tu-rre', 0, 170, -1.5, 1.5, 0.5, fx);
+      var cx = 100, cy = 100, r = 70, ux = c, uy = -s;
+      var d = '<circle class="ring" cx="100" cy="100" r="80"/><line class="ax" x1="12" y1="100" x2="188" y2="100"/><line class="ax" x1="100" y1="188" x2="100" y2="12"/>' +
+        '<text class="axl" x="186" y="94" text-anchor="end">x</text><text class="axl" x="106" y="22">y</text>' +
+        '<line class="bond" x1="' + f(cx - 18 * ux) + '" y1="' + f(cy - 18 * uy) + '" x2="' + f(cx + 18 * ux) + '" y2="' + f(cy + 18 * uy) + '"/>' +
+        '<circle class="atom" cx="' + f(cx - 18 * ux) + '" cy="' + f(cy - 18 * uy) + '" r="8"/><circle class="atom" cx="' + f(cx + 18 * ux) + '" cy="' + f(cy + 18 * uy) + '" r="6"/>' +
+        arrow(cx, cy, cx + r * ux, cy + r * uy, 'mv') +
+        '<text class="lbl-m" x="' + f(cx + (r + 14) * ux) + '" y="' + f(cy + (r + 14) * uy + 5) + '" text-anchor="middle"><tspan class="mb lbl-m">u</tspan></text>' +
+        '<path class="arc" d="M' + (cx + 30) + ',' + cy + ' A30,30 0 0 0 ' + f(cx + 30 * c) + ',' + f(cy - 30 * s) + '"/>' +
+        '<text x="' + f(cx + 42 * Math.cos(t / 2)) + '" y="' + f(cy - 42 * Math.sin(t / 2) + 5) + '"><tspan class="mi">θ</tspan></text>';
+      document.querySelector('#tu-rdial .plot').innerHTML = d;
+    };
+    th.addEventListener('input', upd2);
+    b2.querySelectorAll('button[data-th]').forEach(function (b) { b.addEventListener('click', function () { th.value = b.dataset.th; upd2(); }); });
+    upd2();
+  }
+})();
