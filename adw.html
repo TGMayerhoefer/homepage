@@ -106,7 +106,8 @@
       <h3>Working with it</h3>
       <ul>
         <li>A workflow from data import to results, in tabs</li>
-        <li>Import of text files, JCAMP-DX and Bruker OPUS files</li>
+        <li>Import of text files, JCAMP-DX and Bruker OPUS files, and of SCOUT projects</li>
+        <li>A library of measured n and k or ε tables, shared with the full-wave module</li>
         <li>Example projects with known answers for every route</li>
         <li>Detailed help for every step</li>
       </ul>
@@ -127,17 +128,30 @@
         <li>Real microstructures and their exact effective permittivity: inclusions, fibres, laminates, tessellations, compared with the classical mixing rules</li>
         <li>Metals and plasmonic structures, surface-enhanced infrared absorption with analyte coatings, and conductive 2D sheets such as graphene</li>
         <li>Phonon polaritons in low-symmetry crystals such as β-Ga<sub>2</sub>O<sub>3</sub></li>
-        <li>Magneto-optic, magnetic and chiral media</li>
+        <li>Magneto-optic, magnetic and chiral media, and perfect conductors</li>
+        <li>Materials from measured n and k or ε tables, made passive by a fit</li>
+        <li>Structures drawn as objects, or imported from chip layouts (GDSII), 3D meshes (STL) and pictures</li>
       </ul>
     </div>
-    <figure class="shot"><a href="img/adw/fw-editor.png"><img src="img/adw/fw-editor.png" alt="Full-wave model editor with four views" loading="lazy" width="1600" height="1000"></a><figcaption>The full-wave editor: oriented needle-shaped grains in a matrix, shown in three cuts and in 3D, with the simulated spectra below.</figcaption></figure>
+    <figure class="shot"><a href="img/adw/fw-editor2.png"><img src="img/adw/fw-editor2.png" alt="Full-wave model editor with an array of gold rods on calcium fluoride, its objects, four views and the computed spectrum" loading="lazy" width="1600" height="880"></a><figcaption>The full-wave editor: an array of gold rods on calcium fluoride, built from objects, shown in three cuts and in 3D, with the computed reflectance and transmittance and the rods' plasmon resonance.</figcaption></figure>
   </div>
+
+  <div class="step">
+    <div class="step-text">
+      <h3>Metals, plasmonics and surface-enhanced infrared absorption</h3>
+      <p>Metal nanostructures concentrate the field in a few nanometres, which is what makes surface-enhanced infrared absorption (SEIRA) work and what makes it hard to compute. An automatic mesh refines the grid at metal faces, edges and gaps, at five accuracy levels whose errors have been measured, and the cost of a run is shown before it starts. The module reports the power absorbed in each material, the near field in the analyte layer, the resonances of a structure with their quality factors, and the band structure of periodic arrays.</p>
+    </div>
+    <figure class="shot wide"><a href="img/adw/fw-seira.png"><img src="img/adw/fw-seira.png" alt="Absorbed power in gold rods and a 10 nm polyethylene coating, and the near-field enhancement in the coating" loading="lazy" width="1600" height="220"></a><figcaption>Gold rods with a 10 nm polyethylene coating: the power absorbed in the gold and in the coating, where the C–H bands appear, and how strongly the rods enhance the field inside the coating.</figcaption></figure>
+    <figure class="shot wide"><a href="img/adw/fw-bands.png"><img src="img/adw/fw-bands.png" alt="Resonances of a coated gold-rod array with their quality factors" loading="lazy" width="1600" height="220"></a><figcaption>The resonances found in the same run, with their quality factors: the sharp ones are the C–H vibrations of the coating.</figcaption></figure>
+  </div>
+
 
   <div class="step">
     <div class="step-text">
       <h3>Measurements as they are made</h3>
       <ul>
-        <li>Any angle and plane of incidence, including ATR under an internal reflection element</li>
+        <li>Any angle and plane of incidence, including ATR under an internal reflection element, and a whole spectrum at a fixed oblique angle in a single run</li>
+        <li>Plane waves and focused Gaussian beams</li>
         <li>Instrument models: microscope objectives including Cassegrain optics, specular and ATR accessories, diffuse reflectance, transmission microscopes and ellipsometers</li>
         <li>Results as polarization channels or Mueller matrices</li>
         <li>Parameter sweeps, statistics over many random structures, and fitting to a measured spectrum</li>
@@ -149,9 +163,19 @@
   <div class="step">
     <div class="step-text">
       <h3>Checked against theory</h3>
-      <p>Every full-wave run is compared with the analytic results of ADW, and with its RCWA solver where that applies. Field maps and movies show what happens inside the sample. Fast graphics-card and multi-core backends keep the calculations practical.</p>
+      <p>Every full-wave run is compared with the analytic results of ADW, and with its RCWA solver where that applies. Field maps and movies show what happens inside the sample. Fast graphics-card and multi-core backends keep the calculations practical. Mirror symmetries of a sample cut the work to a half or a quarter, a run stops as soon as the rest of its decay can be predicted, and runs on three grids can be extrapolated to the converged answer.</p>
     </div>
+    <figure class="shot"><a href="img/adw/fw-mesh.png"><img src="img/adw/fw-mesh.png" alt="Automatic mesh refined toward the faces of gold rods, with the check panel and the material panel" loading="lazy" width="1600" height="880"></a><figcaption>The automatic mesh: cells of a few nanometres at the gold faces, much larger ones elsewhere. Cells, memory and time are estimated before the run.</figcaption></figure>
   </div>
+
+  <div class="step">
+    <div class="step-text">
+      <h3>Watching light in an ATR measurement</h3>
+      <p>A short pulse of a focused beam meets the interface between an internal reflection element and the sample, once for a clear sample and once for a sample with an absorption band. Above the interface, incident and reflected beam overlap. Below it, the field reaches about a micrometre and a half into the sample. In the absorbing sample the oscillators keep ringing after the pulse has gone, and less light comes back.</p>
+    </div>
+    <figure class="shot wide"><video src="img/adw/atr-beam.mp4" poster="img/adw/atr-beam.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Simulated pulse of a focused infrared beam reflected at the interface between an internal reflection element and a clear or absorbing sample" style="width:100%;height:auto;display:block;border-radius:6px;border:1px solid var(--rule);box-shadow:0 10px 30px rgba(0,0,0,.4)"></video><figcaption>A full-wave simulation of ATR with a focused, p-polarized beam at 47° in an element with n = 2.4. Top: clear sample. Bottom: the same sample with an absorption band.</figcaption></figure>
+  </div>
+
 </section>
 
 <section class="prose">
