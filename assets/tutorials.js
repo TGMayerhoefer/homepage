@@ -86,7 +86,7 @@
     var s = '';
     for (var v = y0; v <= y1 + st / 2; v += st) s += '<line class="grid" x1="' + L + '" x2="' + R + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/><text class="tick" x="' + (L - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + fmt(v) + '</text>';
     for (var x = LO; x <= HI; x += 200) s += '<line class="grid" y1="' + T + '" y2="' + B + '" x1="' + X(x) + '" x2="' + X(x) + '"/><text class="tick" y="' + (B + 16) + '" x="' + X(x) + '" text-anchor="middle">' + x + '</text>';
-    if (base !== null) s += '<line class="bgl" x1="' + L + '" x2="' + R + '" y1="' + Y(base).toFixed(1) + '" y2="' + Y(base).toFixed(1) + '"/><text class="tick" x="' + (R - 4) + '" y="' + (Y(base) - 5).toFixed(1) + '" text-anchor="end">ε<tspan dy="3" font-size="9">b</tspan></text>';
+    if (base !== null) s += '<line class="bgl" x1="' + L + '" x2="' + R + '" y1="' + Y(base).toFixed(1) + '" y2="' + Y(base).toFixed(1) + '"/><text class="tick" x="' + (R - 4) + '" y="' + (Y(base) - 5).toFixed(1) + '" text-anchor="end"><tspan class="mi">ε</tspan><tspan class="mi sb" dy="4">b</tspan></text>';
     s += '<rect class="frame" x="' + L + '" y="' + T + '" width="' + (R - L) + '" height="' + (B - T) + '"/>';
     s += '<polyline class="' + cls + '" points="' + xs.map(function (x, i) { return X(x).toFixed(1) + ',' + Y(ys[i]).toFixed(1); }).join(' ') + '"/>';
     s += '<line class="live-l" x1="' + X(nu) + '" x2="' + X(nu) + '" y1="' + T + '" y2="' + B + '"/><circle class="live-p" r="5" cx="' + X(nu).toFixed(1) + '" cy="' + Y(val).toFixed(1) + '"/>';
@@ -130,11 +130,11 @@
       var Ex = Math.cos(p), Ey = Math.sin(p), Dx = a * Ex, Dy = b * Ey, Px = Dx - Ex, Py = Dy - Ey;
       var cx = 260, cy = 268, sc = 40;   // 6 units -> 240 px
       var s = '<line class="ax" x1="20" y1="' + cy + '" x2="500" y2="' + cy + '"/><line class="ax" x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="12"/>' +
-        '<text class="axl" x="498" y="' + (cy - 6) + '" text-anchor="end">x</text><text class="axl" x="' + (cx + 8) + '" y="22">y</text>';
+        '<text class="axl" x="498" y="' + (cy - 6) + '" text-anchor="end"><tspan class="mi">x</tspan></text><text class="axl" x="' + (cx + 8) + '" y="22"><tspan class="mi">y</tspan></text>';
       for (var r = 1; r <= 6; r++) s += '<path class="ring" d="M' + (cx - r * sc) + ',' + cy + ' A' + r * sc + ',' + r * sc + ' 0 0 1 ' + (cx + r * sc) + ',' + cy + '"/>';
       s += arrow(cx, cy, cx + Px * sc, cy - Py * sc, 'pv') + arrow(cx, cy, cx + Dx * sc, cy - Dy * sc, 'dv') + arrow(cx, cy, cx + Ex * sc, cy - Ey * sc, 'ev');
       var lab = function (x, y, cls, t) { var L = Math.hypot(x, y) || 1; return '<text class="' + cls + '" x="' + f(cx + (x + 0.45 * x / L) * sc) + '" y="' + f(cy - (y + 0.45 * y / L) * sc + 5) + '" text-anchor="middle">' + t + '</text>'; };
-      s += lab(Ex, Ey, 'lbl-e', '<tspan class="mb lbl-e">E</tspan>') + lab(Dx, Dy, 'lbl-d', '<tspan class="mb lbl-d">D</tspan>/ε₀') + (Math.hypot(Px, Py) > 0.3 ? lab(Px, Py, 'lbl-p', '<tspan class="mb lbl-p">P</tspan>/ε₀') : '');
+      s += lab(Ex, Ey, 'lbl-e', '<tspan class="mb lbl-e">E</tspan>') + lab(Dx, Dy, 'lbl-d', '<tspan class="mb lbl-d">D</tspan>/<tspan class="mi lbl-d">ε</tspan><tspan class="sb lbl-d" dy="4">0</tspan>') + (Math.hypot(Px, Py) > 0.3 ? lab(Px, Py, 'lbl-p', '<tspan class="mb lbl-p">P</tspan>/<tspan class="mi lbl-p">ε</tspan><tspan class="sb lbl-p" dy="4">0</tspan>') : '');
       document.querySelector('#tu-edp .plot').innerHTML = s;
       var aE = deg(Ex, Ey), aD = deg(Dx, Dy);
       document.getElementById('tu-aE').textContent = aE.toFixed(1) + '°';
@@ -173,7 +173,7 @@
       plot('tu-rre', 0, 170, -1.5, 1.5, 0.5, fx);
       var cx = 100, cy = 100, r = 70, ux = c, uy = -s;
       var d = '<circle class="ring" cx="100" cy="100" r="80"/><line class="ax" x1="12" y1="100" x2="188" y2="100"/><line class="ax" x1="100" y1="188" x2="100" y2="12"/>' +
-        '<text class="axl" x="186" y="94" text-anchor="end">x</text><text class="axl" x="106" y="22">y</text>' +
+        '<text class="axl" x="186" y="94" text-anchor="end"><tspan class="mi">x</tspan></text><text class="axl" x="106" y="22"><tspan class="mi">y</tspan></text>' +
         '<line class="bond" x1="' + f(cx - 18 * ux) + '" y1="' + f(cy - 18 * uy) + '" x2="' + f(cx + 18 * ux) + '" y2="' + f(cy + 18 * uy) + '"/>' +
         '<circle class="atom" cx="' + f(cx - 18 * ux) + '" cy="' + f(cy - 18 * uy) + '" r="8"/><circle class="atom" cx="' + f(cx + 18 * ux) + '" cy="' + f(cy + 18 * uy) + '" r="6"/>' +
         arrow(cx, cy, cx + r * ux, cy + r * uy, 'mv') +
@@ -186,4 +186,44 @@
     b2.querySelectorAll('button[data-th]').forEach(function (b) { b.addEventListener('click', function () { th.value = b.dataset.th; upd2(); }); });
     upd2();
   }
+})();
+
+// From Molecules to Spectra 04: transverse D, nontransverse E.
+(function () {
+  var box = document.querySelector('[data-tu-int]');
+  if (!box) return;
+  function f(v) { return v.toFixed(1); }
+  function arrow(x1, y1, x2, y2, cls) {
+    var a = Math.atan2(y2 - y1, x2 - x1), len = Math.hypot(x2 - x1, y2 - y1), h = Math.min(11, len * 0.5), w = h * 0.55;
+    if (len < 1) return '';
+    var bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), px = -Math.sin(a) * w, py = Math.cos(a) * w;
+    return '<line class="' + cls + '" x1="' + f(x1) + '" y1="' + f(y1) + '" x2="' + f(bx) + '" y2="' + f(by) + '"/>' +
+      '<polygon class="' + cls + '-h" points="' + f(x2) + ',' + f(y2) + ' ' + f(bx + px) + ',' + f(by + py) + ' ' + f(bx - px) + ',' + f(by - py) + '"/>';
+  }
+  var t = document.getElementById('tu-it'), b = document.getElementById('tu-ib'), d = document.getElementById('tu-id');
+  function upd() {
+    var th = +t.value * Math.PI / 180, eb = +b.value, de = +d.value, s = Math.sin(th), c = Math.cos(th);
+    document.getElementById('tu-it-o').textContent = t.value + '°';
+    document.getElementById('tu-ib-o').textContent = eb.toFixed(1); document.getElementById('tu-id-o').textContent = de.toFixed(1);
+    var r = -de * s * c / (eb + de * c * c), Ex = 1, Ez = r;
+    var Dx = (eb + de * s * s) * Ex + de * s * c * Ez;   // D/eps0, Dz = 0
+    var big = Math.max(Math.hypot(Ex, Ez), Dx), sc = 330 / big;
+    var ox = 90, oy = 150, sy = 50;   // origin inside the material; surface at y = 50 (z up)
+    var g = '<rect class="med1" x="10" y="10" width="500" height="40"/><rect class="med2" x="10" y="50" width="500" height="240"/><rect class="med2a" x="10" y="50" width="500" height="240"/>' +
+      '<line class="surf" x1="10" y1="' + sy + '" x2="510" y2="' + sy + '"/><text class="ptx2" x="18" y="34">incident side (isotropic)</text><text class="ptx2" x="18" y="282">anisotropic material</text>' +
+      arrow(470, 250, 470, 70, 'nrm') + '<text class="ptx2" x="478" y="80"><tspan class="mi">z</tspan></text><text class="ptx2" x="478" y="94">normal</text>' +
+      '<line class="axis" x1="30" y1="' + oy + '" x2="440" y2="' + oy + '"/><text class="ptx2" x="34" y="' + (oy - 6) + '"><tspan class="mi">x</tspan></text>';
+    var L = 120; g += '<line class="oax" x1="' + f(ox - L * s) + '" y1="' + f(oy + L * c) + '" x2="' + f(ox + L * s) + '" y2="' + f(oy - L * c) + '"/>' +
+      '<text class="lbl-y" font-size="12" x="' + f(ox - L * s + 6) + '" y="' + f(oy + L * c + 4) + '">optical axis</text>';
+    g += arrow(ox, oy, ox + Dx * sc, oy, 'dv') + arrow(ox, oy, ox + Ex * sc, oy - Ez * sc, 'ev');
+    g += '<text class="lbl-d" x="' + f(ox + Dx * sc + 6) + '" y="' + (oy + 5) + '"><tspan class="mb lbl-d">D</tspan>/<tspan class="mi lbl-d">ε</tspan><tspan class="sb lbl-d" dy="4">0</tspan></text>';
+    g += '<text class="lbl-e" x="' + f(ox + Ex * sc + 6) + '" y="' + f(oy - Ez * sc + 18) + '"><tspan class="mb lbl-e">E</tspan></text>';
+    document.querySelector('#tu-int .plot').innerHTML = g;
+    document.getElementById('tu-ir').textContent = (Math.abs(r) < 5e-4 ? 0 : r).toFixed(3).replace('-', '−');
+    document.getElementById('tu-ia').textContent = Math.abs(Math.atan(r) * 180 / Math.PI).toFixed(1) + '°';
+  }
+  [t, b, d].forEach(function (e) { e.addEventListener('input', upd); });
+  document.getElementById('tu-iiso').addEventListener('click', function () { d.value = 0; upd(); });
+  document.getElementById('tu-ireset').addEventListener('click', function () { t.value = 45; b.value = 2; d.value = 2; upd(); });
+  upd();
 })();
