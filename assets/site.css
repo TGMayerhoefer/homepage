@@ -399,3 +399,5 @@ h1, h2, h3, .lede, .prose p { overflow-wrap: break-word; hyphens: auto; -webkit-
 .iv-a { border-left: 2px solid var(--rule); padding-left: 18px; }
 .iv-a .iv-who { color: var(--k); }
 .iv-a p:first-of-type { margin-top: 0; }
+.fg-more { font-size: .9rem; color: var(--ink-soft); margin: -4px 0 14px; }
+.fg-more span { font: 500 .72rem var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--k); margin-right: 4px; }
