@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATR field map</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="content-language" content="en">
+<link rel="canonical" href="https://www.thomas-g-mayerhoefer.de/atr-field-map.html">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css?v=24553baa">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  var ok = ["coblentz.org", "thomas-g-mayerhoefer.de"], full = "https://www.thomas-g-mayerhoefer.de/atr-field-map.html";
+  function allowedOrigin(o) {
+    try { var h = new URL(o).hostname; } catch (e) { return false; }
+    return ok.some(function (d) { return h === d || h.slice(-d.length - 1) === '.' + d; });
+  }
+  if (window.top === window && ok.indexOf('*') < 0) { location.replace(full); return; }
+  var origins = [];
+  if (location.ancestorOrigins && location.ancestorOrigins.length) {
+    for (var i = 0; i < location.ancestorOrigins.length; i++) origins.push(location.ancestorOrigins[i]);
+  } else if (document.referrer) origins.push(document.referrer);
+  var pass = ok.indexOf('*') >= 0 || (origins.length > 0 && origins.every(allowedOrigin));
+  document.documentElement.className += pass ? ' eg-ok' : ' eg-no';
+  if (!pass) document.addEventListener('DOMContentLoaded', function () {
+    var m = document.querySelector('.embed-main');
+    m.insertAdjacentHTML('afterbegin', '<p class="embed-block">This interactive figure can be opened at <a href="' + full + '" target="_blank" rel="noopener">' + full.replace('https://', '') + '</a>.</p>');
+  });
+})();
+</script>
+<style>html:not(.eg-ok) .embed-main > :not(.embed-block) { visibility: hidden; } html.eg-no .embed-main > :not(.embed-block) { display: none; } .embed-block { padding: 24px; font-size: 1rem; }</style>
+</head>
+<body class="embed">
+<main class="embed-main">
+<style>
+.pv-motto { font: italic 400 1.25rem/1.5 var(--f-display); color: var(--ink); border-left: 3px solid; border-image: var(--spectrum) 1; padding: 4px 0 4px 18px; margin: 1.6em 0; max-width: 60ch; }
+.pv-tag { font: italic 400 1.15rem/1.4 var(--f-display); color: var(--ink-soft); margin: -.2em 0 .8em; }
+.pv-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font: .8rem/1.5 var(--f-mono); color: var(--muted); margin: 1em 0 0; padding: 0; list-style: none; }
+.pv-meta b { color: var(--ink-soft); font-weight: 500; }
+.pv-byline { font-size: 1rem; color: var(--ink-soft); margin: .4em 0 0; }
+.eq { display: flex; align-items: center; gap: 12px; overflow-x: auto; overflow-y: hidden; margin: 1em 0; padding: 2px 0; }
+.eq .katex-display { margin: 0; flex: 1; }
+.eqno { font: .85rem var(--f-mono); color: var(--muted); }
+.katex { font-size: 1.08em; color: var(--ink); }
+.prose .katex { white-space: nowrap; }
+.pv-tech { margin: 1.6em 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.pv-tech > summary { cursor: pointer; list-style: none; padding: 14px 44px 14px 18px; position: relative; font: 500 1.08rem/1.35 var(--f-display); }
+.pv-tech > summary::-webkit-details-marker { display: none; }
+.pv-tech > summary::after { content: "+"; position: absolute; right: 16px; top: 10px; font: 400 1.4rem var(--f-mono); color: var(--k); }
+.pv-tech[open] > summary::after { content: "−"; }
+.pv-tech > summary span { display: block; font: .78rem/1.4 var(--f-mono); color: var(--muted); letter-spacing: .04em; margin-top: 2px; }
+.pv-tech .tb { padding: 0 18px 12px; border-top: 1px solid var(--rule); }
+.pv-calc { margin: 1.6em 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 18px 18px 14px; position: relative; overflow: hidden; }
+.pv-calc::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--spectrum); }
+.pv-calc h3 { margin: 0 0 .2em; font-size: 1.2rem; }
+.pv-calc .hint { font-size: .88rem; color: var(--muted); margin: 0 0 12px; }
+.pv-sl { display: grid; grid-template-columns: 6.5em 1fr 3.6em; gap: 12px; align-items: center; margin: 8px 0; }
+.pv-sl label { font: .9rem var(--f-mono); color: var(--ink-soft); }
+.pv-sl output { font: 500 1rem var(--f-mono); color: var(--ink); text-align: right; }
+.pv-sl input[type=range] { width: 100%; accent-color: var(--k); }
+.pv-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 14px; }
+.pv-res div { background: var(--surface-2); border-radius: 4px; padding: 10px 12px; }
+.pv-res > div > span { display: block; font: .72rem/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.pv-res strong { font: 500 1.45rem/1.3 var(--f-display); color: var(--ink); }
+.pv-res .big strong { color: var(--k); } .pv-res > div > span.nt { text-transform: none; letter-spacing: 0; font-size: .8rem; }
+.pv-res .ref strong { color: var(--n); }
+.pv-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.pv-calc noscript p { color: var(--muted); font-size: .9rem; }
+table.pv-t { border-collapse: collapse; width: 100%; font-size: .95rem; }
+table.pv-t th, table.pv-t td { padding: 8px 12px; border-bottom: 1px solid var(--rule); text-align: right; }
+table.pv-t th { font: 500 .8rem/1.3 var(--f-body); color: var(--muted); background: var(--surface); }
+.table-wrap + p { margin-top: 1.2em; }
+table.pv-t td { color: var(--ink-soft); font-family: var(--f-mono); }
+.pv-refs { padding-left: 2.2em; font-size: .95rem; color: var(--ink-soft); }
+.pv-refs li { margin-bottom: .55em; }
+.pv-refs li::marker { font-family: var(--f-mono); color: var(--muted); }
+.pv-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 16px 18px; margin: 1.4em 0; }
+.pv-box h3 { margin: 0 0 .4em; font-size: 1.15rem; }
+.pv-box p:last-child { margin-bottom: 0; }
+.pv-cite { font: .85rem/1.55 var(--f-mono); color: var(--ink-soft); background: var(--surface-2); padding: 10px 12px; border-radius: 4px; overflow-wrap: anywhere; }
+.pv-related { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 1em 0; }
+.pv-related div { border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; }
+.pv-related h3 { font: 500 .74rem/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .6em; }
+.pv-related ul { margin: 0; padding-left: 1.1em; font-size: .92rem; } .pv-related li { margin-bottom: .45em; }
+.pv-related li::marker { color: var(--k); }
+.pv-card { display: block; text-decoration: none; color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: 20px 22px; margin: 1em 0; position: relative; overflow: hidden; transition: border-color .2s, background .2s; max-width: var(--col); }
+.pv-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--spectrum); }
+.pv-card:hover { border-color: var(--n); background: var(--surface); color: var(--ink); }
+.pv-card .no { font: 500 .78rem var(--f-mono); color: var(--k); letter-spacing: .1em; }
+.pv-card strong { display: block; font: 500 1.35rem/1.3 var(--f-display); margin: .25em 0; }
+.pv-card .s { color: var(--ink-soft); font-size: .95rem; display: block; }
+.pv-card .d { font: .78rem var(--f-mono); color: var(--muted); display: block; margin-top: 8px; }
+.pv-series { max-width: var(--col); }
+.pv-series h3 { font-size: 1.1rem; margin: 1.3em 0 .4em; }
+.pv-series ol { margin: 0; padding-left: 2.4em; color: var(--ink-soft); }
+.pv-series li { margin-bottom: .3em; } .pv-series li::marker { font: .85rem var(--f-mono); color: var(--muted); }
+.pv-series .live a { font-weight: 500; }
+.pv-series .soon { font: .72rem var(--f-mono); color: var(--muted); margin-left: .4em; letter-spacing: .04em; }
+ol.pv-steps { padding-left: 1.6em; } ol.pv-steps li { margin-bottom: .4em; } ol.pv-steps li::marker { color: var(--k); font-family: var(--f-mono); }
+dl.pv-map { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 1em 0; }
+dl.pv-map dt { font-weight: 600; } dl.pv-map dt a { text-decoration: none; } dl.pv-map dd { margin: 0; color: var(--ink-soft); }
+dl.pv-map .here { color: var(--k); }
+@media (max-width: 560px) { .figure:has(svg.pv-fig) { overflow-x: auto; } svg.pv-fig { min-width: 540px; } }
+@media (max-width: 560px) { dl.pv-map { grid-template-columns: 1fr; } dl.pv-map dd { margin-bottom: 8px; } .pv-sl { grid-template-columns: 5.2em 1fr 3.2em; } }
+.pv-brief { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 18px; margin: 0; max-width: var(--col); }
+.pv-brief dt { font: 500 .74rem/1.6 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.pv-brief dd { margin: 0; color: var(--ink-soft); }
+@media (max-width: 560px) { .pv-brief { grid-template-columns: 1fr; } .pv-brief dd { margin-bottom: 6px; } }
+svg.pv-fig text { font-size: 12.5px; }
+svg.pv-fig .ttl { fill: var(--ink); font: 500 15px var(--f-display); }
+svg.pv-fig .sub, svg.pv-fig .side { fill: var(--ink-soft); font-size: 12.5px; }
+svg.pv-fig .cube-face { fill: rgba(92, 200, 255, .07); stroke: var(--ink-soft); stroke-width: 1.3; stroke-linejoin: round; }
+svg.pv-fig .cube-hid { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; opacity: .7; }
+svg.pv-fig .c-axis { stroke: var(--k); stroke-width: 2.4; }
+svg.pv-fig .kvec { stroke: var(--n); stroke-width: 2; }
+svg.pv-fig .kdot { fill: var(--n); }
+svg.pv-fig .dvec { stroke: var(--n); stroke-width: 2.4; }
+svg.pv-fig .evec { stroke: #ffb340; stroke-width: 2.4; }
+svg.pv-fig .svec { stroke: var(--ink-soft); stroke-width: 1.8; stroke-dasharray: 6 4; }
+svg.pv-fig .front { stroke: var(--rule); stroke-width: 1.2; }
+svg.pv-fig .arc { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+svg.pv-fig .arc-m { stroke: #ffb340; }
+svg.pv-fig .arc-t { fill: var(--ink-soft); font-size: 12px; }
+svg.pv-fig .lbl-k { fill: var(--k); } svg.pv-fig .lbl-k.sm { font-size: 11.5px; }
+svg.pv-fig .lbl-n, svg.pv-fig .lbl-kvec, svg.pv-fig .lbl-dvec { fill: var(--n); }
+svg.pv-fig .big { font-size: 16px; }
+svg.pv-fig .mi { font-family: KaTeX_Math, "Times New Roman", serif; font-style: italic; font-size: 1.12em; }
+svg.pv-fig .mb { font-family: KaTeX_Main, "Times New Roman", serif; font-weight: bold; font-size: 1.12em; }
+svg.pv-fig .mbi { font-family: KaTeX_Math, "Times New Roman", serif; font-weight: bold; font-style: italic; font-size: 1.12em; }
+svg.pv-fig .sb.mi { font-size: 10.5px; } svg.pv-fig .sb { font-size: 10px; } svg.pv-fig .side.dim { fill: var(--muted); }
+svg.pv-fig .lbl-evec { fill: #ffb340; } svg.pv-fig .lbl-svec { fill: var(--ink-soft); }
+svg.pv-fig .mk-k { fill: var(--k); } svg.pv-fig .mk-n { fill: var(--n); } svg.pv-fig .mk-m { fill: #ffb340; } svg.pv-fig .mk-s { fill: var(--ink-soft); }
+svg.pv-fig .grid { stroke: var(--rule); stroke-width: 1; } svg.pv-fig .grid.strong { stroke: var(--muted); stroke-dasharray: 2 4; }
+svg.pv-fig .dash { stroke-dasharray: 7 5; }
+svg.pv-fig .pt { fill: var(--bg); stroke: var(--k); stroke-width: 2; }
+svg.pv-fig .live-l { stroke: #f4e04d; stroke-width: 1; stroke-dasharray: 3 3; } svg.pv-fig .live-p { fill: #f4e04d; stroke: var(--bg); stroke-width: 2; }
+</style>
+<style>
+.pv-demo { margin: 1.6em 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 18px 18px 14px; position: relative; overflow: hidden; }
+.pv-demo::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--spectrum); }
+.pv-demo h3 { margin: 0 0 .2em; font-size: 1.2rem; }
+.pv-demo .hint { font-size: .88rem; color: var(--muted); margin: 0 0 10px; }
+.pv-demo figcaption { font-size: .88rem; color: var(--muted); margin-top: 10px; }
+.pv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0 24px; }
+.pv-chk { display: flex; gap: 8px; align-items: center; font-size: .9rem; color: var(--ink-soft); margin: 8px 0; }
+.pv-chk input { accent-color: var(--k); }
+.pv-sub { font: 500 .74rem/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 16px 0 2px; }
+.as-full { min-width: 0; }
+.as-top { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 4px 0 6px; }
+.as-seg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0; font-size: .88rem; }
+.as-seg-l { color: var(--ink-soft); margin-right: 8px; }
+.as-seg label { position: relative; cursor: pointer; }
+.as-seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.as-seg label span { display: inline-block; padding: 6px 14px; border: 1px solid var(--rule); color: var(--ink-soft); min-height: 34px; line-height: 20px; }
+.as-seg label + label span { border-left: 0; }
+.as-seg label:first-of-type span { border-radius: 999px 0 0 999px; }
+.as-seg label:last-of-type span { border-radius: 0 999px 999px 0; }
+.as-seg input:checked + span { background: var(--n); color: var(--bg); border-color: var(--n); }
+.as-seg input:focus-visible + span { outline: 2px solid var(--k); outline-offset: 2px; }
+.as-side .pv-presets { margin-top: 14px; }
+.as-full svg.pv-fig { min-width: 0; }
+.as-seg-wrap { display: inline-flex; flex-wrap: nowrap; }
+@media (max-width: 560px) { .as-seg-l { flex-basis: 100%; margin-bottom: 4px; } .as-seg label span { padding: 6px 11px; } }
+@media (min-width: 1240px) {
+  .as-full { margin-inline: min(0px, calc((100% - min(1680px, 100vw - 48px)) / 2)); }
+  .as-layout { display: grid; grid-template-columns: minmax(0, 1fr) 430px; gap: 0 32px; align-items: start; }
+  .as-full .pv-demo { overflow: clip; }
+  .as-main { position: sticky; top: var(--as-top, 120px); }
+  .as-side .pv-res { margin-top: 4px; }
+  .as-side .pv-grid { grid-template-columns: 1fr; }
+}
+.as-sel { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .9rem; color: var(--ink-soft); margin: 6px 0 4px; align-items: center; }
+.as-sel input { accent-color: var(--k); }
+.as-ire { display: grid; grid-template-columns: 8.5em 1fr; gap: 12px; align-items: center; margin: 8px 0; }
+.as-ire label { font: .9rem var(--f-mono); color: var(--ink-soft); }
+.as-ire select { background: var(--surface-2); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; padding: 5px 8px; font: inherit; font-size: .9rem; }
+.pv-demo .pv-sl { grid-template-columns: 6.2em 1fr 3.9em; gap: 10px; }
+.as-ire { grid-template-columns: 6.2em 1fr; }
+.pv-demo .pv-sl input:disabled { opacity: .4; }
+.as-msg { font-size: .9rem; color: var(--ink-soft); background: var(--surface-2); border-radius: 4px; padding: 8px 12px; margin: 12px 0 0; }
+.as-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.as-btns button:disabled { opacity: .4; cursor: default; }
+.pv-res strong { font-size: 1.2rem; }
+svg.pv-fig .c-atr { fill: none; stroke: var(--k); stroke-width: 2.6; }
+svg.pv-fig .c-film { fill: none; stroke: var(--n); stroke-width: 2; }
+svg.pv-fig .c-tr { fill: none; stroke: #9fd8ff; stroke-width: 1.6; stroke-dasharray: 7 4; }
+svg.pv-fig .c-eff { fill: none; stroke: #f4e04d; stroke-width: 1.6; stroke-dasharray: 2 3; }
+svg.pv-fig .c-sp { fill: none; stroke: var(--ink-soft); stroke-width: 1.2; } svg.pv-fig .c-sp.p { stroke-dasharray: 4 3; }
+svg.pv-fig .c-hold { fill: none; stroke: var(--muted); stroke-width: 2; }
+svg.pv-fig .c-n { fill: none; stroke: var(--n); stroke-width: 2.2; }
+svg.pv-fig .c-k { fill: none; stroke: var(--k); stroke-width: 2.2; }
+svg.pv-fig .c-crit { fill: none; stroke: #f4e04d; stroke-width: 1.3; stroke-dasharray: 5 4; }
+svg.pv-fig .band { fill: rgba(244, 224, 77, .08); }
+svg.pv-fig .tick, svg.pv-fig .lab { fill: var(--ink-soft); } svg.pv-fig .ax { stroke: var(--muted); }
+svg.pv-fig .key { fill: var(--ink-soft); }
+</style>
+<style>
+.af-row { display: grid; grid-template-columns: minmax(0, 1fr) 170px; gap: 0 10px; }
+.af-map { position: relative; }
+.af-map canvas, .af-map svg { display: block; width: 100%; height: 300px; }
+.af-map svg { position: absolute; inset: 0; pointer-events: none; }
+svg.af-prof { display: block; width: 100%; height: 300px; }
+@media (min-width: 700px) { .af-map canvas, .af-map svg, svg.af-prof { height: 380px; } }
+@media (min-width: 1240px) { .af-map canvas, .af-map svg, svg.af-prof { height: 440px; } }
+@media (max-width: 600px) { .af-row { grid-template-columns: minmax(0, 1fr) 104px; } }
+svg.af-strip { display: block; width: 100%; height: 128px; cursor: ew-resize; touch-action: none; margin-bottom: 6px; }
+.af-map .tick, .af-prof .tick, .af-strip .tick, .af-map .lab, .af-prof .lab, .af-strip .lab, .af-strip .key { fill: var(--ink-soft); font: 12px var(--f-mono); }
+.af-map .lab, .af-prof .lab, .af-strip .lab { font: 13px var(--f-body, inherit); }
+.af-map .mi, .af-prof .mi, .af-strip .mi { font-style: italic; font-family: var(--f-display); }
+.af-map .sb, .af-prof .sb { font-size: 70%; }
+.af-map .ax, .af-prof .ax, .af-strip .ax { stroke: var(--muted); }
+.af-map .frame { fill: none; stroke: var(--rule); }
+.af-map .iface, .af-prof .iface { stroke: rgba(230, 233, 239, .75); stroke-width: 1.4; }
+.af-map .reg { fill: rgba(240, 242, 246, .92); font: 13px var(--f-mono); paint-order: stroke; stroke: rgba(11, 14, 19, .7); stroke-width: 3px; }
+.af-map .arr line { stroke: rgba(240, 242, 246, .85); stroke-width: 1.6; }
+.af-map .ah { fill: rgba(240, 242, 246, .85); }
+.af-map .arc { fill: none; stroke: rgba(240, 242, 246, .6); }
+.af-prof .grid { stroke: var(--rule); }
+.af-prof .cur { fill: none; stroke: var(--k); stroke-width: 2; }
+.af-prof .env { fill: none; stroke: var(--muted); stroke-dasharray: 3 3; }
+.af-strip .c-atr { fill: none; stroke: var(--k); stroke-width: 2; }
+.af-strip .band { fill: rgba(244, 224, 77, .08); }
+.af-strip .mark { stroke: #f4e04d; stroke-width: 1.5; }
+.af-what { font: .85rem var(--f-mono); color: var(--muted); margin: 6px 0 0; }
+.af-seg input:disabled + span { opacity: .4; }
+#af-play:disabled { opacity: .4; cursor: default; }
+@media (max-width: 560px) { .af-seg .as-seg-wrap { flex-wrap: wrap; } .af-seg label span { white-space: nowrap; border-radius: 999px !important; border-left: 1px solid var(--rule) !important; margin: 0 5px 5px 0; } .af-seg input:checked + span { border-color: var(--n) !important; } }
+</style>
+<style>
+html, body { background: var(--bg); }
+body.embed { margin: 0; padding: 0; min-height: 0; }
+body.embed::before { display: none; }
+.embed-main { padding: 0; margin: 0; max-width: none; }
+.embed .as-full { margin: 0 !important; }
+.embed .pv-demo { margin: 0; }
+.embed .as-main { position: static !important; }
+.embed-src { margin: 8px 2px 0; font-size: .8rem; color: var(--muted); }
+.embed-src a { color: var(--ink-soft); }
+</style>
+<section class="as-full" id="field-map-app" aria-label="ATR field map">
+  <div class="pv-demo" data-atrfield>
+    <h3>The field at the interface</h3>
+    <p class="hint">Pick a preset or move a slider. With an absorption band, click or drag in the small spectrum to choose the wavenumber of the map. The profile on the right shows the same quantity as a function of depth <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi></mrow><annotation encoding="application/x-tex">z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span></span></span></span>.</p>
+    <div class="as-layout">
+    <div class="as-main">
+    <div class="as-top"><div class="as-seg af-seg" role="radiogroup" aria-label="Quantity shown"><span class="as-seg-l">Show:</span><span class="as-seg-wrap"><label><input type="radio" name="af-show" id="af-show-E" value="E" checked><span>field <i>E</i></span></label><label><input type="radio" name="af-show" id="af-show-I" value="I"><span>|<i>E</i>|²</span></label><label><input type="radio" name="af-show" id="af-show-Sz" value="Sz"><span>energy flow <i>S</i><sub>z</sub></span></label><label><input type="radio" name="af-show" id="af-show-Sx" value="Sx"><span><i>S</i><sub>x</sub></span></label><label><input type="radio" name="af-show" id="af-show-P" value="P"><span>absorbed power</span></label></span></div>
+      <button class="linkbtn" type="button" id="af-play">Pause</button>
+      <span id="af-comp-box" class="as-ire" style="display:inline-grid;margin:0" hidden><label for="af-comp">component</label><select id="af-comp"><option value="x" selected>E_x (along the interface)</option><option value="z">E_z (normal to it)</option></select></span></div>
+    <div id="af-strip-box"><svg class="af-strip" id="af-strip" viewBox="0 0 680 128" role="img" aria-label="ATR absorbance of the current set-up; click to choose the wavenumber of the field map."></svg></div>
+    <div class="af-row">
+      <div class="af-map"><canvas id="af-canvas" role="img" aria-label="Field map: x along the interface, z into the sample."></canvas><svg id="af-ov" aria-hidden="true"></svg></div>
+      <svg class="af-prof" id="af-prof" role="img" aria-label="The same quantity as a function of depth z."></svg>
+    </div>
+    <p class="af-what" id="af-what"></p>
+    </div>
+    <div class="as-side">
+    <div class="pv-res">
+      <div class="big"><span>Reflectance R</span><strong id="af-r-R"></strong></div>
+      <div><span>Absorbance −log R</span><strong id="af-r-A"></strong></div>
+      <div class="ref"><span class="nt">Sample <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>n</mi><mo>^</mo></mover><mo>=</mo><mi>n</mi><mo>+</mo><mi>i</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">\hat n=n+ik</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">n</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">^</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">ik</span></span></span></span></span><strong id="af-r-nk"></strong></div>
+      <div><span class="nt">1/e depth of |<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi></mrow><annotation encoding="application/x-tex">E</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span></span></span></span>|² in the sample</span><strong id="af-r-dp"></strong></div>
+    </div>
+    <p class="as-msg" id="af-msg" aria-live="polite"></p>
+    <div class="pv-presets"><button class="linkbtn" type="button" data-preset="{&quot;af-ire&quot;: &quot;znse&quot;, &quot;af-al&quot;: 45, &quot;af-pol-s&quot;: true, &quot;af-kind-const&quot;: true, &quot;af-ns&quot;: 1.5, &quot;af-ks&quot;: 0, &quot;af-geo&quot;: &quot;half&quot;, &quot;af-nu&quot;: 1720, &quot;af-zoom&quot;: 0}">Non-absorbing sample</button><button class="linkbtn" type="button" data-preset="{&quot;af-ire&quot;: &quot;znse&quot;, &quot;af-al&quot;: 45, &quot;af-pol-p&quot;: true, &quot;af-kind-const&quot;: true, &quot;af-ns&quot;: 1.5, &quot;af-ks&quot;: 0.1, &quot;af-geo&quot;: &quot;half&quot;, &quot;af-nu&quot;: 1720, &quot;af-zoom&quot;: 0}">Absorbing sample, p</button><button class="linkbtn" type="button" data-preset="{&quot;af-ire&quot;: &quot;znse&quot;, &quot;af-al&quot;: 45, &quot;af-pol-p&quot;: true, &quot;af-kind-const&quot;: true, &quot;af-ns&quot;: 1.5, &quot;af-ks&quot;: 0.1, &quot;af-geo&quot;: &quot;gap&quot;, &quot;af-nt&quot;: 1.0, &quot;af-l&quot;: -0.52, &quot;af-nu&quot;: 1720, &quot;af-zoom&quot;: 0}">Thin air gap</button><button class="linkbtn" type="button" data-preset="{&quot;af-ire&quot;: &quot;dia&quot;, &quot;af-al&quot;: 30, &quot;af-pol-s&quot;: true, &quot;af-kind-const&quot;: true, &quot;af-ns&quot;: 1.5, &quot;af-ks&quot;: 0.05, &quot;af-geo&quot;: &quot;half&quot;, &quot;af-nu&quot;: 1720, &quot;af-zoom&quot;: 0}">Below the critical angle</button><button class="linkbtn" type="button" data-preset="{&quot;af-ire&quot;: &quot;dia&quot;, &quot;af-al&quot;: 45, &quot;af-pol-s&quot;: true, &quot;af-kind-band&quot;: true, &quot;af-S&quot;: 800, &quot;af-nu0&quot;: 1080, &quot;af-g&quot;: 40, &quot;af-einf&quot;: 2.1, &quot;af-geo&quot;: &quot;half&quot;, &quot;af-nu&quot;: 1050, &quot;af-zoom&quot;: 0}">Inside a strong band</button><button class="linkbtn" type="button" data-preset="{&quot;af-ire&quot;: &quot;dia&quot;, &quot;af-al&quot;: 45, &quot;af-pol-p&quot;: true, &quot;af-kind-band&quot;: true, &quot;af-S&quot;: 800, &quot;af-nu0&quot;: 1080, &quot;af-g&quot;: 40, &quot;af-einf&quot;: 2.1, &quot;af-geo&quot;: &quot;layer&quot;, &quot;af-l&quot;: -1.7, &quot;af-nt&quot;: 1.0, &quot;af-comp&quot;: &quot;z&quot;, &quot;af-nu&quot;: 1210, &quot;af-zoom&quot;: 5}">20 nm layer where ε′ ≈ 0, p</button></div>
+
+    <p class="pv-sub">Measurement</p>
+    <div class="pv-grid">
+      <div>
+        <div class="as-ire"><label for="af-ire">IRE</label><select id="af-ire"><option value="dia" selected>Diamond</option><option value="znse">ZnSe</option><option value="krs5">KRS-5</option><option value="zns">ZnS</option><option value="si">Silicon</option><option value="ge">Germanium</option><option value="custom">Other (constant n₁)</option></select></div>
+        <div class="pv-sl"><label for="af-n1"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">n_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>(<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>ν</mi><mo>~</mo></mover></mrow><annotation encoding="application/x-tex">\tilde\nu</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6679em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.06366em;">ν</span></span><span style="top:-3.35em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">~</span></span></span></span></span></span></span></span></span></span>)</label><input id="af-n1" type="range" min="1.5" max="4.5" step="0.01" value="2.38"><output id="af-n1-o"></output></div>
+        <div class="pv-sl"><label for="af-al"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span></label><input id="af-al" type="range" min="10" max="80" step="1" value="45"><output id="af-al-o"></output></div>
+        <div class="pv-sl"><label for="af-nu"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>ν</mi><mo>~</mo></mover></mrow><annotation encoding="application/x-tex">\tilde\nu</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6679em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.06366em;">ν</span></span><span style="top:-3.35em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">~</span></span></span></span></span></span></span></span></span></span> / cm⁻¹</label><input id="af-nu" type="range" min="400" max="4000" step="1" value="1730"><output id="af-nu-o"></output></div>
+      </div>
+      <div>
+        <div class="as-sel" role="radiogroup" aria-label="Polarization"><span>Polarization:</span>
+          <label><input type="radio" name="af-pol" id="af-pol-s" value="s" checked> s</label>
+          <label><input type="radio" name="af-pol" id="af-pol-p" value="p"> p</label>
+          <label><input type="radio" name="af-pol" id="af-pol-mix" value="mix"> mixed, effective angle <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi></mrow><annotation encoding="application/x-tex">\varphi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">φ</span></span></span></span></label></div>
+        <div class="pv-sl"><label for="af-phi"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi></mrow><annotation encoding="application/x-tex">\varphi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">φ</span></span></span></span></label><input id="af-phi" type="range" min="0" max="90" step="1" value="45"><output id="af-phi-o"></output></div>
+        <div class="pv-sl"><label for="af-zoom">Zoom</label><input id="af-zoom" type="range" min="-2" max="6" step="0.1" value="0"><output id="af-zoom-o"></output></div>
+      </div>
+    </div>
+    <p class="pv-sub">Sample</p>
+    <div class="as-sel" role="radiogroup" aria-label="Sample model">
+      <label><input type="radio" name="af-kind" id="af-kind-band" value="band" checked> one absorption band</label>
+      <label><input type="radio" name="af-kind" id="af-kind-const" value="const"> constant <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span></label></div>
+    <div class="pv-grid" id="af-band-box">
+      <div class="pv-sl"><label for="af-S"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span></span></span></span> / cm⁻¹</label><input id="af-S" type="range" min="0" max="1200" step="5" value="250"><output id="af-S-o"></output></div>
+      <div class="pv-sl"><label for="af-nu0"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>ν</mi><mo>~</mo></mover><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\tilde\nu_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8179em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.06366em;">ν</span></span><span style="top:-3.35em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">~</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0637em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> / cm⁻¹</label><input id="af-nu0" type="range" min="400" max="3600" step="5" value="1730"><output id="af-nu0-o"></output></div>
+      <div class="pv-sl"><label for="af-g"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi></mrow><annotation encoding="application/x-tex">\gamma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05556em;">γ</span></span></span></span> / cm⁻¹</label><input id="af-g" type="range" min="1" max="150" step="1" value="18"><output id="af-g-o"></output></div>
+      <div class="pv-sl"><label for="af-einf"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mi mathvariant="normal">∞</mi></msub></mrow><annotation encoding="application/x-tex">\varepsilon_\infty</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">ε</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">∞</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></label><input id="af-einf" type="range" min="1.2" max="6" step="0.01" value="2.2"><output id="af-einf-o"></output></div>
+    </div>
+    <div class="pv-grid" id="af-const-box" hidden>
+      <div class="pv-sl"><label for="af-ns"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span></label><input id="af-ns" type="range" min="1.0" max="4.0" step="0.01" value="1.5"><output id="af-ns-o"></output></div>
+      <div class="pv-sl"><label for="af-ks"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span></label><input id="af-ks" type="range" min="0" max="2" step="0.005" value="0.1"><output id="af-ks-o"></output></div>
+    </div>
+    <p class="pv-sub">Geometry</p>
+    <div class="as-ire"><label for="af-geo">Sample</label><select id="af-geo">
+      <option value="half" selected>fills the half-space behind the IRE</option>
+      <option value="layer">is a layer m of thickness l, transparent medium 2 above</option>
+      <option value="gap">is separated from the IRE by a transparent gap m of thickness l</option></select></div>
+    <div class="pv-grid" id="af-layer-box" hidden>
+      <div class="pv-sl"><label for="af-l"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi></mrow><annotation encoding="application/x-tex">l</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.01968em;">l</span></span></span></span></label><input id="af-l" type="range" min="-2" max="1" step="0.01" value="-0.52"><output id="af-l-o"></output></div>
+      <div class="pv-sl"><label for="af-nt" id="af-nt-l">n₂ above</label><input id="af-nt" type="range" min="1.0" max="2.0" step="0.01" value="1.0"><output id="af-nt-o"></output></div>
+    </div>
+    </div>
+    </div>
+    <figcaption><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> runs along the interface, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi></mrow><annotation encoding="application/x-tex">z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span></span></span></span> into the sample; the IRE is at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z&lt;0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>. Map and profile show the electric field for a unit incident amplitude, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∣</mi><msub><mi>E</mi><mn>0</mn></msub><mi mathvariant="normal">∣</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|E_0|=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>, in both polarizations. Field <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi></mrow><annotation encoding="application/x-tex">E</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span></span></span></span>: a snapshot of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>y</mi></msub></mrow><annotation encoding="application/x-tex">E_y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">y</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> (s) or of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>x</mi></msub></mrow><annotation encoding="application/x-tex">E_x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> or <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>z</mi></msub></mrow><annotation encoding="application/x-tex">E_z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.04398em;">z</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> (p), moving in time; the colour scale follows the largest amplitude in the window. |<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi></mrow><annotation encoding="application/x-tex">E</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span></span></span></span>|², <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>z</mi></msub></mrow><annotation encoding="application/x-tex">S_z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.04398em;">z</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>x</mi></msub></mrow><annotation encoding="application/x-tex">S_x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> and the absorbed power are time averages; for a plane wave they do not change along <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>, which is why their maps are stripes. <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>z</mi></msub></mrow><annotation encoding="application/x-tex">S_z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.04398em;">z</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>x</mi></msub></mrow><annotation encoding="application/x-tex">S_x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> are given as fractions of the normal energy flow of the incident wave; the absorbed power as the fraction of the incident power absorbed per micrometre. With mixed polarization these quantities are the weighted sums of s and p, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mi>cos</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mtext> ⁣</mtext><mi>φ</mi></mrow><annotation encoding="application/x-tex">\cos^2\!\varphi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0085em;vertical-align:-0.1944em;"></span><span class="mop"><span class="mop">cos</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:-0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">φ</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mtext> ⁣</mtext><mi>φ</mi></mrow><annotation encoding="application/x-tex">\sin^2\!\varphi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0663em;vertical-align:-0.1944em;"></span><span class="mop"><span class="mop">sin</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8719em;"><span style="top:-3.1208em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:-0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">φ</span></span></span></span>. The sample band: <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo stretchy="false">(</mo><mover accent="true"><mi>ν</mi><mo>~</mo></mover><mo stretchy="false">)</mo><mo>=</mo><msub><mi>ε</mi><mi mathvariant="normal">∞</mi></msub><mo>+</mo><msup><mi>S</mi><mn>2</mn></msup><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><msubsup><mover accent="true"><mi>ν</mi><mo>~</mo></mover><mn>0</mn><mn>2</mn></msubsup><mo>−</mo><msup><mover accent="true"><mi>ν</mi><mo>~</mo></mover><mn>2</mn></msup><mo>−</mo><mi>i</mi><mi>γ</mi><mover accent="true"><mi>ν</mi><mo>~</mo></mover><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\varepsilon(\tilde\nu)=\varepsilon_\infty+S^2/(\tilde\nu_0^2-\tilde\nu^2-i\gamma\tilde\nu)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">ε</span><span class="mopen">(</span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.06366em;">ν</span></span><span style="top:-3.35em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">~</span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">ε</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">∞</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/</span><span class="mopen">(</span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.06366em;">ν</span></span><span style="top:-3.35em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">~</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-2.4519em;margin-left:-0.0637em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2481em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.06366em;">ν</span></span><span style="top:-3.35em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">~</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.05556em;">iγ</span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.06366em;">ν</span></span><span style="top:-3.35em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">~</span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>, as in the ATR simulator. Shaded in the spectrum: <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ε</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>&gt;</mo><msub><mi>ε</mi><mn>1</mn></msub><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>α</mi></mrow><annotation encoding="application/x-tex">\varepsilon&#x27;&gt;\varepsilon_1\sin^2\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.791em;vertical-align:-0.0391em;"></span><span class="mord"><span class="mord mathnormal">ε</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0219em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">ε</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">sin</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8719em;"><span style="top:-3.1208em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span>.</figcaption>
+    <noscript><p class="note">This field map needs JavaScript.</p></noscript>
+  </div>
+</section>
+<p class="embed-src"><a href="https://www.thomas-g-mayerhoefer.de/atr-field-map.html" target="_blank" rel="noopener">Interactive figure: thomas-g-mayerhoefer.de</a></p>
+</main>
+<script src="assets/atrfield.js" defer></script>
+<script src="assets/site.js?v=bfe3742c" defer></script>
+<script>
+(function () {
+  if (window.parent === window) return;
+  var name = location.pathname.split('/').pop(), last = 0;
+  function send() {
+    var h = Math.ceil(document.querySelector('.embed-main').getBoundingClientRect().height);
+    if (h && h !== last) { last = h; window.parent.postMessage({ tgmEmbed: name, height: h }, '*'); }
+  }
+  if (window.ResizeObserver) new ResizeObserver(send).observe(document.querySelector('.embed-main'));
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  setTimeout(send, 600);
+})();
+</script>
+<script data-goatcounter="https://mayerhoefer.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
