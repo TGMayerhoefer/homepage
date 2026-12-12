@@ -265,7 +265,7 @@
       var pts = [], i, t;
       for (i = 0; i <= 120; i++) { t = i / 120 * 2 * Math.PI; pts.push(f(130 + R * c * Math.cos(t)) + ',' + f(130 - R * s * Math.cos(t - d))); }
       var h = '<line class="ov" x1="18" y1="130" x2="242" y2="130"/><line class="xv" x1="130" y1="242" x2="130" y2="18"/>' +
-        '<polyline class="ell" points="' + pts.join(' ') + '"/>' + T(14, 252, 'tick', 'field curve after the phase difference ') ;
+        '<polyline class="ell" points="' + pts.join(' ') + '"/>' + T(14, 252, 'tick', 'transverse field after the phase difference') ;
       var cd = Math.cos(d), sd = Math.sin(d), st;
       if (c < 0.01 || s < 0.01 || Math.abs(sd) < 0.01) st = 'linear';
       else if (Math.abs(cd) < 0.01 && Math.abs(c - s) < 0.01) st = 'circular';
