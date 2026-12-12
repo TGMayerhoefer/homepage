@@ -227,3 +227,148 @@
   document.getElementById('tu-ireset').addEventListener('click', function () { t.value = 45; b.value = 2; d.value = 2; upd(); });
   upd();
 })();
+
+// From Molecules to Spectra 05: eigenwaves, indicatrix, walk-off.
+(function () {
+  function f(v) { return v.toFixed(1); }
+  function arrow(x1, y1, x2, y2, cls, hh) {
+    var a = Math.atan2(y2 - y1, x2 - x1), len = Math.hypot(x2 - x1, y2 - y1), h = Math.min(hh || 11, len * 0.5), w = h * 0.55;
+    if (len < 1) return '';
+    var bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), px = -Math.sin(a) * w, py = Math.cos(a) * w;
+    return '<line class="' + cls + '" x1="' + f(x1) + '" y1="' + f(y1) + '" x2="' + f(bx) + '" y2="' + f(by) + '"/>' +
+      '<polygon class="' + cls + '-h" points="' + f(x2) + ',' + f(y2) + ' ' + f(bx + px) + ',' + f(by + py) + ' ' + f(bx - px) + ',' + f(by - py) + '"/>';
+  }
+  function T(x, y, cls, inner, extra) { return '<text class="' + cls + '" x="' + f(x) + '" y="' + f(y) + '"' + (extra || '') + '>' + inner + '</text>'; }
+  function mn(v, d) { return v.toFixed(d).replace('-', '−'); }
+
+  // Figure 1: projections and polarization ellipse
+  var eb = document.querySelector('[data-tu-eig]');
+  if (eb) {
+    var ep = document.getElementById('tu-ep'), ed = document.getElementById('tu-ed'), dial = document.getElementById('tu-edial');
+    var upd1 = function () {
+      var p = +ep.value * Math.PI / 180, d = +ed.value * Math.PI / 180, c = Math.cos(p), s = Math.sin(p), R = 100, ox = 130, oy = 130;
+      document.getElementById('tu-ep-o').textContent = ep.value + '°'; document.getElementById('tu-ed-o').textContent = ed.value + '°';
+      var g = '<circle class="ring" cx="130" cy="130" r="100"/>' +
+        '<line class="ov" x1="18" y1="130" x2="242" y2="130"/><line class="xv" x1="130" y1="242" x2="130" y2="18"/>' +
+        T(196, 148, 'lbl-o', 'ordinary') + T(138, 24, 'lbl-x', 'extraordinary');
+      if (c > 0.01) g += '<line class="po" x1="130" y1="130" x2="' + f(ox + R * c) + '" y2="130"/>';
+      if (s > 0.01) g += '<line class="px" x1="130" y1="130" x2="130" y2="' + f(oy - R * s) + '"/>';
+      g += '<line class="drop" x1="' + f(ox + R * c) + '" y1="' + f(oy - R * s) + '" x2="' + f(ox + R * c) + '" y2="130"/>' +
+        '<line class="drop" x1="' + f(ox + R * c) + '" y1="' + f(oy - R * s) + '" x2="130" y2="' + f(oy - R * s) + '"/>';
+      g += arrow(ox, oy, ox + R * c, oy - R * s, 'ev');
+      g += T(ox + (R + 12) * c - 4, oy - (R + 12) * s + 6, 'lbl-e', '<tspan class="mb lbl-e">E</tspan><tspan class="sb lbl-e" dy="4">inc</tspan>');
+      var ar = 34, ax = ox + ar * Math.cos(p), ay = oy - ar * Math.sin(p);
+      if (p > 0.05) g += '<path class="arc" d="M' + (ox + ar) + ',' + oy + ' A' + ar + ',' + ar + ' 0 0 0 ' + f(ax) + ',' + f(ay) + '"/>' +
+        T(ox + 44 * Math.cos(p / 2) - 2, oy - 44 * Math.sin(p / 2) + 6, 'mi', 'φ');
+      dial.querySelector('.plot').innerHTML = g;
+      // ellipse: Eo = c cos t, Ee = s cos(t - d)
+      var pts = [], i, t;
+      for (i = 0; i <= 120; i++) { t = i / 120 * 2 * Math.PI; pts.push(f(130 + R * c * Math.cos(t)) + ',' + f(130 - R * s * Math.cos(t - d))); }
+      var h = '<line class="ov" x1="18" y1="130" x2="242" y2="130"/><line class="xv" x1="130" y1="242" x2="130" y2="18"/>' +
+        '<polyline class="ell" points="' + pts.join(' ') + '"/>' + T(14, 252, 'tick', 'field curve after the phase difference ') ;
+      var cd = Math.cos(d), sd = Math.sin(d), st;
+      if (c < 0.01 || s < 0.01 || Math.abs(sd) < 0.01) st = 'linear';
+      else if (Math.abs(cd) < 0.01 && Math.abs(c - s) < 0.01) st = 'circular';
+      else st = 'elliptical';
+      // direction of rotation marker
+      var t0 = 0.6, x0 = 130 + R * c * Math.cos(t0), y0 = 130 - R * s * Math.cos(t0 - d), x1 = 130 + R * c * Math.cos(t0 + 0.12), y1 = 130 - R * s * Math.cos(t0 + 0.12 - d);
+      if (st !== 'linear') h += arrow(x0, y0, x1 + (x1 - x0) * 2, y1 + (y1 - y0) * 2, 'sv', 9);
+      document.querySelector('#tu-eell .plot').innerHTML = h;
+      document.getElementById('tu-eo').textContent = c.toFixed(3); document.getElementById('tu-ex').textContent = s.toFixed(3);
+      document.getElementById('tu-es').textContent = st;
+    };
+    var dragging = false;
+    var fromEvt = function (e) {
+      var r = dial.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 260 - 130, y = 130 - (e.clientY - r.top) / r.height * 260;
+      var a = Math.round(Math.atan2(y, x) * 180 / Math.PI); ep.value = Math.max(0, Math.min(90, a)); upd1();
+    };
+    dial.addEventListener('pointerdown', function (e) { dragging = true; dial.setPointerCapture(e.pointerId); fromEvt(e); });
+    dial.addEventListener('pointermove', function (e) { if (dragging) fromEvt(e); });
+    dial.addEventListener('pointerup', function () { dragging = false; });
+    [ep, ed].forEach(function (e) { e.addEventListener('input', upd1); });
+    eb.querySelectorAll('[data-ep]').forEach(function (b) { b.addEventListener('click', function () { ep.value = b.dataset.ep; upd1(); }); });
+    eb.querySelectorAll('[data-ed]').forEach(function (b) { b.addEventListener('click', function () { ed.value = b.dataset.ed; upd1(); }); });
+    document.getElementById('tu-ereset').addEventListener('click', function () { ep.value = 35; ed.value = 0; upd1(); });
+    upd1();
+  }
+
+  // Figure 2: indicatrix section
+  var ib = document.querySelector('[data-tu-ind]');
+  if (ib) {
+    var no = document.getElementById('tu-no'), ne = document.getElementById('tu-ne'), nt = document.getElementById('tu-nt');
+    var upd2 = function () {
+      var o = +no.value, e = +ne.value, th = +nt.value * Math.PI / 180, s = Math.sin(th), c = Math.cos(th);
+      document.getElementById('tu-no-o').textContent = o.toFixed(2); document.getElementById('tu-ne-o').textContent = e.toFixed(2);
+      document.getElementById('tu-nt-o').textContent = nt.value + '°';
+      var nx = 1 / Math.sqrt(c * c / (o * o) + s * s / (e * e)), k = 64, ox = 250, oy = 190;
+      var g = '<line class="axis" x1="' + (ox - 200) + '" y1="' + oy + '" x2="' + (ox + 200) + '" y2="' + oy + '"/>' +
+        '<line class="oax" x1="' + ox + '" y1="' + (oy + 178) + '" x2="' + ox + '" y2="' + (oy - 178) + '"/>' +
+        T(ox + 8, oy - 166, 'lbl-y', 'optical axis', ' font-size="12"') +
+        '<ellipse class="ind" cx="' + ox + '" cy="' + oy + '" rx="' + f(o * k) + '" ry="' + f(e * k) + '"/>';
+      // semiaxis labels
+      g += T(ox + o * k + 6, oy + 18, 'mi', 'n<tspan class="sb" dy="4">o</tspan>') + T(ox - 26, oy - e * k - 6, 'mi', 'n<tspan class="sb" dy="4">e</tspan>');
+      // wave normal s: angle th from vertical axis
+      var L = 170;
+      g += arrow(ox, oy, ox + L * s, oy - L * c, 'sv');
+      g += T(ox + (L + 10) * s - 4, oy - (L + 10) * c + 2, 'lbl-s', '<tspan class="mb lbl-s">s</tspan>');
+      // section line perpendicular to s: direction d = (c, -s) in (x, z) -> screen (c, +s)
+      var M = 200;
+      g += '<line class="sec" x1="' + f(ox - M * c) + '" y1="' + f(oy - M * s) + '" x2="' + f(ox + M * c) + '" y2="' + f(oy + M * s) + '"/>';
+      g += '<line class="rad" x1="' + ox + '" y1="' + oy + '" x2="' + f(ox + nx * k * c) + '" y2="' + f(oy + nx * k * s) + '"/>';
+      g += T(ox + nx * k * c + 14, oy + nx * k * s + 6, 'lbl-x', '<tspan class="mi lbl-x">n</tspan><tspan class="sb lbl-x" dy="4">ex</tspan><tspan dy="-4">(</tspan><tspan class="mi lbl-x">θ</tspan>)');
+      // angle arc between axis and s
+      if (th > 0.05) { var ar = 40; g += '<path class="arc" d="M' + ox + ',' + (oy - ar) + ' A' + ar + ',' + ar + ' 0 0 1 ' + f(ox + ar * s) + ',' + f(oy - ar * c) + '"/>' + T(ox + 52 * Math.sin(th / 2) - 3, oy - 52 * Math.cos(th / 2) + 5, 'mi', 'θ'); }
+      // ordinary semiaxis perpendicular to the plane
+      g += '<circle class="odot" cx="' + ox + '" cy="' + oy + '" r="8"/><circle class="odot-c" cx="' + ox + '" cy="' + oy + '" r="2.6"/>';
+      g += T(18, 372, 'tick', 'ordinary semiaxis (length <tspan class="mi">n</tspan><tspan class="sb" dy="4">o</tspan><tspan dy="-4">) points out of the page at the centre</tspan>');
+      document.querySelector('#tu-ind .plot').innerHTML = g;
+      document.getElementById('tu-ro').textContent = o.toFixed(4); document.getElementById('tu-rx').textContent = nx.toFixed(4);
+      document.getElementById('tu-rb').textContent = mn(nx - o, 4);
+    };
+    [no, ne, nt].forEach(function (e) { e.addEventListener('input', upd2); });
+    ib.querySelectorAll('[data-ind]').forEach(function (b) { b.addEventListener('click', function () { var v = b.dataset.ind.split(','); no.value = v[0]; ne.value = v[1]; upd2(); }); });
+    document.getElementById('tu-nreset').addEventListener('click', function () { no.value = 1.5; ne.value = 2; nt.value = 45; upd2(); });
+    upd2();
+  }
+
+  // Figure 3: k, D, E, S
+  var wb = document.querySelector('[data-tu-wo]');
+  if (wb) {
+    var wt = document.getElementById('tu-wt'), wn = document.getElementById('tu-wo-n'), we = document.getElementById('tu-we');
+    var upd3 = function () {
+      var th = +wt.value * Math.PI / 180, o = +wn.value, e = +we.value, s = Math.sin(th), c = Math.cos(th);
+      document.getElementById('tu-wt-o').textContent = wt.value + '°'; document.getElementById('tu-wo-n-o').textContent = o.toFixed(2); document.getElementById('tu-we-o').textContent = e.toFixed(2);
+      // frame: x along surface, z into the crystal (wave normal). Axis u = (s, 0, c). D along x.
+      var a = 1 / (o * o), b = 1 / (e * e) - a;
+      var Ex = a + b * s * s, Ez = b * s * c, r = Ez / Ex;            // E proportional to eps^-1 D
+      var al = Math.atan(r);                                            // tilt of E out of the surface plane (towards +z if > 0)
+      var Sx = -Ez, Sz = Ex, nS = Math.hypot(Sx, Sz);                   // S perpendicular to E, along +z
+      var psi = Math.atan2(Sx * s + Sz * c, Sx * c - Sz * s);           // not used for display
+      var tpsi = (o * o) / (e * e) * Math.tan(th), psiDeg = Math.atan(tpsi) * 180 / Math.PI, rho = psiDeg - wt.value;
+      if (+wt.value === 90) { rho = 0; psiDeg = 90; }
+      var nx = 1 / Math.sqrt(c * c / (o * o) + s * s / (e * e));
+      var ox = 190, oy = 140, sy = 70, K = 130;
+      var g = '<rect class="med1" x="10" y="10" width="500" height="' + sy + '"/><rect class="med2" x="10" y="' + sy + '" width="500" height="' + (330 - sy) + '"/><rect class="med2a" x="10" y="' + sy + '" width="500" height="' + (330 - sy) + '"/>' +
+        '<line class="surf" x1="10" y1="' + sy + '" x2="510" y2="' + sy + '"/>' + T(18, 30, 'ptx2', 'incident side (isotropic)') + T(18, 322, 'ptx2', 'transparent uniaxial crystal') +
+        arrow(ox, 22, ox, sy - 4, 'kv', 9) + T(ox + 8, 44, 'ptx2', 'incident light');
+      var Lx = 150, Lu = c > 0.01 ? Math.min(Lx, (oy - sy - 2) / c) : Lx; g += '<line class="oax" x1="' + f(ox - Lu * s) + '" y1="' + f(oy - Lu * c) + '" x2="' + f(ox + Lx * s) + '" y2="' + f(oy + Lx * c) + '"/>' +
+        T(ox + Lx * s + 6, Math.min(oy + Lx * c + 4, 300), 'lbl-y', 'optical axis', ' font-size="12"');
+      g += '<line class="axis" x1="' + (ox - 160) + '" y1="' + oy + '" x2="' + (ox + 300) + '" y2="' + oy + '"/>';
+      // vectors (screen y down = +z)
+      g += arrow(ox, oy, ox, oy + 170, 'kv') + T(ox - 22, oy + 174, 'lbl-k', '<tspan class="mb lbl-k">k</tspan>');
+      var Ls = 170, sxn = Sx / nS, szn = Sz / nS;
+      g += arrow(ox, oy, ox + Ls * sxn, oy + Ls * szn, 'sv') + T(ox + Ls * sxn + 8, oy + Ls * szn + 4, 'lbl-s', '<tspan class="mb lbl-s">S</tspan>');
+      g += arrow(ox, oy, ox + K * 1.55, oy, 'dv') + T(ox + K * 1.55 + 8, oy + 5, 'lbl-d', '<tspan class="mb lbl-d">D</tspan>');
+      var Le = K * 1.35;
+      g += arrow(ox, oy, ox + Le * Math.cos(al), oy + Le * Math.sin(al), 'ev') + T(ox + Le * Math.cos(al) + 8, oy + Le * Math.sin(al) + (al < 0 ? -2 : 16), 'lbl-e', '<tspan class="mb lbl-e">E</tspan>');
+      document.querySelector('#tu-wo .plot').innerHTML = g;
+      var deg = Math.abs(al) * 180 / Math.PI;
+      document.getElementById('tu-wa').textContent = deg.toFixed(2) + '°';
+      document.getElementById('tu-wr').textContent = (Math.abs(rho) < 0.005 ? '0.00' : mn(rho, 2)) + '°';
+      document.getElementById('tu-wn').textContent = nx.toFixed(4);
+    };
+    [wt, wn, we].forEach(function (e) { e.addEventListener('input', upd3); });
+    document.getElementById('tu-wreset').addEventListener('click', function () { wt.value = 45; wn.value = 1.5; we.value = 2; upd3(); });
+    upd3();
+  }
+})();
