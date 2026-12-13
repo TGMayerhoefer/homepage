@@ -265,7 +265,7 @@
       var pts = [], i, t;
       for (i = 0; i <= 120; i++) { t = i / 120 * 2 * Math.PI; pts.push(f(130 + R * c * Math.cos(t)) + ',' + f(130 - R * s * Math.cos(t - d))); }
       var h = '<line class="ov" x1="18" y1="130" x2="242" y2="130"/><line class="xv" x1="130" y1="242" x2="130" y2="18"/>' +
-        '<polyline class="ell" points="' + pts.join(' ') + '"/>' + T(14, 252, 'tick', 'transverse field after the phase difference') ;
+        '<polyline class="ell" points="' + pts.join(' ') + '"/>' + T(14, 252, 'tick', 'tangential <tspan class="mb">E</tspan> after the phase difference') ;
       var cd = Math.cos(d), sd = Math.sin(d), st;
       if (c < 0.01 || s < 0.01 || Math.abs(sd) < 0.01) st = 'linear';
       else if (Math.abs(cd) < 0.01 && Math.abs(c - s) < 0.01) st = 'circular';
@@ -371,4 +371,56 @@
     document.getElementById('tu-wreset').addEventListener('click', function () { wt.value = 45; wn.value = 1.5; we.value = 2; upd3(); });
     upd3();
   }
+})();
+
+// From Molecules to Spectra 06: eigenwave versus projected refractive index.
+(function () {
+  var box = document.querySelector('[data-tu-cri]');
+  if (!box) return;
+  function f(v) { return v.toFixed(1); }
+  function C(re, im) { return { re: re, im: im }; }
+  function add(a, b) { return C(a.re + b.re, a.im + b.im); }
+  function mul(a, b) { return C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re); }
+  function sc(a, k) { return C(a.re * k, a.im * k); }
+  function inv(a) { var d = a.re * a.re + a.im * a.im; return C(a.re / d, -a.im / d); }
+  function sqrt(a) { var r = Math.hypot(a.re, a.im), x = Math.sqrt((r + a.re) / 2), y = Math.sqrt(Math.max(0, (r - a.re) / 2)); return C(x, a.im < 0 ? -y : y); }
+  var o = document.getElementById('tu-co'), e = document.getElementById('tu-ce'), t = document.getElementById('tu-ct'), l = document.getElementById('tu-cl');
+  function calc(no, ne, eta, th) {
+    var c = Math.cos(th), s = Math.sin(th), ea = C(no * no, 0), ec = C(ne * ne, eta);
+    var nx = inv(sqrt(add(sc(inv(ea), c * c), sc(inv(ec), s * s))));
+    var np = add(sc(sqrt(ea), c * c), sc(sqrt(ec), s * s));
+    return [nx, np];
+  }
+  function plot(id, key, th0, no, ne, eta) {
+    var X0 = 54, X1 = 318, Y0 = 30, Y1 = 206, N = 91, a = [], b = [], i, r;
+    for (i = 0; i < N; i++) { r = calc(no, ne, eta, i * Math.PI / 180); a.push(r[0][key]); b.push(r[1][key]); }
+    var lo = Math.min.apply(null, a.concat(b)), hi = Math.max.apply(null, a.concat(b));
+    if (key === 'im') { lo = 0; if (hi < 1e-12) hi = 1; }
+    var pad = (hi - lo) * 0.08 || 0.05; if (key === 're') { lo -= pad; } hi += pad;
+    function X(i) { return X0 + (X1 - X0) * i / 90; } function Y(v) { return Y1 - (Y1 - Y0) * (v - lo) / (hi - lo); }
+    function line(arr) { return arr.map(function (v, i) { return f(X(i)) + ',' + f(Y(v)); }).join(' '); }
+    var g = '<line class="frame" x1="' + X0 + '" y1="' + Y0 + '" x2="' + X0 + '" y2="' + Y1 + '"/><line class="frame" x1="' + X0 + '" y1="' + Y1 + '" x2="' + X1 + '" y2="' + Y1 + '"/>';
+    [0, 30, 60, 90].forEach(function (d) { g += '<text class="tick" x="' + f(X(d)) + '" y="' + (Y1 + 16) + '" text-anchor="middle">' + d + '°</text>'; });
+    var dig = (hi - lo) < 0.01 ? 5 : (hi - lo) < 0.1 ? 4 : 3;
+    [lo, (lo + hi) / 2, hi].forEach(function (v) { g += '<text class="tick" x="' + (X0 - 6) + '" y="' + f(Y(v) + 4) + '" text-anchor="end">' + v.toFixed(dig) + '</text>'; });
+    g += '<text class="tick" x="' + ((X0 + X1) / 2) + '" y="' + (Y1 + 32) + '" text-anchor="middle">wave-normal angle <tspan class="mi">θ</tspan></text>';
+    g += '<polyline class="c-pj" points="' + line(b) + '"/><polyline class="c-em" points="' + line(a) + '"/>';
+    g += '<line class="live-l" x1="' + f(X(th0)) + '" y1="' + Y0 + '" x2="' + f(X(th0)) + '" y2="' + Y1 + '"/>';
+    document.querySelector('#' + id + ' .plot').innerHTML = g;
+  }
+  function cs(z, d) { return z.re.toFixed(d) + ' + ' + z.im.toFixed(d) + 'i'; }
+  function pct(a, b) { if (Math.abs(a) < 1e-12) return 'undefined'; var p = (b / a - 1) * 100; if (Math.abs(p) < 0.005) return '0.00%'; return (p >= 0 ? '+' : '−') + Math.abs(p).toFixed(2) + '%'; }
+  function upd() {
+    var no = +o.value, ne = +e.value, th = +t.value, eta = +l.value;
+    document.getElementById('tu-co-o').textContent = no.toFixed(2); document.getElementById('tu-ce-o').textContent = ne.toFixed(2);
+    document.getElementById('tu-ct-o').textContent = th + '°'; document.getElementById('tu-cl-o').textContent = eta.toFixed(3);
+    var r = calc(no, ne, eta, th * Math.PI / 180), d = eta > 0 && eta < 0.05 ? 6 : 5;
+    document.getElementById('tu-cx').textContent = cs(r[0], d); document.getElementById('tu-cp').textContent = cs(r[1], d);
+    document.getElementById('tu-dn').textContent = pct(r[0].re, r[1].re);
+    document.getElementById('tu-dk').textContent = pct(r[0].im, r[1].im);
+    plot('tu-cn', 're', th, no, ne, eta); plot('tu-ck', 'im', th, no, ne, eta);
+  }
+  [o, e, t, l].forEach(function (x) { x.addEventListener('input', upd); });
+  box.querySelectorAll('[data-c]').forEach(function (b) { b.addEventListener('click', function () { var v = b.dataset.c.split(','); o.value = v[0]; e.value = v[1]; t.value = v[2]; l.value = v[3]; upd(); }); });
+  upd();
 })();
