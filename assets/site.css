@@ -51,6 +51,8 @@ i { font-style: italic; }
 
 /* header */
 .site-head { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: rgba(11,14,19,.92); backdrop-filter: blur(8px); }
+/* anchors land below the sticky header (Thomas, 2026-12-19) */
+html { scroll-padding-top: 164px; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
 .head-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px 28px; flex-wrap: wrap; padding-block: 12px; }
 .brand { text-decoration: none; color: var(--ink); display: grid; }
@@ -208,6 +210,7 @@ address { font-style: normal; line-height: 1.7; }
   .callout { grid-template-columns: 1fr; }
   .year h3 { position: static; }
   .site-head { position: static; }
+  html { scroll-padding-top: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
