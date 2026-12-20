@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Essay 01: The Secret of Our Success (and Our Failures) in Infrared Spectroscopy · Thomas G. Mayerhöfer</title>
+<meta name="description" content="Essay: what Joseph Henrich&#x27;s The Secret of Our Success tells us about infrared spectroscopy, its inherited workflows, ATR, transflection and chemometrics, and why wave optics is the local know-how.">
+<meta http-equiv="content-language" content="en">
+<link rel="canonical" href="https://www.thomas-g-mayerhoefer.de/essay-01.html">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css?v=a55fa6c1">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<meta name="application-name" content="Thomas G. Mayerhöfer">
+<meta property="og:site_name" content="Thomas G. Mayerhöfer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Essay 01: The Secret of Our Success (and Our Failures) in Infrared Spectroscopy · Thomas G. Mayerhöfer">
+<meta property="og:url" content="https://www.thomas-g-mayerhoefer.de/essay-01.html">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <div class="brand-wrap"><a class="brand" href="./"><span class="brand-name">Thomas G. Mayerhöfer</span><span class="brand-tag">Infrared spectroscopy from wave optics and dispersion theory</span></a>
+    <p class="brand-affil"><a href="https://www.leibniz-ipht.de" rel="noopener">Leibniz IPHT</a> · Friedrich Schiller University Jena</p></div>
+    <nav class="nav" aria-label="Main"><ul><li><a href="./">Home</a></li><li><a href="field.html">The Fragmented Field</a></li><li><a href="theory.html">Theory</a></li><li><a href="chemometrics.html">Chemometrics</a></li><li><a href="research.html">Research</a></li><li><a href="books.html">Books &amp; Software</a></li><li><a href="faq.html">FAQ</a></li><li><a href="perspectives.html" aria-current="page">Perspectives</a></li><li><a href="media.html">Media</a></li><li><a href="about.html">About</a></li></ul></nav>
+  </div>
+  <div class="spectrum-rule" aria-hidden="true"></div>
+</header>
+<section class="hero hero-page" style="background-image:url('assets/img/banner-slab.jpg')">
+  <div class="wrap hero-inner">
+<header class="page-head"><nav class="ba-sub" aria-label="Beyond Absorbance"><a href="perspectives.html">Perspectives</a><a href="tutorials.html">Tutorials</a><a href="essays.html">Essays</a></nav><p class="eyebrow">Beyond Absorbance · Essay 01</p>
+<h1>The Secret of Our Success (and Our Failures) in Infrared Spectroscopy</h1>
+<p class="pv-tag">Why modern spectroscopy thrives on cultural inheritance, and why even our textbooks rely on comforting myths</p>
+<p class="pv-byline">Thomas G. Mayerhöfer</p>
+<ul class="pv-meta"><li><b>Published</b> <time datetime="2026-12-20">20 December 2026</time></li><li><b>Version</b> 1.0</li><li><b>Permanent address</b> essay-01.html</li><li><a href="#cite">How to cite</a></li></ul>
+</header>
+  <p class="hero-caption">Background: the computed electric field when infrared light enters a weakly absorbing plate of high refractive index. Inside the plate the wave is refracted and slowly attenuated, and the partial reflections at both surfaces interfere.</p>
+  </div>
+</section>
+<main class="wrap main">
+<style>
+.pv-motto { font: italic 400 1.25rem/1.5 var(--f-display); color: var(--ink); border-left: 3px solid; border-image: var(--spectrum) 1; padding: 4px 0 4px 18px; margin: 1.6em 0; max-width: 60ch; }
+.pv-tag { font: italic 400 1.15rem/1.4 var(--f-display); color: var(--ink-soft); margin: -.2em 0 .8em; }
+.pv-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font: .8rem/1.5 var(--f-mono); color: var(--muted); margin: 1em 0 0; padding: 0; list-style: none; }
+.pv-meta b { color: var(--ink-soft); font-weight: 500; }
+.pv-byline { font-size: 1rem; color: var(--ink-soft); margin: .4em 0 0; }
+.eq { display: flex; align-items: center; gap: 12px; overflow-x: auto; overflow-y: hidden; margin: 1em 0; padding: 2px 0; }
+.eq .katex-display { margin: 0; flex: 1; }
+.eqno { font: .85rem var(--f-mono); color: var(--muted); }
+.katex { font-size: 1.08em; color: var(--ink); }
+.prose .katex { white-space: nowrap; }
+.pv-tech { margin: 1.6em 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+.pv-tech > summary { cursor: pointer; list-style: none; padding: 14px 44px 14px 18px; position: relative; font: 500 1.08rem/1.35 var(--f-display); }
+.pv-tech > summary::-webkit-details-marker { display: none; }
+.pv-tech > summary::after { content: "+"; position: absolute; right: 16px; top: 10px; font: 400 1.4rem var(--f-mono); color: var(--k); }
+.pv-tech[open] > summary::after { content: "−"; }
+.pv-tech > summary span { display: block; font: .78rem/1.4 var(--f-mono); color: var(--muted); letter-spacing: .04em; margin-top: 2px; }
+.pv-tech .tb { padding: 0 18px 12px; border-top: 1px solid var(--rule); }
+.pv-calc { margin: 1.6em 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 18px 18px 14px; position: relative; overflow: hidden; }
+.pv-calc::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--spectrum); }
+.pv-calc h3 { margin: 0 0 .2em; font-size: 1.2rem; }
+.pv-calc .hint { font-size: .88rem; color: var(--muted); margin: 0 0 12px; }
+.pv-sl { display: grid; grid-template-columns: 6.5em 1fr 3.6em; gap: 12px; align-items: center; margin: 8px 0; }
+.pv-sl label { font: .9rem var(--f-mono); color: var(--ink-soft); }
+.pv-sl output { font: 500 1rem var(--f-mono); color: var(--ink); text-align: right; }
+.pv-sl input[type=range] { width: 100%; accent-color: var(--k); }
+.pv-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 14px; }
+.pv-res div { background: var(--surface-2); border-radius: 4px; padding: 10px 12px; }
+.pv-res > div > span { display: block; font: .72rem/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.pv-res strong { font: 500 1.45rem/1.3 var(--f-display); color: var(--ink); }
+.pv-res .big strong { color: var(--k); } .pv-res > div > span.nt { text-transform: none; letter-spacing: 0; font-size: .8rem; }
+.pv-res .ref strong { color: var(--n); }
+.pv-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.pv-calc noscript p { color: var(--muted); font-size: .9rem; }
+table.pv-t { border-collapse: collapse; width: 100%; font-size: .95rem; }
+table.pv-t th, table.pv-t td { padding: 8px 12px; border-bottom: 1px solid var(--rule); text-align: right; }
+table.pv-t th { font: 500 .8rem/1.3 var(--f-body); color: var(--muted); background: var(--surface); }
+.table-wrap + p { margin-top: 1.2em; }
+table.pv-t td { color: var(--ink-soft); font-family: var(--f-mono); }
+.pv-refs { padding-left: 2.2em; font-size: .95rem; color: var(--ink-soft); }
+.pv-refs li { margin-bottom: .55em; }
+.pv-refs li::marker { font-family: var(--f-mono); color: var(--muted); }
+.pv-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 16px 18px; margin: 1.4em 0; }
+.pv-box h3 { margin: 0 0 .4em; font-size: 1.15rem; }
+.pv-box p:last-child { margin-bottom: 0; }
+.pv-cite { font: .85rem/1.55 var(--f-mono); color: var(--ink-soft); background: var(--surface-2); padding: 10px 12px; border-radius: 4px; overflow-wrap: anywhere; }
+.pv-related { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 1em 0; }
+.pv-related div { border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; }
+.pv-related h3 { font: 500 .74rem/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .6em; }
+.pv-related ul { margin: 0; padding-left: 1.1em; font-size: .92rem; } .pv-related li { margin-bottom: .45em; }
+.pv-related li::marker { color: var(--k); }
+.pv-card { display: block; text-decoration: none; color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: 20px 22px; margin: 1em 0; position: relative; overflow: hidden; transition: border-color .2s, background .2s; max-width: var(--col); }
+.pv-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--spectrum); }
+.pv-card:hover { border-color: var(--n); background: var(--surface); color: var(--ink); }
+.pv-card .no { font: 500 .78rem var(--f-mono); color: var(--k); letter-spacing: .1em; }
+.pv-card strong { display: block; font: 500 1.35rem/1.3 var(--f-display); margin: .25em 0; }
+.pv-card .s { color: var(--ink-soft); font-size: .95rem; display: block; }
+.pv-card .d { font: .78rem var(--f-mono); color: var(--muted); display: block; margin-top: 8px; }
+.pv-series { max-width: var(--col); }
+.pv-series h3 { font-size: 1.1rem; margin: 1.3em 0 .4em; }
+.pv-series ol { margin: 0; padding-left: 2.4em; color: var(--ink-soft); }
+.pv-series li { margin-bottom: .3em; } .pv-series li::marker { font: .85rem var(--f-mono); color: var(--muted); }
+.pv-series .live a { font-weight: 500; }
+.pv-series .soon { font: .72rem var(--f-mono); color: var(--muted); margin-left: .4em; letter-spacing: .04em; }
+ol.pv-steps { padding-left: 1.6em; } ol.pv-steps li { margin-bottom: .4em; } ol.pv-steps li::marker { color: var(--k); font-family: var(--f-mono); }
+dl.pv-map { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 1em 0; }
+dl.pv-map dt { font-weight: 600; } dl.pv-map dt a { text-decoration: none; } dl.pv-map dd { margin: 0; color: var(--ink-soft); }
+dl.pv-map .here { color: var(--k); }
+@media (max-width: 560px) { .figure:has(svg.pv-fig) { overflow-x: auto; } svg.pv-fig { min-width: 540px; } }
+@media (max-width: 560px) { dl.pv-map { grid-template-columns: 1fr; } dl.pv-map dd { margin-bottom: 8px; } .pv-sl { grid-template-columns: 5.2em 1fr 3.2em; } }
+.pv-brief { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 18px; margin: 0; max-width: var(--col); }
+.pv-brief dt { font: 500 .74rem/1.6 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.pv-brief dd { margin: 0; color: var(--ink-soft); }
+@media (max-width: 560px) { .pv-brief { grid-template-columns: 1fr; } .pv-brief dd { margin-bottom: 6px; } }
+svg.pv-fig text { font-size: 12.5px; }
+svg.pv-fig .ttl { fill: var(--ink); font: 500 15px var(--f-display); }
+svg.pv-fig .sub, svg.pv-fig .side { fill: var(--ink-soft); font-size: 12.5px; }
+svg.pv-fig .cube-face { fill: rgba(92, 200, 255, .07); stroke: var(--ink-soft); stroke-width: 1.3; stroke-linejoin: round; }
+svg.pv-fig .cube-hid { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; opacity: .7; }
+svg.pv-fig .c-axis { stroke: var(--k); stroke-width: 2.4; }
+svg.pv-fig .kvec { stroke: var(--n); stroke-width: 2; }
+svg.pv-fig .kdot { fill: var(--n); }
+svg.pv-fig .dvec { stroke: var(--n); stroke-width: 2.4; }
+svg.pv-fig .evec { stroke: #ffb340; stroke-width: 2.4; }
+svg.pv-fig .svec { stroke: var(--ink-soft); stroke-width: 1.8; stroke-dasharray: 6 4; }
+svg.pv-fig .front { stroke: var(--rule); stroke-width: 1.2; }
+svg.pv-fig .arc { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+svg.pv-fig .arc-m { stroke: #ffb340; }
+svg.pv-fig .arc-t { fill: var(--ink-soft); font-size: 12px; }
+svg.pv-fig .lbl-k { fill: var(--k); } svg.pv-fig .lbl-k.sm { font-size: 11.5px; }
+svg.pv-fig .lbl-n, svg.pv-fig .lbl-kvec, svg.pv-fig .lbl-dvec { fill: var(--n); }
+svg.pv-fig .big { font-size: 16px; }
+svg.pv-fig .mi { font-family: KaTeX_Math, "Times New Roman", serif; font-style: italic; font-size: 1.12em; }
+svg.pv-fig .mb { font-family: KaTeX_Main, "Times New Roman", serif; font-weight: bold; font-size: 1.12em; }
+svg.pv-fig .mbi { font-family: KaTeX_Math, "Times New Roman", serif; font-weight: bold; font-style: italic; font-size: 1.12em; }
+svg.pv-fig .sb.mi { font-size: 10.5px; } svg.pv-fig .sb { font-size: 10px; } svg.pv-fig .side.dim { fill: var(--muted); }
+svg.pv-fig .lbl-evec { fill: #ffb340; } svg.pv-fig .lbl-svec { fill: var(--ink-soft); }
+svg.pv-fig .mk-k { fill: var(--k); } svg.pv-fig .mk-n { fill: var(--n); } svg.pv-fig .mk-m { fill: #ffb340; } svg.pv-fig .mk-s { fill: var(--ink-soft); }
+svg.pv-fig .grid { stroke: var(--rule); stroke-width: 1; } svg.pv-fig .grid.strong { stroke: var(--muted); stroke-dasharray: 2 4; }
+svg.pv-fig .dash { stroke-dasharray: 7 5; }
+svg.pv-fig .pt { fill: var(--bg); stroke: var(--k); stroke-width: 2; }
+svg.pv-fig .live-l { stroke: #f4e04d; stroke-width: 1; stroke-dasharray: 3 3; } svg.pv-fig .live-p { fill: #f4e04d; stroke: var(--bg); stroke-width: 2; }
+</style><style>
+.es-note { font-size: .95rem; color: var(--ink-soft); }
+.prose ul.es-list > li { margin-bottom: .7em; }
+.prose ul.es-list b { color: var(--ink); }
+.ba-sub { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--rule); border-radius: 999px; margin: 0 0 1.1em; }
+.ba-sub a { font: 500 .74rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; color: var(--muted); padding: 7px 14px; border-radius: 999px; }
+.ba-sub a:hover { color: #fff; }
+.ba-sub a[aria-current] { background: var(--surface-2); color: var(--ink); }
+</style>
+
+
+<section class="prose" id="essay">
+  <p>In his book <i>The Secret of Our Success</i> <a href="#r1">[1]</a>, evolutionary biologist Joseph Henrich argues that human dominance does not stem from individual genius or a deep causal understanding of how our tools work. Instead, we succeed because we are supreme cultural learners: we faithfully copy complex, opaque procedures passed down through our communities. Henrich illustrates this with traditional manioc processing: generations of people detoxifying bitter cassava through multi-day washing, grating, and boiling rituals without any knowledge of cyanide chemistry. Because the recipe works, it survives.</p>
+  <p>Modern infrared spectroscopy runs on the exact same mechanism.</p>
+  <p>For decades, the field has scaled to countless laboratories worldwide precisely because users do not need to solve Maxwell's equations to record a spectrum. Instead, spectroscopists inherit a set of reliable cultural rituals: press a pellet, place a drop on the internal reflection element (IRE) of an ATR accessory, click “ATR correction,” apply a rubber-band baseline subtraction, and match the result against a commercial library. Chemists learn these workflows through prestige-biased imitation, copying senior colleagues, instrument manuals, and standard operating procedures, rather than deriving the interaction of light and matter from first principles.</p>
+  <p>Even more remarkably, Henrich notes that humans invent simplified folk explanations, causal myths, to make opaque rituals feel intuitive. Infrared spectroscopy has its own cherished folk stories. Chief among them is the textbook explanation of attenuated total reflection (ATR): the idea that an “evanescent wave” leaks across the IRE–sample interface to probe the sample, which is then translated back into transmission language via “penetration depth” and “effective thickness.” In strict wave optics, an evanescent field carries no net energy and strictly exists only when the rarer medium is non-absorbing; the moment a sample absorbs, total reflection ceases, and energy is simply transmitted across the interface as an attenuated wave governed by Fresnel's equations and the complex refractive index (<i>n̂</i> = <i>n</i> + <i>ik</i>). Yet the “evanescent wave” story persists because it allows chemists to keep thinking in terms of the Bouguer–Beer–Lambert law.</p>
+  <p>This causal opacity is the secret of infrared spectroscopy's commercial and analytical success. By wrapping Maxwell's equations in simple ray approximations and comforting metaphors, analytical chemistry democratized molecular identification.</p>
+  <p>None of this makes the rituals wrong. For dilute, homogeneous samples, the conditions under which most of them were developed, they give reliable answers, and that is exactly why they have survived. The problem is not the recipes themselves, but that their limits stay invisible to those who follow them.</p>
+  <p>Yet, as Henrich emphasizes, the secret of our success is also the secret of our failures.</p>
+  <p>Henrich makes this point with the stories of lost European explorers. In 1845, the Franklin expedition set out to find the Northwest Passage, and all 129 men died in the Canadian Arctic, in a region where Inuit families had lived for centuries. In 1861, the Burke and Wills expedition crossed Australia, and its leaders starved on the way back at Cooper Creek in the interior, surrounded by food that the local Aboriginal people knew how to use. The men even learned to eat nardoo, a local fern seed, but not how the locals prepared it, which removes an enzyme that destroys vitamin B1; the badly prepared nardoo probably hastened their deaths. The explorers were neither stupid nor poorly equipped. They carried a cultural toolkit made for a different environment, and they did not learn the local one. Analytical chemists who move from transmission into ATR, transflection, microspectroscopy or structured samples are in the same position. Their toolkit was developed for a different environment, while the local know-how, wave optics, has been there all along in the neighboring field of optics.</p>
+  <p>Cultural recipes work brilliantly until the environment changes, and in spectroscopy, the “environment” changes the moment a sample stops behaving like a dilute, homogeneous, index-matched liquid. Because the underlying wave physics has been black-boxed behind folk models, most practitioners lack the causal framework needed to recognize when their inherited rituals break down:</p>
+  <ul class="es-list">
+    <li><b>When reflection is mistaken for transmission.</b> In ATR, treating a reflection measurement as a slightly distorted transmission spectrum fails whenever anomalous dispersion shifts peak positions or when measurements cross below the critical angle. Below the critical angle, no evanescent field can exist, yet the reflectance still shows clear absorption bands. This is plain Fresnel physics: the reflectance at any angle of incidence depends on the sample's complex refractive index, so absorption leaves its mark whether or not the reflection would otherwise be total. You can see this for yourself by lowering the angle of incidence in the <a href="atr-simulator.html">ATR simulator</a>.</li>
+    <li><b>When structure rivals wavelength.</b> When analyzing microplastics, biological cells, or rough powders, particle sizes approach the infrared wavelength. Mie scattering and structural resonances distort band shapes in ways that no empirical baseline subtraction can truly fix.</li>
+    <li><b>When folk explanations mask optical physics.</b> Instead of turning to dispersion theory, deviations from Beer's law are routinely hand-waved away as “sample heterogeneity,” “instrument drift,” or “matrix effects.”</li>
+  </ul>
+  <p>Transflection shows the pattern in its plainest form. The sample is a thin film on a metal-coated slide: the light passes through the film, is reflected by the metal, and passes through the film again. The inherited recipe is simple: treat this as transmission through twice the film thickness and apply Beer's law with 2<i>d</i>. But the incoming and the reflected light overlap inside the film and form a standing wave, the so-called electric field standing wave effect. At the metal surface the electric field nearly vanishes, and it reaches its first maximum about a quarter wavelength above it. A thin film therefore sits largely in the dark, and as the film grows thicker, band intensities do not grow in proportion but wave around a straight line. Because the wavelength changes across the spectrum, so do the positions of these maxima, and band ratios change with thickness, too. None of this shows in the recorded spectrum, which still looks like an ordinary absorbance spectrum. You can watch the standing wave form in the <a href="transflection-field-map.html">transflection field map</a>, follow a band as you change the film thickness in the <a href="transflection-simulator.html">transflection simulator</a>, and see the same for measured optical constants in <a href="transflection-liquids.html">transflection spectra of real liquids</a>.</p>
+  <p>Chemometrics is where this cultural strategy reaches its peak. Classical least squares, principal component regression and partial least squares all assume, in one way or another, that the spectrum of a mixture is a sum of the spectra of its components: Beer's law in matrix form. Preprocessing steps such as baseline correction, normalization, derivatives and scatter correction are passed on much like recipes, chosen because they worked on the last data set. When the spectra are not linear in concentration, because the refractive index changes with composition or the sampling technique adds its own distortions, the algorithms quietly compensate. They add latent variables, absorb the curvature, and the model looks excellent on its calibration set. But like a recipe adapted to one environment, that compensation belongs to one data set. It transfers poorly to another instrument, another IRE or another concentration range. The remedy is not a more powerful algorithm but better spectra: spectra expressed in a quantity in which mixing is closer to linear, such as the complex refractive index or the dielectric function.</p>
+  <p>This is the idea behind <a href="chemometrics.html">complex-valued chemometrics</a>. In our first studies, using the complex refractive index instead of absorbance cut the errors of classical and inverse least-squares regression by half or more, and ordinary absorbance spectra can be converted via the Kramers–Kronig relations. Minimum-norm inverse least squares (MILS) goes one step further: it uses the whole spectrum, needs no rank or wavenumber selection, and leaves it to the optical representation to decide how well it predicts. In the language of Henrich's explorers, this is learning the local know-how instead of carrying a better rifle. You can try MILS on real data in the <a href="mils-online.html">MILS Workbench in your browser</a>.</p>
+  <p>Standard software “corrections” only deepen the illusion, offering a one-click patch built on weak-absorption approximations rather than resolving the underlying boundary-value problem.</p>
+  <p>The manioc story carries a warning, too: people who “improve” an inherited recipe by their own reasoning often make things worse. Someone who skips the tedious soaking because the bitter taste is already gone feels fine for years, because cyanide poisoning acts slowly. A one-click correction is the spectroscopic version of such an improvement: a plausible shortcut whose errors do not show in the corrected spectrum, and surface only later, as a wrong quantitative result or a misread band.</p>
+  <p>Reuniting infrared spectroscopy with wave optics does not mean every routine analyst must become a theoretical physicist. Rather, it means lifting the veil of causal opacity. By trading comforting spectroscopic myths for dispersion theory, Fresnel boundary conditions, and wave-optical modeling, we can keep the practical power of our shared workflows without falling victim to their blind spots.</p>
+</section>
+
+<section class="prose" id="start">
+  <h2>Where to start: the Coblentz Society Field Guide</h2>
+  <p>If you want to move past inherited rules of thumb and ground your spectral interpretation in real wave optics, explore <a href="https://www.coblentz.org/field-guide/" rel="noopener"><i>The Spectroscopist&#x27;s Field Guide: Principles and Best Practices in Vibrational Spectroscopy</i></a> from the Coblentz Society. Written as a modular, living reference for researchers, practitioners, reviewers, and editors, it bridges the gap between everyday laboratory practice and the underlying electromagnetic physics. Its first ten chapters cover the Bouguer–Beer–Lambert approximation, absorbance as a constructed quantity, optical constants and dispersion theory, and transmission, transflection, ATR, and reflection spectroscopy. Together, they provide the physical framework needed to record, present, and interpret vibrational spectra with confidence.</p>
+</section>
+
+<section class="prose" id="references">
+  <h2>Reference</h2>
+  <ol class="pv-refs">
+    <li id="r1">Henrich, J. <i>The Secret of Our Success: How Culture Is Driving Human Evolution, Domesticating Our Species, and Making Us Smarter</i>. Princeton University Press, Princeton, <b>2016</b>.</li>
+  </ol>
+</section>
+
+<section class="prose" id="related">
+  <h2>Related on this site</h2>
+  <div class="pv-related">
+    <div><h3>Read more</h3><ul>
+      <li><a href="field.html">The fragmented field</a></li>
+      <li><a href="chemometrics.html">Chemometrics reconsidered</a></li>
+      <li><a href="faq.html#topic-refr">FAQ: The forgotten half of Beer's law</a></li>
+      <li><a href="perspectives.html">Perspectives</a></li>
+    </ul></div>
+    <div><h3>Try it yourself</h3><ul>
+      <li><a href="atr-simulator.html">ATR simulator</a></li>
+      <li><a href="transflection-simulator.html">Transflection simulator</a></li>
+      <li><a href="transflection-field-map.html">Transflection field map</a></li>
+      <li><a href="mils-online.html">MILS Workbench online</a></li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="prose" id="cite">
+  <div class="pv-box">
+    <h3>How to cite this essay</h3>
+    <p class="pv-cite">Mayerhöfer, T. G. The Secret of Our Success (and Our Failures) in Infrared Spectroscopy. Beyond Absorbance, Essay 01, version 1.0, 20 December 2026. https://www.thomas-g-mayerhoefer.de/essay-01.html</p>
+    <p class="note">The address of this essay will not change. If the text is revised, the version number and date above change.</p>
+  </div>
+  <div class="pv-box" id="respond">
+    <h3>Responses are welcome</h3>
+    <p>Agreement, disagreement and counterarguments are all welcome. Please write to <a href="mailto:Thomas.Mayerhoefer@leibniz-ipht.de?subject=Beyond%20Absorbance%2C%20Essay%2001">Thomas.Mayerhoefer@leibniz-ipht.de</a>.</p>
+  </div>
+  <p><a href="essays.html">All essays</a></p>
+</section>
+
+</main>
+<footer class="site-foot">
+  <div class="spectrum-rule" aria-hidden="true"></div>
+  <div class="wrap foot-inner">
+    <p>PD Dr. Thomas G. Mayerhöfer · <a href="https://www.leibniz-ipht.de" rel="noopener">Leibniz Institute of Photonic Technology</a> and Friedrich Schiller University, Jena</p>
+    <p><a href="about.html#contact">Contact</a> · <a href="https://orcid.org/0000-0001-9396-7365" rel="me noopener">ORCID</a> · <a href="https://scholar.google.com/citations?user=q7iMV-MAAAAJ" rel="me noopener">Google Scholar</a> · <a href="https://www.researchgate.net/profile/Thomas-Mayerhoefer" rel="me noopener">ResearchGate</a> · <a href="https://www.linkedin.com/in/thomas-mayerh%C3%B6fer-45419b243/" rel="me noopener">LinkedIn</a> · <a href="https://www.leibniz-ipht.de/en/author/1566/" rel="me noopener">Leibniz IPHT</a> · <a href="impressum.html">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>
+  </div>
+</footer>
+<script src="assets/site.js?v=bfe3742c" defer></script>
+<script data-goatcounter="https://mayerhoefer.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
