@@ -55,7 +55,7 @@
       <h3>Exact optics for any sample</h3>
       <ul>
         <li>Reflection and transmission of arbitrarily oriented anisotropic materials, with the full 4×4 matrix formalism</li>
-        <li>Films on substrates, multilayers, thick incoherent plates, rough surfaces, thickness variations and ATR geometries</li>
+        <li>Films on substrates, multilayers, thick incoherent plates, rough surfaces, thickness variations and ATR geometries, with the dispersion of the internal reflection element and of windows taken into account</li>
         <li>Oscillator models from the book: Lorentz, Brendel, Drude, factorized TO/LO forms, coupled oscillators and more, each checked for causality and passivity</li>
         <li>Effective-medium mixtures</li>
         <li>Chiral materials and vibrational circular dichroism, including the instrument that measures it</li>
@@ -101,15 +101,30 @@
     </div>
   </div>
 
+  <div class="step" id="optical-constants">
+    <div class="step-text">
+      <h3>A database of optical constants</h3>
+      <p>A model is only as good as the optical constants that go into it. ADW carries a searchable database: the whole refractiveindex.info collection, about 3,260 entries, and 382 oscillator sets from 137 published dispersion analyses, among them monoclinic and triclinic crystals with the direction of every transition moment and crystals measured over a range of temperatures. Liquids, metals and the crystals of our own published dispersion analyses are there as ready-to-use models.</p>
+      <ul>
+        <li>Search by name, formula, crystal symmetry or reference</li>
+        <li>Every entry with its original reference</li>
+        <li>n and k or ε of each principal direction plotted, and exported as a table</li>
+        <li>An entry used directly in a sample, as a layer, a substrate, a window or the internal reflection element, and in the full-wave module</li>
+      </ul>
+    </div>
+    <figure class="shot wide"><a href="img/adw/optconst.png"><img src="img/adw/optconst.png" alt="The Optical constants tab with monoclinic alpha-oxalic acid dihydrate from our own published dispersion analysis: its original reference and n and k along its three axes" loading="lazy" width="1600" height="793"></a><figcaption>The Optical constants tab: monoclinic α-oxalic acid dihydrate from one of our own dispersion analyses. Its oscillator model gives n and k along the three axes, and the original reference comes with it.</figcaption></figure>
+  </div>
+
   <div class="step">
     <div class="step-text">
       <h3>Working with it</h3>
       <ul>
         <li>A workflow from data import to results, in tabs</li>
-        <li>Import of text files, JCAMP-DX and Bruker OPUS files, and of SCOUT projects</li>
-        <li>A library of measured n and k or ε tables, shared with the full-wave module</li>
+        <li>Import of text files, JCAMP-DX and Bruker OPUS files, and of SCOUT and CODE projects</li>
+
         <li>Example projects with known answers for every route</li>
-        <li>Detailed help for every step</li>
+        <li>Detailed help for every step and every tab</li>
+        <li>Light and dark themes, and a layout that fits small screens</li>
       </ul>
     </div>
   </div>
@@ -129,8 +144,8 @@
         <li>Metals and plasmonic structures, surface-enhanced infrared absorption with analyte coatings, and conductive 2D sheets such as graphene</li>
         <li>Phonon polaritons in low-symmetry crystals such as β-Ga<sub>2</sub>O<sub>3</sub></li>
         <li>Magneto-optic, magnetic and chiral media, and perfect conductors</li>
-        <li>Materials from measured n and k or ε tables, made passive by a fit</li>
-        <li>Structures drawn as objects, or imported from chip layouts (GDSII), 3D meshes (STL) and pictures</li>
+        <li>Materials from measured n and k or ε tables or from ADW's database, made passive by a fit</li>
+        <li>Structures drawn as objects, or imported from chip layouts (GDSII), 3D meshes (STL), CAD models (STEP) and pictures</li>
       </ul>
     </div>
     <figure class="shot"><a href="img/adw/fw-editor2.png"><img src="img/adw/fw-editor2.png" alt="Full-wave model editor with an array of gold rods on calcium fluoride, its objects, four views and the computed spectrum" loading="lazy" width="1600" height="880"></a><figcaption>The full-wave editor: an array of gold rods on calcium fluoride, built from objects, shown in three cuts and in 3D, with the computed reflectance and transmittance and the rods' plasmon resonance.</figcaption></figure>
@@ -151,9 +166,11 @@
       <h3>Measurements as they are made</h3>
       <ul>
         <li>Any angle and plane of incidence, including ATR under an internal reflection element, and a whole spectrum at a fixed oblique angle in a single run</li>
+        <li>Very thin films under an internal reflection element, computed efficiently</li>
         <li>Plane waves and focused Gaussian beams</li>
         <li>Instrument models: microscope objectives including Cassegrain optics, specular and ATR accessories, diffuse reflectance, transmission microscopes and ellipsometers</li>
-        <li>Results as polarization channels or Mueller matrices</li>
+        <li>Results as polarization channels or Mueller matrices, kept as datasets with their own viewer and exported, also as HDF5</li>
+        <li>Guided modes of a cross-section, and the S-matrix between ports above and below a sample</li>
         <li>Parameter sweeps, statistics over many random structures, and fitting to a measured spectrum</li>
       </ul>
     </div>
