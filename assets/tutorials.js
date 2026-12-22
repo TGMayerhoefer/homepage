@@ -547,3 +547,126 @@
     upd2();
   }
 })();
+
+// From Molecules to Spectra 08: two squared cosines.
+(function () {
+  function f(v) { return v.toFixed(1); }
+  function arrow(x1, y1, x2, y2, cls, hh) {
+    var a = Math.atan2(y2 - y1, x2 - x1), len = Math.hypot(x2 - x1, y2 - y1), h = Math.min(hh || 10, len * 0.5), w = h * 0.55;
+    if (len < 1) return '';
+    var bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), px = -Math.sin(a) * w, py = Math.cos(a) * w;
+    return '<line class="' + cls + '" x1="' + f(x1) + '" y1="' + f(y1) + '" x2="' + f(bx) + '" y2="' + f(by) + '"/><polygon class="' + cls + '-h" points="' + f(x2) + ',' + f(y2) + ' ' + f(bx + px) + ',' + f(by + py) + ' ' + f(bx - px) + ',' + f(by - py) + '"/>';
+  }
+  function axes(x0, x1, y0, y1, xt, yt, xl) {
+    var g = '<line class="frame" x1="' + x0 + '" y1="' + y0 + '" x2="' + x0 + '" y2="' + y1 + '"/><line class="frame" x1="' + x0 + '" y1="' + y1 + '" x2="' + x1 + '" y2="' + y1 + '"/>';
+    xt.forEach(function (t) { g += '<text class="tick" x="' + f(x0 + (x1 - x0) * t[0]) + '" y="' + (y1 + 16) + '" text-anchor="middle">' + t[1] + '</text>'; });
+    yt.forEach(function (t) { g += '<text class="tick" x="' + (x0 - 6) + '" y="' + f(y1 - (y1 - y0) * t[0] + 4) + '" text-anchor="end">' + t[1] + '</text>'; });
+    if (xl) g += '<text class="tick" x="' + ((x0 + x1) / 2) + '" y="' + (y1 + 32) + '" text-anchor="middle">' + xl + '</text>';
+    return g;
+  }
+  function poly(fn, x0, x1, y0, y1, xmax, ymax, cls) {
+    var p = [], i; for (i = 0; i <= 120; i++) { var x = xmax * i / 120, y = Math.min(fn(x) / ymax, 1.05); p.push(f(x0 + (x1 - x0) * i / 120) + ',' + f(y1 - (y1 - y0) * y)); }
+    return '<polyline class="' + cls + '" points="' + p.join(' ') + '"/>';
+  }
+  var MI = function (s) { return '<tspan class="mi">' + s + '</tspan>'; };
+
+  // Figure 1
+  var b1 = document.querySelector('[data-tu-two]');
+  if (b1) {
+    var sp = document.getElementById('tu-2p');
+    var u1 = function () {
+      var ph = +sp.value, p = ph * Math.PI / 180, c = Math.cos(p);
+      document.getElementById('tu-2p-o').textContent = ph + '°';
+      // A: E vertical, mu at angle phi from E
+      var ox = 130, oy = 130, L = 80;
+      var g = arrow(ox, oy + 70, ox, oy - 80, 'ev') + '<text class="lbl-e" x="' + (ox + 8) + '" y="' + (oy - 72) + '"><tspan class="mb lbl-e">E</tspan></text>';
+      var mx = ox + L * Math.sin(p), my = oy - L * Math.cos(p);
+      g += '<circle class="atom" cx="' + f(ox - 14 * Math.sin(p)) + '" cy="' + f(oy + 14 * Math.cos(p)) + '" r="7"/><circle class="atom" cx="' + f(ox + 14 * Math.sin(p)) + '" cy="' + f(oy - 14 * Math.cos(p)) + '" r="5"/>';
+      g += arrow(ox, oy, mx, my, 'mv') + '<text class="lbl-m" x="' + f(mx + 6) + '" y="' + f(my + 4) + '"><tspan class="mbi lbl-m">μ</tspan></text>';
+      if (ph > 2) g += '<path class="arc" d="M' + ox + ',' + (oy - 36) + ' A36,36 0 ' + (ph > 180 ? 1 : 0) + ' 1 ' + f(ox + 36 * Math.sin(p)) + ',' + f(oy - 36 * Math.cos(p)) + '"/><text class="mi" x="' + f(ox + 48 * Math.sin(p / 2) - 4) + '" y="' + f(oy - 48 * Math.cos(p / 2) + 5) + '">φ</text>';
+      document.querySelector('#tu-2a .plot').innerHTML = g;
+      // B: E vertical, polarizer axis at phi
+      var h = '<circle class="polf" cx="' + ox + '" cy="' + oy + '" r="78"/>';
+      for (var k = -5; k <= 5; k++) { var d = k * 13, hl = Math.sqrt(Math.max(0, 78 * 78 - d * d)); h += '<line class="slit" x1="' + f(ox + d * Math.cos(p) - hl * Math.sin(p)) + '" y1="' + f(oy + d * Math.sin(p) + hl * Math.cos(p)) + '" x2="' + f(ox + d * Math.cos(p) + hl * Math.sin(p)) + '" y2="' + f(oy + d * Math.sin(p) - hl * Math.cos(p)) + '"/>'; }
+      h += '<line class="axis" x1="' + f(ox - 100 * Math.sin(p)) + '" y1="' + f(oy + 100 * Math.cos(p)) + '" x2="' + f(ox + 100 * Math.sin(p)) + '" y2="' + f(oy - 100 * Math.cos(p)) + '"/>';
+      h += arrow(ox, oy + 70, ox, oy - 80, 'ev') + '<text class="lbl-e" x="' + (ox + 8) + '" y="' + (oy - 72) + '"><tspan class="mb lbl-e">E</tspan></text>';
+      h += arrow(ox, oy, ox + 80 * c * Math.sin(p), oy - 80 * c * Math.cos(p), 'dv') + '<text class="lbl-d" x="' + f(ox + 80 * c * Math.sin(p) + 6) + '" y="' + f(oy - 80 * c * Math.cos(p) + 14) + '"><tspan class="mb lbl-d">E</tspan><tspan class="sb lbl-d" dy="4">t</tspan></text>';
+      h += '<text class="tick" x="10" y="214">transmission axis at ' + MI('φ') + ' to the field</text>';
+      document.querySelector('#tu-2b .plot').innerHTML = h;
+      var X0 = 60, X1 = 580, Y0 = 14, Y1 = 150;
+      var q = axes(X0, X1, Y0, Y1, [[0, '0°'], [0.25, '45°'], [0.5, '90°'], [0.75, '135°'], [1, '180°']], [[0, '0'], [0.5, '0.5'], [1, '1']], MI('φ'));
+      q += '<text class="tick" x="14" y="' + ((Y0 + Y1) / 2) + '" transform="rotate(-90 14 ' + ((Y0 + Y1) / 2) + ')" text-anchor="middle">cos²' + MI('φ') + '</text>';
+      q += poly(function (x) { var cc = Math.cos(x * Math.PI / 180); return cc * cc; }, X0, X1, Y0, Y1, 180, 1, 'curve');
+      var xx = X0 + (X1 - X0) * ph / 180; q += '<line class="live-l" x1="' + f(xx) + '" y1="' + Y0 + '" x2="' + f(xx) + '" y2="' + Y1 + '"/><circle class="live-p" cx="' + f(xx) + '" cy="' + f(Y1 - (Y1 - Y0) * c * c) + '" r="5"/>';
+      document.querySelector('#tu-2c .plot').innerHTML = q;
+      document.getElementById('tu-2w').textContent = (c * c).toFixed(3); document.getElementById('tu-2i').textContent = (c * c).toFixed(3);
+    };
+    sp.addEventListener('input', u1); u1();
+  }
+
+  // Figure 2
+  var b2 = document.querySelector('[data-tu-ta]');
+  if (b2) {
+    var tp = document.getElementById('tu-tp'), t1 = document.getElementById('tu-t1'), t2 = document.getElementById('tu-t2'), td = document.getElementById('tu-td');
+    var u2 = function () {
+      var ph = +tp.value, p = ph * Math.PI / 180, T1 = +t1.value, T2 = +t2.value, dd = +td.value * Math.PI / 180, c = Math.cos(p), s = Math.sin(p);
+      document.getElementById('tu-tp-o').textContent = ph + '°'; document.getElementById('tu-t1-o').textContent = T1.toFixed(3); document.getElementById('tu-t2-o').textContent = T2.toFixed(3); document.getElementById('tu-td-o').textContent = td.value + '°';
+      var Tf = function (x) { var a = Math.cos(x * Math.PI / 180); return T1 * a * a + T2 * (1 - a * a); };
+      var Af = function (x) { return -Math.log10(Tf(x)); };
+      var Wf = function (x) { var a = Math.cos(x * Math.PI / 180); return -Math.log10(T1) * a * a - Math.log10(T2) * (1 - a * a); };
+      var X0 = 50, X1 = 290, Y0 = 30, Y1 = 180, xt = [[0, '0°'], [0.5, '45°'], [1, '90°']];
+      var g = axes(X0, X1, Y0, Y1, xt, [[0, '0'], [0.5, '0.5'], [1, '1']], MI('φ'));
+      g += poly(function (x) { var a = Math.cos(x * Math.PI / 180); return T1 * a * a; }, X0, X1, Y0, Y1, 90, 1, 'c1');
+      g += poly(function (x) { var a = Math.sin(x * Math.PI / 180); return T2 * a * a; }, X0, X1, Y0, Y1, 90, 1, 'c2');
+      g += poly(Tf, X0, X1, Y0, Y1, 90, 1, 'c3');
+      var xx = X0 + (X1 - X0) * ph / 90; g += '<line class="live-l" x1="' + f(xx) + '" y1="' + Y0 + '" x2="' + f(xx) + '" y2="' + Y1 + '"/>';
+      document.querySelector('#tu-tT .plot').innerHTML = g;
+      var am = Math.max(Wf(0), Wf(90), 0.1) * 1.08, h = axes(X0, X1, Y0, Y1, xt, [[0, '0'], [0.5, (am / 2).toFixed(2)], [1, am.toFixed(2)]], MI('φ'));
+      h += poly(Wf, X0, X1, Y0, Y1, 90, am, 'c3d') + poly(Af, X0, X1, Y0, Y1, 90, am, 'c3');
+      h += '<line class="live-l" x1="' + f(xx) + '" y1="' + Y0 + '" x2="' + f(xx) + '" y2="' + Y1 + '"/>';
+      document.querySelector('#tu-tA .plot').innerHTML = h;
+      // transmitted field ellipse: (sqrt T1 c cos t, sqrt T2 s cos(t - dd))
+      var R = 75, ox = 100, oy = 125, pts = [], i, t;
+      for (i = 0; i <= 96; i++) { t = i / 96 * 2 * Math.PI; pts.push(f(ox + R * Math.sqrt(T1) * c * Math.cos(t)) + ',' + f(oy - R * Math.sqrt(T2) * s * Math.cos(t - dd))); }
+      var e = '<line class="xv" x1="15" y1="' + oy + '" x2="185" y2="' + oy + '"/><line class="ov" x1="' + ox + '" y1="210" x2="' + ox + '" y2="40"/>' +
+        '<text class="lbl-x" x="160" y="' + (oy + 16) + '"><tspan class="mb lbl-x">e</tspan><tspan class="sb lbl-x" dy="4">1</tspan></text><text class="lbl-o" x="' + (ox + 6) + '" y="48"><tspan class="mb lbl-o">e</tspan><tspan class="sb lbl-o" dy="4">2</tspan></text>' +
+        '<polyline class="ell" points="' + pts.join(' ') + '"/>';
+      document.querySelector('#tu-tE .plot').innerHTML = e;
+      document.getElementById('tu-tT-o').textContent = Tf(ph).toFixed(3); document.getElementById('tu-tA-o').textContent = Af(ph).toFixed(3); document.getElementById('tu-tW-o').textContent = Wf(ph).toFixed(3);
+    };
+    [tp, t1, t2, td].forEach(function (x) { x.addEventListener('input', u2); }); u2();
+  }
+
+  // Figure 3
+  var b3 = document.querySelector('[data-tu-an]');
+  if (b3) {
+    var np = document.getElementById('tu-np'), nb = document.getElementById('tu-nb'), nd = document.getElementById('tu-nd');
+    var u3 = function () {
+      var p = +np.value * Math.PI / 180, b = +nb.value * Math.PI / 180, d = +nd.value * Math.PI / 180, c = Math.cos(p), s = Math.sin(p);
+      document.getElementById('tu-np-o').textContent = np.value + '°'; document.getElementById('tu-nb-o').textContent = nb.value + '°'; document.getElementById('tu-nd-o').textContent = nd.value + '°';
+      var Ta = c * c * Math.cos(b) * Math.cos(b) + s * s * Math.sin(b) * Math.sin(b) + 2 * c * s * Math.cos(b) * Math.sin(b) * Math.cos(d);
+      var s22 = Math.pow(Math.sin(2 * p), 2), Tp = function (x) { return 1 - s22 * Math.pow(Math.sin(x / 2), 2); }, Tc = function (x) { return s22 * Math.pow(Math.sin(x / 2), 2); };
+      var R = 90, ox = 130, oy = 140, pts = [], i, t;
+      for (i = 0; i <= 96; i++) { t = i / 96 * 2 * Math.PI; pts.push(f(ox + R * c * Math.cos(t)) + ',' + f(oy - R * s * Math.cos(t - d))); }
+      var g = '<line class="xv" x1="20" y1="' + oy + '" x2="240" y2="' + oy + '"/><line class="ov" x1="' + ox + '" y1="250" x2="' + ox + '" y2="30"/>' +
+        '<text class="lbl-x" x="222" y="' + (oy + 16) + '"><tspan class="mb lbl-x">e</tspan><tspan class="sb lbl-x" dy="4">1</tspan></text><text class="lbl-o" x="' + (ox + 6) + '" y="40"><tspan class="mb lbl-o">e</tspan><tspan class="sb lbl-o" dy="4">2</tspan></text>' +
+        '<line class="axis" x1="' + f(ox - 110 * c) + '" y1="' + f(oy + 110 * s) + '" x2="' + f(ox + 110 * c) + '" y2="' + f(oy - 110 * s) + '"/>' +
+        '<line class="anl" x1="' + f(ox - 115 * Math.cos(b)) + '" y1="' + f(oy + 115 * Math.sin(b)) + '" x2="' + f(ox + 115 * Math.cos(b)) + '" y2="' + f(oy - 115 * Math.sin(b)) + '"/>' +
+        '<text class="tick" x="' + f(Math.max(2, ox + 100 * Math.cos(b) + (Math.cos(b) < 0 ? -60 : 4))) + '" y="' + f(oy - 100 * Math.sin(b) - 6) + '">analyzer</text>' +
+        '<polyline class="ell" points="' + pts.join(' ') + '"/>' +
+        '<text class="tick" x="10" y="252">dotted: incident polarization; white: analyzer</text>';
+      document.querySelector('#tu-ae2 .plot').innerHTML = g;
+      var X0 = 50, X1 = 276, Y0 = 30, Y1 = 200;
+      var h = axes(X0, X1, Y0, Y1, [[0, '0°'], [0.5, '180°'], [1, '360°']], [[0, '0'], [0.5, '0.5'], [1, '1']], 'retardation ' + MI('Δδ'));
+      h += poly(function (x) { return Tp(x * Math.PI / 180); }, X0, X1, Y0, Y1, 360, 1, 'c1') + poly(function (x) { return Tc(x * Math.PI / 180); }, X0, X1, Y0, Y1, 360, 1, 'c2') + poly(function () { return 1; }, X0, X1, Y0, Y1, 360, 1, 'c3d');
+      var xx = X0 + (X1 - X0) * (+nd.value) / 360; h += '<line class="live-l" x1="' + f(xx) + '" y1="' + Y0 + '" x2="' + f(xx) + '" y2="' + Y1 + '"/>' +
+        '<circle class="live-p" style="fill:var(--k)" cx="' + f(xx) + '" cy="' + f(Y1 - (Y1 - Y0) * Tp(d)) + '" r="5"/><circle class="live-p" style="fill:var(--n)" cx="' + f(xx) + '" cy="' + f(Y1 - (Y1 - Y0) * Tc(d)) + '" r="5"/><circle class="live-p" cx="' + f(xx) + '" cy="' + Y0 + '" r="4"/>';
+      document.querySelector('#tu-ab2 .plot').innerHTML = h;
+      var z = function (v) { return (Math.abs(v) < 5e-4 ? 0 : v).toFixed(3); };
+      document.getElementById('tu-na').textContent = z(Ta); document.getElementById('tu-npar').textContent = z(Tp(d)); document.getElementById('tu-ncr').textContent = z(Tc(d)); document.getElementById('tu-nsum').textContent = z(Tp(d) + Tc(d));
+    };
+    [np, nb, nd].forEach(function (x) { x.addEventListener('input', u3); });
+    b3.querySelectorAll('[data-an]').forEach(function (bt) { bt.addEventListener('click', function () { var v = bt.dataset.an.split(','); np.value = v[0]; nb.value = v[1]; nd.value = v[2]; u3(); }); });
+    u3();
+  }
+})();
