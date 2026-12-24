@@ -61,10 +61,17 @@
         <li>Chiral materials and vibrational circular dichroism, including the instrument that measures it</li>
         <li>Magneto-optic media</li>
         <li>Polycrystalline samples and layers with texture and crystallite size</li>
-        <li>Periodic structures such as gratings, with a built-in RCWA solver</li>
+        <li>Periodic structures such as gratings, with a built-in RCWA solver that also takes chiral and magnetic media</li>
       </ul>
     </div>
-    <figure class="shot"><a href="img/adw/sample.png"><img src="img/adw/sample.png" alt="Sample project with a layer stack" loading="lazy" width="1600" height="1000"></a><figcaption>A sample is built as a layer stack, here a polymer film on a tilted, anisotropic sapphire substrate, measured between polarizers.</figcaption></figure>
+    <figure class="shot"><a href="img/adw84/sample.png"><img src="img/adw84/sample.png" alt="Sample project with a layer stack" loading="lazy" width="1600" height="822"></a><figcaption>A sample is built as a layer stack, here a polymer film on a tilted, anisotropic sapphire substrate, measured between polarizers.</figcaption></figure>
+  </div>
+
+  <div class="step" id="chiral-gratings">
+    <div class="step-text">
+      <h3>Chiral and magnetic media, also in gratings</h3>
+      <p>In a chiral medium the electric and the magnetic response are coupled, and in a magnetic medium the permeability is no longer one. A single dielectric function cannot describe either of them. ADW calculates with the complete 6×6 material matrix, which holds permittivity, permeability and the coupling between them. Its rigorous coupled-wave analysis (RCWA) does the same, for homogeneous layers and for gratings with one direction of periodicity. The circular dichroism of a grating made of a chiral material can therefore be computed in two independent ways, by RCWA and by a full-wave simulation, and one result checks the other.</p>
+    </div>
   </div>
 
   <div class="step">
@@ -72,7 +79,7 @@
       <h3>Dispersion analysis of crystals of any symmetry</h3>
       <p>Polarized reflectance spectra of one or more crystal faces are fitted together with one oscillator model. This works for the standard principal cuts, for arbitrary cuts with a roughly known orientation, and for crystals whose orientation is unknown and is searched for. A first estimate of all oscillators is made automatically from the spectra.</p>
     </div>
-    <figure class="shot"><a href="img/adw/model.png"><img src="img/adw/model.png" alt="Model tab with oscillator table and orientation" loading="lazy" width="1600" height="1000"></a><figcaption>The model: oscillators with their strengths, positions, damping and directions.</figcaption></figure>
+    <figure class="shot"><a href="img/adw84/model.png"><img src="img/adw84/model.png" alt="Model tab with oscillator table and orientation" loading="lazy" width="1600" height="822"></a><figcaption>The model: oscillators with their strengths, positions, damping and directions.</figcaption></figure>
   </div>
 
   <div class="step">
@@ -81,8 +88,8 @@
       <p>The program returns the dielectric tensor function of the crystal, its principal components and their directions, n and k, and uncertainties that remain valid when the residuals are correlated, as they always are in real spectra.</p>
     </div>
     <div class="shot-row two">
-      <figure class="shot"><a href="img/adw/results.png"><img src="img/adw/results.png" alt="Measured and fitted spectra of a low-symmetry crystal" loading="lazy" width="1600" height="1000"></a><figcaption>A fit in progress: measured and calculated reflectance with the residual below. All spectra of a project are fitted together.</figcaption></figure>
-      <figure class="shot"><a href="img/adw/dielectric.png"><img src="img/adw/dielectric.png" alt="Principal dielectric functions of a crystal" loading="lazy" width="1600" height="1000"></a><figcaption>The result: the principal dielectric functions of a uniaxial film, parallel and perpendicular to its axis.</figcaption></figure>
+      <figure class="shot"><a href="img/adw84/results.png"><img src="img/adw84/results.png" alt="Measured and fitted spectra of a low-symmetry crystal" loading="lazy" width="1600" height="822"></a><figcaption>A fit in progress: measured and calculated reflectance with the residual below. All spectra of a project are fitted together.</figcaption></figure>
+      <figure class="shot"><a href="img/adw84/dielectric.png"><img src="img/adw84/dielectric.png" alt="Principal dielectric functions of a crystal" loading="lazy" width="1600" height="822"></a><figcaption>The result: the principal dielectric functions of a uniaxial film, parallel and perpendicular to its axis.</figcaption></figure>
     </div>
   </div>
 
@@ -91,7 +98,7 @@
       <h3>Letting the spectra decide the symmetry</h3>
       <p>Generalized dispersion analysis asks which crystal symmetry the spectra actually support. Statistical tests that account for noise and systematic errors compare models of different symmetry. A related tool plans measurements: before measuring, it shows which parameters a set of spectra will be able to determine.</p>
     </div>
-    <figure class="shot"><a href="img/adw/gda.png"><img src="img/adw/gda.png" alt="Generalized dispersion analysis tab with the decision table" loading="lazy" width="1600" height="1000"></a><figcaption>Generalized dispersion analysis: the data decide the crystal symmetry, here orthorhombic, by comparing fits of every symmetry class.</figcaption></figure>
+    <figure class="shot"><a href="img/adw84/gda.png"><img src="img/adw84/gda.png" alt="Generalized dispersion analysis tab with the decision table" loading="lazy" width="1600" height="344"></a><figcaption>Generalized dispersion analysis: the data decide the crystal symmetry, here orthorhombic, by comparing fits of every symmetry class.</figcaption></figure>
   </div>
 
   <div class="step">
@@ -109,10 +116,11 @@
         <li>Search by name, formula, crystal symmetry or reference</li>
         <li>Every entry with its original reference</li>
         <li>n and k or ε of each principal direction plotted, and exported as a table</li>
+        <li>The oscillator parameters behind every model shown with it, and exported as a table</li>
         <li>An entry used directly in a sample, as a layer, a substrate, a window or the internal reflection element, and in the full-wave module</li>
       </ul>
     </div>
-    <figure class="shot wide"><a href="img/adw/optconst.png"><img src="img/adw/optconst.png" alt="The Optical constants tab with monoclinic alpha-oxalic acid dihydrate from our own published dispersion analysis: its original reference and n and k along its three axes" loading="lazy" width="1600" height="793"></a><figcaption>The Optical constants tab: monoclinic α-oxalic acid dihydrate from one of our own dispersion analyses. Its oscillator model gives n and k along the three axes, and the original reference comes with it.</figcaption></figure>
+    <figure class="shot wide"><a href="img/adw84/optconst.png"><img src="img/adw84/optconst.png" alt="The Optical constants tab with monoclinic alpha-oxalic acid dihydrate from our own published dispersion analysis: its original reference and n and k along its three axes" loading="lazy" width="1600" height="822"></a><figcaption>The Optical constants tab: monoclinic α-oxalic acid dihydrate from one of our own dispersion analyses. Its oscillator model gives n and k along the three axes, and the original reference comes with it. On the left, below the reference, the list of its oscillator parameters begins.</figcaption></figure>
   </div>
 
   <div class="step">
@@ -124,7 +132,8 @@
 
         <li>Example projects with known answers for every route</li>
         <li>Detailed help for every step and every tab</li>
-        <li>Light and dark themes, and a layout that fits small screens</li>
+        <li>Step-by-step tutorials with worked examples: 22 lessons for ADW and 16 chapters for the full-wave module</li>
+        <li>Four light and dark themes, one of them in the colours of this website, and a layout that fits small screens</li>
       </ul>
     </div>
   </div>
@@ -143,12 +152,13 @@
         <li>Real microstructures and their exact effective permittivity: inclusions, fibres, laminates, tessellations, compared with the classical mixing rules</li>
         <li>Metals and plasmonic structures, surface-enhanced infrared absorption with analyte coatings, and conductive 2D sheets such as graphene</li>
         <li>Phonon polaritons in low-symmetry crystals such as β-Ga<sub>2</sub>O<sub>3</sub></li>
+        <li>Round metal rods in two-dimensional runs treated by their surface impedance, so that the grid need not resolve the thin skin, some 25 nm in gold, into which the field enters</li>
         <li>Magneto-optic, magnetic and chiral media, and perfect conductors</li>
         <li>Materials from measured n and k or ε tables or from ADW's database, made passive by a fit</li>
         <li>Structures drawn as objects, or imported from chip layouts (GDSII), 3D meshes (STL), CAD models (STEP) and pictures</li>
       </ul>
     </div>
-    <figure class="shot"><a href="img/adw/fw-editor2.png"><img src="img/adw/fw-editor2.png" alt="Full-wave model editor with an array of gold rods on calcium fluoride, its objects, four views and the computed spectrum" loading="lazy" width="1600" height="880"></a><figcaption>The full-wave editor: an array of gold rods on calcium fluoride, built from objects, shown in three cuts and in 3D, with the computed reflectance and transmittance and the rods' plasmon resonance.</figcaption></figure>
+    <figure class="shot"><a href="img/adw84/fw-editor3.png"><img src="img/adw84/fw-editor3.png" alt="Full-wave model editor with gold strips on calcium fluoride, its objects, four views and the computed spectra" loading="lazy" width="1600" height="880"></a><figcaption>The full-wave editor: gold strips on calcium fluoride, built from objects, shown in three cuts and in 3D, with the computed reflectance and transmittance below.</figcaption></figure>
   </div>
 
   <div class="step">
@@ -166,6 +176,7 @@
       <h3>Measurements as they are made</h3>
       <ul>
         <li>Any angle and plane of incidence, including ATR under an internal reflection element, and a whole spectrum at a fixed oblique angle in a single run</li>
+        <li>For plane waves, an internal reflection element or window with its real dispersion, taken from the database</li>
         <li>Very thin films under an internal reflection element, computed efficiently</li>
         <li>Plane waves and focused Gaussian beams</li>
         <li>Instrument models: microscope objectives including Cassegrain optics, specular and ATR accessories, diffuse reflectance, transmission microscopes and ellipsometers</li>
@@ -174,7 +185,7 @@
         <li>Parameter sweeps, statistics over many random structures, and fitting to a measured spectrum</li>
       </ul>
     </div>
-    <figure class="shot"><a href="img/adw/fw-fieldmap.png"><img src="img/adw/fw-fieldmap.png" alt="Full-wave field map in a structured sample" loading="lazy" width="1600" height="1000"></a><figcaption>A field map from a full-wave simulation: the electric field inside a structured layer at one wavenumber.</figcaption></figure>
+    <figure class="shot"><a href="img/adw84/fw-fieldmap.png"><img src="img/adw84/fw-fieldmap.png" alt="Full-wave field map in a structured sample" loading="lazy" width="1600" height="907"></a><figcaption>A field map from a full-wave simulation: the electric field inside a structured layer at one wavenumber.</figcaption></figure>
   </div>
 
   <div class="step">
@@ -182,7 +193,7 @@
       <h3>Checked against theory</h3>
       <p>Every full-wave run is compared with the analytic results of ADW, and with its RCWA solver where that applies. Field maps and movies show what happens inside the sample. Fast graphics-card and multi-core backends keep the calculations practical. Mirror symmetries of a sample cut the work to a half or a quarter, a run stops as soon as the rest of its decay can be predicted, and runs on three grids can be extrapolated to the converged answer.</p>
     </div>
-    <figure class="shot"><a href="img/adw/fw-mesh.png"><img src="img/adw/fw-mesh.png" alt="Automatic mesh refined toward the faces of gold rods, with the check panel and the material panel" loading="lazy" width="1600" height="880"></a><figcaption>The automatic mesh: cells of a few nanometres at the gold faces, much larger ones elsewhere. Cells, memory and time are estimated before the run.</figcaption></figure>
+    <figure class="shot"><a href="img/adw84/fw-mesh.png"><img src="img/adw84/fw-mesh.png" alt="Automatic mesh refined toward the faces of a gold rod, with the check panel and its estimate of cells, memory and time" loading="lazy" width="1600" height="880"></a><figcaption>The automatic mesh: cells of a few nanometres at the gold faces, much larger ones elsewhere. Cells, memory and time are estimated before the run.</figcaption></figure>
   </div>
 
   <div class="step" id="atr-film">
