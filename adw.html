@@ -78,6 +78,7 @@
     <div class="step-text">
       <h3>Dispersion analysis of crystals of any symmetry</h3>
       <p>Polarized reflectance spectra of one or more crystal faces are fitted together with one oscillator model. This works for the standard principal cuts, for arbitrary cuts with a roughly known orientation, and for crystals whose orientation is unknown and is searched for. A first estimate of all oscillators is made automatically from the spectra.</p>
+      <p>Real crystal faces are never perfectly smooth. The usual correction only counts the light that a rough face scatters. ADW can fit the height of the roughness and its lateral scale, the correlation length, together with the oscillators. It then also takes into account that a fine relief couples light into the surface polaritons of the crystal, where it is absorbed. Otherwise this loss would distort the oscillator parameters.</p>
     </div>
     <figure class="shot"><a href="img/adw84/model.png"><img src="img/adw84/model.png" alt="Model tab with oscillator table and orientation" loading="lazy" width="1600" height="822"></a><figcaption>The model: oscillators with their strengths, positions, damping and directions.</figcaption></figure>
   </div>
@@ -132,7 +133,7 @@
 
         <li>Example projects with known answers for every route</li>
         <li>Detailed help for every step and every tab</li>
-        <li>Step-by-step tutorials with worked examples: 22 lessons for ADW and 16 chapters for the full-wave module</li>
+        <li>Step-by-step tutorials with worked examples: 22 lessons for ADW and 17 chapters for the full-wave module</li>
         <li>Four light and dark themes, one of them in the colours of this website, and a layout that fits small screens</li>
       </ul>
     </div>
@@ -152,7 +153,8 @@
         <li>Real microstructures and their exact effective permittivity: inclusions, fibres, laminates, tessellations, compared with the classical mixing rules</li>
         <li>Metals and plasmonic structures, surface-enhanced infrared absorption with analyte coatings, and conductive 2D sheets such as graphene</li>
         <li>Phonon polaritons in low-symmetry crystals such as β-Ga<sub>2</sub>O<sub>3</sub></li>
-        <li>Round metal rods in two-dimensional runs treated by their surface impedance, so that the grid need not resolve the thin skin, some 25 nm in gold, into which the field enters</li>
+        <li>Metals treated by their surface impedance, so that the field in the thin skin, some 25 nm deep in gold, does not have to be computed on the grid: long round rods, and single spheres, ellipsoids and sharp-edged bars such as infrared antennas</li>
+        <li>Random rough surfaces, on crystals and on polycrystals such as pressed pellets</li>
         <li>Magneto-optic, magnetic and chiral media, and perfect conductors</li>
         <li>Materials from measured n and k or ε tables or from ADW's database, made passive by a fit</li>
         <li>Structures drawn as objects, or imported from chip layouts (GDSII), 3D meshes (STL), CAD models (STEP) and pictures</li>
@@ -175,17 +177,27 @@
     <div class="step-text">
       <h3>Measurements as they are made</h3>
       <ul>
-        <li>Any angle and plane of incidence, including ATR under an internal reflection element, and a whole spectrum at a fixed oblique angle in a single run</li>
-        <li>For plane waves, an internal reflection element or window with its real dispersion, taken from the database</li>
+        <li>Any angle and plane of incidence, including ATR under an internal reflection element</li>
+        <li>A whole spectrum at a fixed oblique angle, from a single run or, as in ATR, from a series of runs that the program plans itself</li>
+        <li>An internal reflection element or window with its real dispersion, taken from the database, for plane waves, focused beams and ATR objectives</li>
         <li>Very thin films under an internal reflection element, computed efficiently</li>
         <li>Plane waves and focused Gaussian beams</li>
         <li>Instrument models: microscope objectives including Cassegrain optics, specular and ATR accessories, diffuse reflectance, transmission microscopes and ellipsometers</li>
         <li>Results as polarization channels or Mueller matrices, kept as datasets with their own viewer and exported, also as HDF5</li>
         <li>Guided modes of a cross-section, and the S-matrix between ports above and below a sample</li>
-        <li>Parameter sweeps, statistics over many random structures, and fitting to a measured spectrum</li>
+        <li>Parameter sweeps, and statistics over many random structures</li>
       </ul>
     </div>
     <figure class="shot"><a href="img/adw84/fw-fieldmap.png"><img src="img/adw84/fw-fieldmap.png" alt="Full-wave field map in a structured sample" loading="lazy" width="1600" height="907"></a><figcaption>A field map from a full-wave simulation: the electric field inside a structured layer at one wavenumber.</figcaption></figure>
+  </div>
+
+  <div class="step" id="structured-fit">
+    <div class="step-text">
+      <h3>Fitting a structured sample</h3>
+      <p>The spectrum of a grating or of an etched crystal cannot be fitted with the formulas for flat layers. The full-wave module therefore fits the simulation itself to measured reflectance spectra. It finds layer thicknesses, the widths of lines and pillars, oscillator parameters and crystal orientations. One additional simulation, the adjoint run, shows how the spectra respond to all of these quantities at once, so a step of the fit takes no more runs for twenty unknowns than for two.</p>
+      <p>The values come with uncertainties that also take into account what the model leaves unexplained. The dielectric tensor of a crystal can be determined in the same way without choosing an oscillator model first. And for flat crystal faces a planning tool answers the question that comes before the measurement: which faces, angles of incidence and polarizers will determine the oscillators best?</p>
+    </div>
+    <figure class="shot wide"><a href="img/adw84/fw-fit.png"><img src="img/adw84/fw-fit.png" alt="The fit window of the full-wave module: the steps of a fit of a grating with four quantities and their uncertainties, and the reflectance with the fitted curve" loading="lazy" width="1500" height="560"></a><figcaption>The fit window with a synthetic example, lines etched into a test crystal. Left: the steps of the fit, then the height and width of the lines (in µm) and the position and strength of an oscillator (in cm⁻¹), each with its uncertainty. Right: the fitted reflectance (line). In place of a measurement, the dots are a simulated spectrum with added noise. The fit finds the values it was made with, 0.5 µm, 1.5 µm, 1000 cm⁻¹ and 500 cm⁻¹, within about one standard deviation.</figcaption></figure>
   </div>
 
   <div class="step">
