@@ -44,7 +44,7 @@
 <section class="prose">
   <h2>What it is for</h2>
   <p>Most materials are not isotropic. In a crystal, a film or a polycrystalline layer, the response to light depends on direction, and below orthorhombic symmetry even the directions themselves change with wavenumber. The spectra of such samples cannot be understood band by band. They have to be calculated, for each face, orientation, polarization and angle of incidence, and one physical model has to explain all of them at once.</p>
-  <p>The Anisotropic Dispersion Workbench (ADW) does this. It is the working counterpart of the second half of <a href="books.html#wave-optics"><i>Wave Optics in Infrared Spectroscopy</i></a>. A companion module, ADW full-wave, handles samples with structure on the scale of the wavelength, where analytic models are no longer enough.</p>
+  <p>The Anisotropic Dispersion Workbench (ADW) does this. It is the working counterpart of the second half of <a href="books.html#wave-optics"><i>Wave Optics in Infrared Spectroscopy</i></a>. A companion module, ADW full-wave, handles samples with structure on the scale of the wavelength, where analytic models are no longer enough. An <a href="#sfg">add-on for sum-frequency and second-harmonic generation</a> carries the same optics over to nonlinear spectroscopy.</p>
 </section>
 
 <section class="sw-detail">
@@ -133,7 +133,7 @@
 
         <li>Example projects with known answers for every route</li>
         <li>Detailed help for every step and every tab</li>
-        <li>Step-by-step tutorials with worked examples: 22 lessons for ADW and 17 chapters for the full-wave module</li>
+        <li>Step-by-step tutorials with worked examples: 22 lessons for ADW and 18 chapters for the full-wave module</li>
         <li>Four light and dark themes, one of them in the colours of this website, and a layout that fits small screens</li>
       </ul>
     </div>
@@ -153,7 +153,7 @@
         <li>Real microstructures and their exact effective permittivity: inclusions, fibres, laminates, tessellations, compared with the classical mixing rules</li>
         <li>Metals and plasmonic structures, surface-enhanced infrared absorption with analyte coatings, and conductive 2D sheets such as graphene</li>
         <li>Phonon polaritons in low-symmetry crystals such as β-Ga<sub>2</sub>O<sub>3</sub></li>
-        <li>Metals treated by their surface impedance, so that the field in the thin skin, some 25 nm deep in gold, does not have to be computed on the grid: long round rods, and single spheres, ellipsoids and sharp-edged bars such as infrared antennas</li>
+        <li>Metals treated by their surface impedance, so that the field in the thin skin, some 25 nm deep in gold, does not have to be computed on the grid: long round rods, and single spheres, ellipsoids and sharp-edged bars such as infrared antennas, also in periodic arrays on a substrate and with a thin analyte layer</li>
         <li>Random rough surfaces, on crystals and on polycrystals such as pressed pellets</li>
         <li>Magneto-optic, magnetic and chiral media, and perfect conductors</li>
         <li>Materials from measured n and k or ε tables or from ADW's database, made passive by a fit</li>
@@ -196,6 +196,7 @@
       <h3>Fitting a structured sample</h3>
       <p>The spectrum of a grating or of an etched crystal cannot be fitted with the formulas for flat layers. The full-wave module therefore fits the simulation itself to measured reflectance spectra. It finds layer thicknesses, the widths of lines and pillars, oscillator parameters and crystal orientations. One additional simulation, the adjoint run, shows how the spectra respond to all of these quantities at once, so a step of the fit takes no more runs for twenty unknowns than for two.</p>
       <p>The values come with uncertainties that also take into account what the model leaves unexplained. The dielectric tensor of a crystal can be determined in the same way without choosing an oscillator model first. And for flat crystal faces a planning tool answers the question that comes before the measurement: which faces, angles of incidence and polarizers will determine the oscillators best?</p>
+      <p>A fit can end in a wrong minimum and still look right. It can therefore be started from several different points, and the program reports which of them reached the same result and how much worse the others are.</p>
     </div>
     <figure class="shot wide"><a href="img/adw84/fw-fit.png"><img src="img/adw84/fw-fit.png" alt="The fit window of the full-wave module: the steps of a fit of a grating with four quantities and their uncertainties, and the reflectance with the fitted curve" loading="lazy" width="1500" height="560"></a><figcaption>The fit window with a synthetic example, lines etched into a test crystal. Left: the steps of the fit, then the height and width of the lines (in µm) and the position and strength of an oscillator (in cm⁻¹), each with its uncertainty. Right: the fitted reflectance (line). In place of a measurement, the dots are a simulated spectrum with added noise. The fit finds the values it was made with, 0.5 µm, 1.5 µm, 1000 cm⁻¹ and 500 cm⁻¹, within about one standard deviation.</figcaption></figure>
   </div>
@@ -204,6 +205,7 @@
     <div class="step-text">
       <h3>Checked against theory</h3>
       <p>Every full-wave run is compared with the analytic results of ADW, and with its RCWA solver where that applies. Field maps and movies show what happens inside the sample. Fast graphics-card and multi-core backends keep the calculations practical. Mirror symmetries of a sample cut the work to a half or a quarter, a run stops as soon as the rest of its decay can be predicted, and runs on three grids can be extrapolated to the converged answer.</p>
+      <p>The question can also be turned round: you state the error you accept, or the time you have, and the module chooses the grids itself and gives an estimated error for every wavenumber. Curved surfaces of non-metallic bodies are no longer staircases on the grid. For a sphere of refractive index 1.5 that is only ten cells across, this reduces the error of the computed scattering from about 6 % to 0.2 %.</p>
     </div>
     <figure class="shot"><a href="img/adw84/fw-mesh.png"><img src="img/adw84/fw-mesh.png" alt="Automatic mesh refined toward the faces of a gold rod, with the check panel and its estimate of cells, memory and time" loading="lazy" width="1600" height="880"></a><figcaption>The automatic mesh: cells of a few nanometres at the gold faces, much larger ones elsewhere. Cells, memory and time are estimated before the run.</figcaption></figure>
   </div>
@@ -227,6 +229,39 @@
       <h3>The Goos-Hähnchen shift and absorption</h3>
     </div>
     <figure class="shot wide"><video src="img/adw/goos-haenchen-s.mp4" poster="img/adw/goos-haenchen-s.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Simulated s-polarized infrared beam reflected at the interface between ZnSe and a sample: the reflected beam is shifted along the surface by 5.6 µm without absorption and by 2.1 µm at an absorption index of 0.4" style="width:100%;height:auto;display:block;border-radius:6px;border:1px solid var(--rule);box-shadow:0 10px 30px rgba(0,0,0,.4)"></video><figcaption>The centre of a reflected beam lies a little further along the surface than simple ray optics predicts: the Goos-Hähnchen shift. An s-polarized beam (waist 15 µm, 42°, 1000 cm⁻¹) meets a sample with n = 1.5 from inside ZnSe, beyond the critical angle of 38.7°. White: the incident beam and, dashed, the reflected beam without a shift. Yellow: the centre of the actual reflected beam. While the sample’s absorption index k rises from 0 to 0.4, the shift along the surface falls from 5.6 µm to 2.1 µm and the reflected share from 96 % to 33 %. Only k changes here; in a real band, n changes as well. The shift is drawn to scale, and the wave motion is slowed down. The beam profiles below left are scaled to equal height. Calculated from plane waves with Fresnel’s equations and checked against a finite-difference solution of the wave equation.</figcaption></figure>
+  </div>
+</section>
+
+<section class="sw-detail" id="sfg">
+  <h2>ADW SFG and SHG: nonlinear spectroscopy</h2>
+  <p class="sw-intro">In vibrational sum-frequency generation (SFG), an infrared and a visible beam meet at the sample, and light at the sum of their frequencies is detected. To a good approximation this signal arises only where the inversion symmetry is broken: at surfaces and interfaces, in films of oriented molecules and in certain crystals. In second-harmonic generation (SHG), one beam supplies both waves. The spectra are often read as a direct picture of the molecules, but here too the fields inside the sample decide what is seen. The add-on computes them with the exact optics of ADW.</p>
+
+  <div class="step">
+    <div class="step-text">
+      <h3>One model for the infrared and the nonlinear spectrum</h3>
+      <p>The oscillators that describe the infrared spectrum of a film or a crystal also determine its resonances in SFG. The add-on uses one set of oscillators for both, so that infrared, SFG and ellipsometric spectra of the same film can be fitted together. The fit reports which quantities, such as the tilt angle of the molecules, the data really determine.</p>
+      <ul>
+        <li>Films, multilayers with buried interfaces, and crystals of any symmetry, in every combination of polarizations</li>
+        <li>SFG with an infrared and a visible beam, the second harmonic of an infrared beam, and the sum and difference of two infrared beams</li>
+        <li>Gratings and other periodic structures, separately for each diffraction order</li>
+        <li>Crystals taken directly from an ADW project, and optical constants from its database</li>
+      </ul>
+    </div>
+    <figure class="shot wide"><a href="img/adw84/sfg.png"><img src="img/adw84/sfg.png" alt="The SFG and SHG window with the objects of a sample, the beams and the computed sum-frequency spectra of an oriented film for the polarization combinations SSP and SPS" loading="lazy" width="1600" height="820"></a><figcaption>The SFG and SHG window with a synthetic example: a 20 nm film of oriented molecules on calcium fluoride, with a single strong band at 1730 cm⁻¹. With the infrared beam s-polarized (SPS), the peak lies at 1730 cm⁻¹. With the infrared beam p-polarized (SSP), the same oscillator appears at 1747 cm⁻¹, because the field across the film drives it at its LO position.</figcaption></figure>
+  </div>
+
+  <div class="step" id="near-field">
+    <div class="step-text">
+      <h3>Infrared near-field spectroscopy</h3>
+      <p>The add-on also computes the linear signal of a sharp tip above a layered sample, as in scattering-type near-field microscopy (s-SNOM) and nano-FTIR spectroscopy. It uses two common models of the tip, the point dipole and the finite dipole, and includes the demodulation of the signal and the reference measurement.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-text">
+      <h3>How far it has been tested</h3>
+      <p>The add-on is the youngest part of the suite. Its results have been checked against closed formulas, limiting cases and a second, independent computation. Agreement with measured SFG spectra has not been shown yet.</p>
+    </div>
   </div>
 </section>
 
