@@ -828,3 +828,166 @@
     u4();
   }
 })();
+
+// From Molecules to Spectra 10: can transmittance be a tensor?
+(function () {
+  function f(v) { return v.toFixed(1); }
+  function axes(x0, x1, y0, y1, xt, yt, xl) {
+    var g = '<line class="frame" x1="' + x0 + '" y1="' + y0 + '" x2="' + x0 + '" y2="' + y1 + '"/><line class="frame" x1="' + x0 + '" y1="' + y1 + '" x2="' + x1 + '" y2="' + y1 + '"/>';
+    xt.forEach(function (t) { g += '<text class="tick" x="' + f(x0 + (x1 - x0) * t[0]) + '" y="' + (y1 + 16) + '" text-anchor="middle">' + t[1] + '</text>'; });
+    yt.forEach(function (t) { g += '<text class="tick" x="' + (x0 - 6) + '" y="' + f(y1 - (y1 - y0) * t[0] + 4) + '" text-anchor="end">' + t[1] + '</text>'; });
+    if (xl) g += '<text class="tick" x="' + ((x0 + x1) / 2) + '" y="' + (y1 + 32) + '" text-anchor="middle">' + xl + '</text>';
+    return g;
+  }
+  function line(xs, ys, cls) { var p = []; for (var i = 0; i < xs.length; i++) p.push(f(xs[i]) + ',' + f(ys[i])); return '<polyline class="' + cls + '" points="' + p.join(' ') + '"/>'; }
+  var MI = function (s) { return '<tspan class="mi">' + s + '</tspan>'; };
+  var R = Math.PI / 180;
+  function press(btns, el) { btns.forEach(function (b) { b.setAttribute('aria-pressed', b === el ? 'true' : 'false'); }); }
+  function z(v, n) { return (Math.abs(v) < 0.5 * Math.pow(10, -(n || 3)) ? 0 : v).toFixed(n || 3).replace('-', '−'); }
+  // complex helpers [re, im]
+  function cm(a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; }
+  function cc(a) { return [a[0], -a[1]]; }
+  function ca(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
+  function cplx(c) { var re = Math.abs(c[0]) < 5e-4 ? 0 : c[0], im = Math.abs(c[1]) < 5e-4 ? 0 : c[1]; if (!im) return z(re); if (!re) return z(im) + '<span class="ki">i</span>'; return z(re) + (im < 0 ? ' − ' : ' + ') + z(Math.abs(im)) + '<span class="ki">i</span>'; }
+  // polarization ellipse of a Jones vector [[re,im],[re,im]], unit-normalized, radius r, y up
+  function ellipse(v, ox, oy, r, cls) {
+    var n = Math.sqrt(v[0][0] * v[0][0] + v[0][1] * v[0][1] + v[1][0] * v[1][0] + v[1][1] * v[1][1]) || 1, p = [];
+    for (var i = 0; i <= 96; i++) { var t = i / 96 * 2 * Math.PI, c = Math.cos(t), s = Math.sin(t); p.push(f(ox + r * (v[0][0] * c + v[0][1] * s) / n) + ',' + f(oy - r * (v[1][0] * c + v[1][1] * s) / n)); }
+    return '<polyline class="' + cls + '" points="' + p.join(' ') + '"/>';
+  }
+
+  // Figure 1: isotropic plate
+  var b1 = document.querySelector('[data-tu-plate]');
+  if (b1) {
+    var al = document.getElementById('tu-pl-al'), nn = document.getElementById('tu-pl-n');
+    var plate = function (a, n) {
+      var ci = Math.cos(a), st = Math.sin(a) / n, ct = Math.sqrt(1 - st * st);
+      var rs = (ci - n * ct) / (ci + n * ct), rp = (n * ci - ct) / (n * ci + ct), Rs = rs * rs, Rp = rp * rp;
+      return [(1 - Rs) / (1 + Rs), (1 - Rp) / (1 + Rp)];
+    };
+    var u1 = function () {
+      var a = +al.value, n = +nn.value, t = plate(a * R, n);
+      document.getElementById('tu-pl-al-o').textContent = a.toFixed(1) + '°'; document.getElementById('tu-pl-n-o').textContent = n.toFixed(2);
+      document.getElementById('tu-pl-e').textContent = (n * n).toFixed(2);
+      var X0 = 50, X1 = 285, Y0 = 30, Y1 = 190, xs = [], y1 = [], y2 = [];
+      for (var i = 0; i <= 178; i++) { var aa = i * 0.5, q = plate(aa * R, n); xs.push(X0 + (X1 - X0) * aa / 90); y1.push(Y1 - (Y1 - Y0) * q[0]); y2.push(Y1 - (Y1 - Y0) * q[1]); }
+      var h = axes(X0, X1, Y0, Y1, [[0, '0°'], [1 / 3, '30°'], [2 / 3, '60°'], [1, '90°']], [[0, '0'], [0.5, '0.5'], [1, '1']], 'angle of incidence ' + MI('α'));
+      h += line(xs, y1, 'c1') + line(xs, y2, 'c2');
+      var xx = X0 + (X1 - X0) * a / 90;
+      h += '<line class="live-l" x1="' + f(xx) + '" y1="' + Y0 + '" x2="' + f(xx) + '" y2="' + Y1 + '"/><circle class="live-p" style="fill:var(--k)" cx="' + f(xx) + '" cy="' + f(Y1 - (Y1 - Y0) * t[0]) + '" r="4.5"/><circle class="live-p" style="fill:var(--n)" cx="' + f(xx) + '" cy="' + f(Y1 - (Y1 - Y0) * t[1]) + '" r="4.5"/>';
+      document.querySelector('#tu-pl-a .plot').innerHTML = h;
+      // geometry: plate between y=100 and y=150, beam from upper left
+      var g = '<rect class="glass" x="20" y="100" width="220" height="50" style="fill:rgba(255,255,255,.05);stroke:var(--ink-soft);stroke-width:1.4"/>';
+      var sa = Math.sin(a * R), ca2 = Math.cos(a * R), st = sa / n, ctt = Math.sqrt(1 - st * st), x0 = 130 - 50 * (st / ctt) / 2;
+      var L = 80, xi = x0 - L * sa, yi = 100 - L * ca2;
+      g += '<line class="nrm" x1="' + f(x0) + '" y1="60" x2="' + f(x0) + '" y2="100"/>';
+      g += '<line class="ev" x1="' + f(xi) + '" y1="' + f(yi) + '" x2="' + f(x0) + '" y2="100"/>';
+      var x2 = x0 + 50 * st / ctt; g += '<line class="ev" style="opacity:.7" x1="' + f(x0) + '" y1="100" x2="' + f(x2) + '" y2="150"/>';
+      g += '<line class="ev" x1="' + f(x2) + '" y1="150" x2="' + f(x2 + L * sa) + '" y2="' + f(150 + L * ca2) + '"/>';
+      g += '<text class="tick" x="24" y="166">glass, ' + MI('ε') + ' = ' + (n * n).toFixed(2) + '</text>';
+      if (a > 1) g += '<text class="tick" x="' + f(x0 + 6) + '" y="74">' + MI('α') + '</text>';
+      document.querySelector('#tu-pl-b .plot').innerHTML = g;
+      document.getElementById('tu-pl-ts').textContent = z(t[0]); document.getElementById('tu-pl-tp').textContent = z(t[1]); document.getElementById('tu-pl-d').textContent = z(t[1] - t[0]);
+    };
+    [al, nn].forEach(function (x) { x.addEventListener('input', u1); }); u1();
+  }
+
+  // Figure 3: retarder with and without analyzer
+  var b3 = document.querySelector('[data-tu-ret]');
+  if (b3) {
+    var rp = document.getElementById('tu-ret-p'), rd = document.getElementById('tu-ret-d'), rb = document.getElementById('tu-ret-b'), an = 0, ab = [].slice.call(b3.querySelectorAll('[data-an]'));
+    var Tof = function (p, d, b) { // |a^T J e|^2 or |J e|^2
+      if (!an) return 1;
+      var c = Math.cos(p), s = Math.sin(p), cb = Math.cos(b), sb = Math.sin(b);
+      var re = c * cb + s * sb * Math.cos(d), im = s * sb * Math.sin(d); return re * re + im * im;
+    };
+    var u3 = function () {
+      var p = +rp.value * R, d = +rd.value * R, b = +rb.value * R;
+      document.getElementById('tu-ret-p-o').textContent = rp.value + '°'; document.getElementById('tu-ret-d-o').textContent = rd.value + '°'; document.getElementById('tu-ret-b-o').textContent = rb.value + '°';
+      rb.disabled = !an;
+      var ox = 130, oy = 135, v = [[Math.cos(p), 0], [Math.sin(p) * Math.cos(d), Math.sin(p) * Math.sin(d)]];
+      var g = '<line class="xv" x1="20" y1="' + oy + '" x2="240" y2="' + oy + '"/><line class="ov" x1="' + ox + '" y1="245" x2="' + ox + '" y2="28"/>';
+      g += '<text class="lbl-x" x="222" y="' + (oy + 16) + '"><tspan class="mb lbl-x">e</tspan><tspan class="sb lbl-x" dy="4">1</tspan></text><text class="lbl-o" x="' + (ox + 6) + '" y="38"><tspan class="mb lbl-o">e</tspan><tspan class="sb lbl-o" dy="4">2</tspan></text>';
+      g += '<line class="axis" x1="' + f(ox - 105 * Math.cos(p)) + '" y1="' + f(oy + 105 * Math.sin(p)) + '" x2="' + f(ox + 105 * Math.cos(p)) + '" y2="' + f(oy - 105 * Math.sin(p)) + '"/>';
+      if (an) g += '<line class="anl" x1="' + f(ox - 110 * Math.cos(b)) + '" y1="' + f(oy + 110 * Math.sin(b)) + '" x2="' + f(ox + 110 * Math.cos(b)) + '" y2="' + f(oy - 110 * Math.sin(b)) + '"/>';
+      g += ellipse(v, ox, oy, 90, 'ell');
+      g += '<text class="tick" x="10" y="246">dotted: incident polarization' + (an ? '; white: analyzer' : '') + '</text>';
+      document.querySelector('#tu-ret-sa .plot').innerHTML = g;
+      var X0 = 50, X1 = 280, Y0 = 30, Y1 = 200, xs = [], ys = [];
+      for (var i = 0; i <= 180; i++) { xs.push(X0 + (X1 - X0) * i / 180); ys.push(Y1 - (Y1 - Y0) * Tof(i * R, d, b)); }
+      var h = axes(X0, X1, Y0, Y1, [[0, '0°'], [0.5, '90°'], [1, '180°']], [[0, '0'], [0.5, '0.5'], [1, '1']], 'incident polarization ' + MI('φ'));
+      h += line(xs, ys, 'c3');
+      var T = Tof(p, d, b), xx = X0 + (X1 - X0) * (+rp.value) / 180;
+      h += '<line class="live-l" x1="' + f(xx) + '" y1="' + Y0 + '" x2="' + f(xx) + '" y2="' + Y1 + '"/><circle class="live-p" cx="' + f(xx) + '" cy="' + f(Y1 - (Y1 - Y0) * T) + '" r="5"/>';
+      document.querySelector('#tu-ret-sb .plot').innerHTML = h;
+      document.getElementById('tu-ret-t').textContent = z(T);
+      var Hm;
+      if (!an) Hm = [[1, 0], [0, 0], [0, 0], [1, 0]];
+      else { var cb = Math.cos(b), sb = Math.sin(b); Hm = [[cb * cb, 0], [cb * sb * Math.cos(d), cb * sb * Math.sin(d)], [cb * sb * Math.cos(d), -cb * sb * Math.sin(d)], [sb * sb, 0]]; }
+      document.getElementById('tu-ret-h').innerHTML = Hm.map(function (c) { return '<span>' + cplx(c) + '</span>'; }).join('');
+    };
+    [rp, rd, rb].forEach(function (x) { x.addEventListener('input', u3); });
+    ab.forEach(function (bt) { bt.addEventListener('click', function () { an = +bt.dataset.an; press(ab, bt); u3(); }); });
+    u3();
+  }
+
+  // Figure 4: linear vs circular probing
+  var b4 = document.querySelector('[data-tu-cd]');
+  if (b4) {
+    var cp = document.getElementById('tu-cd-p'), cx = document.getElementById('tu-cd-c');
+    var evec = function (p, x) { // R(p) (cos x, i sin x)
+      var c = Math.cos(p), s = Math.sin(p), a = Math.cos(x), b = Math.sin(x);
+      return [[c * a, -s * b], [s * a, c * b]];
+    };
+    var T2 = function (e) { // 0.55|e|^2 + 2 Re(conj(e1) * 0.45 i * e2)
+      var t = cm(cm(cc(e[0]), [0, 0.45]), e[1]); return 0.55 + 2 * t[0];
+    };
+    var u4 = function () {
+      var p = +cp.value * R, x = +cx.value * R, e = evec(p, x);
+      document.getElementById('tu-cd-p-o').textContent = cp.value + '°'; document.getElementById('tu-cd-c-o').textContent = cx.value + '°';
+      var ox = 130, oy = 130, g = '<line class="ax" x1="20" y1="' + oy + '" x2="240" y2="' + oy + '"/><line class="ax" x1="' + ox + '" y1="235" x2="' + ox + '" y2="30"/>';
+      g += ellipse(e, ox, oy, 90, 'ell');
+      var hand = Math.abs(+cx.value) < 1 ? 'linear' : (+cx.value > 0 ? 'rotating like ' + '<tspan class="mb">e</tspan><tspan class="sb" dy="4">+</tspan>' : 'rotating like ' + '<tspan class="mb">e</tspan><tspan class="sb" dy="4">−</tspan>');
+      g += '<text class="tick" x="10" y="236">' + hand + '</text>';
+      document.querySelector('#tu-cd-a .plot').innerHTML = g;
+      var X0 = 50, X1 = 280, Y0 = 30, Y1 = 190, xs = [], y1 = [], y2 = [];
+      for (var i = -45; i <= 45; i++) { xs.push(X0 + (X1 - X0) * (i + 45) / 90); y1.push(Y1 - (Y1 - Y0) * 0.55); y2.push(Y1 - (Y1 - Y0) * T2(evec(p, i * R))); }
+      var h = axes(X0, X1, Y0, Y1, [[0, '−45°'], [0.5, '0°'], [1, '45°']], [[0, '0'], [0.5, '0.5'], [1, '1']], 'ellipticity angle ' + MI('χ'));
+      h += line(xs, y1, 'c1') + line(xs, y2, 'c2d');
+      var xx = X0 + (X1 - X0) * (+cx.value + 45) / 90, t2 = T2(e);
+      h += '<line class="live-l" x1="' + f(xx) + '" y1="' + Y0 + '" x2="' + f(xx) + '" y2="' + Y1 + '"/><circle class="live-p" style="fill:var(--k)" cx="' + f(xx) + '" cy="' + f(Y1 - (Y1 - Y0) * 0.55) + '" r="4.5"/><circle class="live-p" style="fill:var(--n)" cx="' + f(xx) + '" cy="' + f(Y1 - (Y1 - Y0) * t2) + '" r="4.5"/>';
+      document.querySelector('#tu-cd-b .plot').innerHTML = h;
+      document.getElementById('tu-cd-t1').textContent = '0.550'; document.getElementById('tu-cd-t2').textContent = z(t2);
+    };
+    [cp, cx].forEach(function (q) { q.addEventListener('input', u4); });
+    b4.querySelectorAll('[data-cd]').forEach(function (bt) { bt.addEventListener('click', function () { var v = bt.dataset.cd.split(','); cp.value = v[0]; cx.value = v[1]; u4(); }); });
+    u4();
+  }
+
+  // Figure 5: eigenwaves vs eigenchannels (ADW)
+  var b5 = document.querySelector('[data-tu-ch]');
+  if (b5) {
+    var D = JSON.parse(b5.dataset.r), sd = document.getElementById('tu-ch-d');
+    var Ev = function (k) { return [D.E[k], D.E[2 + k]]; }; // column k: [Ex, Ey]
+    var u5 = function () {
+      var r = D.runs[+sd.value]; document.getElementById('tu-ch-d-o').textContent = r.d.toFixed(1) + ' µm';
+      var V = function (k) { return [r.V[k], r.V[2 + k]]; };
+      var ox = 130, oy = 140, g = '<line class="ax" x1="20" y1="' + oy + '" x2="240" y2="' + oy + '"/><line class="ax" x1="' + ox + '" y1="250" x2="' + ox + '" y2="30"/>';
+      g += '<text class="axl" x="236" y="' + (oy - 6) + '" text-anchor="end"><tspan class="mi">x</tspan></text><text class="axl" x="' + (ox + 6) + '" y="40"><tspan class="mi">y</tspan></text>';
+      g += ellipse(Ev(0), ox, oy, 95, 'c1d') + ellipse(Ev(1), ox, oy, 95, 'c2d') + ellipse(V(1), ox, oy, 82, 'c3') + ellipse(V(0), ox, oy, 82, 'c4');
+      document.querySelector('#tu-ch-a .plot').innerHTML = g;
+      var X0 = 50, X1 = 285, Y0 = 34, Y1 = 210, n = D.runs.length, dmax = D.runs[n - 1].d, xs = [], y1 = [], y2 = [];
+      for (var i = 0; i < n; i++) { xs.push(X0 + (X1 - X0) * D.runs[i].d / dmax); y1.push(Y1 - (Y1 - Y0) * D.runs[i].lam[1]); y2.push(Y1 - (Y1 - Y0) * D.runs[i].lam[0]); }
+      var h = axes(X0, X1, Y0, Y1, [[0, '0'], [1 / 3, '10'], [2 / 3, '20'], [1, '30']], [[0, '0'], [0.5, '0.5'], [1, '1']], 'thickness ' + MI('d') + ' / µm');
+      h += line(xs, y1, 'c3') + line(xs, y2, 'c4');
+      var xx = X0 + (X1 - X0) * r.d / dmax;
+      h += '<line class="live-l" x1="' + f(xx) + '" y1="' + Y0 + '" x2="' + f(xx) + '" y2="' + Y1 + '"/><circle class="live-p" cx="' + f(xx) + '" cy="' + f(Y1 - (Y1 - Y0) * r.lam[1]) + '" r="4.5"/><circle class="live-p" style="fill:var(--ink)" cx="' + f(xx) + '" cy="' + f(Y1 - (Y1 - Y0) * r.lam[0]) + '" r="4.5"/>';
+      document.querySelector('#tu-ch-b .plot').innerHTML = h;
+      // linear extremes: eigenvalues of Re(H)
+      var a = r.H[0][0], c = r.H[1][0], b = r.H[3][0], mid = (a + b) / 2, rad = Math.sqrt((a - b) * (a - b) / 4 + c * c);
+      document.getElementById('tu-ch-tx').textContent = r.lam[1].toFixed(3); document.getElementById('tu-ch-tn').textContent = r.lam[0].toFixed(3);
+      document.getElementById('tu-ch-lx').textContent = (mid + rad).toFixed(3); document.getElementById('tu-ch-ln').textContent = (mid - rad).toFixed(3);
+    };
+    sd.addEventListener('input', u5); u5();
+  }
+})();
