@@ -991,3 +991,107 @@
     sd.addEventListener('input', u5); u5();
   }
 })();
+
+// From Molecules to Spectra 11: averaging orientations is not averaging spectra
+(function () {
+  function f(v) { return v.toFixed(1); }
+  function axes(x0, x1, y0, y1, xt, yt, xl) {
+    var g = '<line class="frame" x1="' + x0 + '" y1="' + y0 + '" x2="' + x0 + '" y2="' + y1 + '"/><line class="frame" x1="' + x0 + '" y1="' + y1 + '" x2="' + x1 + '" y2="' + y1 + '"/>';
+    xt.forEach(function (t) { g += '<text class="tick" x="' + f(x0 + (x1 - x0) * t[0]) + '" y="' + (y1 + 16) + '" text-anchor="middle">' + t[1] + '</text>'; });
+    yt.forEach(function (t) { g += '<text class="tick" x="' + (x0 - 6) + '" y="' + f(y1 - (y1 - y0) * t[0] + 4) + '" text-anchor="end">' + t[1] + '</text>'; });
+    if (xl) g += '<text class="tick" x="' + ((x0 + x1) / 2) + '" y="' + (y1 + 32) + '" text-anchor="middle">' + xl + '</text>';
+    return g;
+  }
+  function line(xs, ys, cls) { var p = []; for (var i = 0; i < xs.length; i++) p.push(f(xs[i]) + ',' + f(ys[i])); return '<polyline class="' + cls + '" points="' + p.join(' ') + '"/>'; }
+  var MI = function (s) { return '<tspan class="mi">' + s + '</tspan>'; };
+  var SUB = function (b, s) { return MI(b) + '<tspan class="sb" dy="4">' + s + '</tspan><tspan dy="-4"></tspan>'; };
+  function press(btns, el) { btns.forEach(function (b) { b.setAttribute('aria-pressed', b === el ? 'true' : 'false'); }); }
+
+  // Figure 2: series, side by side, finely mixed
+  var b2 = document.querySelector('[data-tu-mos]');
+  if (b2) {
+    var sl = document.getElementById('tu-mos-s');
+    var cmul = function (a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; };
+    var csqrt = function (a) { var r = Math.hypot(a[0], a[1]), x = Math.sqrt((r + a[0]) / 2), y = Math.sqrt(Math.max(0, (r - a[0]) / 2)); return [x, a[1] < 0 ? -y : y]; };
+    // finely mixed: n = 1.5 for both, k_B from A_B for 5 um at 1000 cm-1; Bruggeman, equal fractions
+    var NB = 1.5, KD = 4 * Math.PI * 1000 * 5e-4;
+    var Amix = function (aB) {
+      var k = aB * Math.LN10 / KD, ea = [NB * NB, 0], eb = [NB * NB - k * k, 2 * NB * k];
+      var sm = [ea[0] + eb[0], ea[1] + eb[1]], p = cmul(ea, eb), dsc = csqrt([sm[0] * sm[0] - sm[1] * sm[1] + 32 * p[0], 2 * sm[0] * sm[1] + 32 * p[1]]);
+      var r1 = [(sm[0] + dsc[0]) / 8, (sm[1] + dsc[1]) / 8], r2 = [(sm[0] - dsc[0]) / 8, (sm[1] - dsc[1]) / 8], e = r1[1] >= r2[1] ? r1 : r2;
+      return KD * csqrt(e)[1] / Math.LN10;
+    };
+    var u2 = function () {
+      var aB = +sl.value, TB = Math.pow(10, -aB), Ts = Math.sqrt(TB), Tp = (1 + TB) / 2, As = -Math.log10(Ts), Ap = -Math.log10(Tp), Am = Amix(aB), Tm = Math.pow(10, -Am);
+      document.getElementById('tu-mos-s-o').textContent = aB.toFixed(2);
+      document.getElementById('tu-mos-as').textContent = As.toFixed(3); document.getElementById('tu-mos-ap').textContent = Ap.toFixed(3); document.getElementById('tu-mos-am').textContent = Am.toFixed(3);
+      var dark = 'rgba(232,93,63,' + Math.min(0.85, 0.12 + 0.2 * aB).toFixed(2) + ')';
+      var arrow = function (x, y, w) { return '<rect class="beam" x="' + x + '" y="' + f(y - w / 2) + '" width="' + (248 - x) + '" height="' + f(w) + '"/><polygon class="beam" points="248,' + f(y - w / 2 - 4) + ' 268,' + y + ' 248,' + f(y + w / 2 + 4) + '"/>'; };
+      var g = '<text class="tick" x="10" y="44">behind one another</text>';
+      g += '<rect class="matA" x="110" y="54" width="34" height="60"/><rect class="matB" style="fill:' + dark + '" x="144" y="54" width="34" height="60"/>';
+      g += '<text class="tick" x="127" y="88" text-anchor="middle">A</text><text class="tick" x="161" y="88" text-anchor="middle">B</text>';
+      g += '<rect class="beam" x="20" y="64" width="90" height="40"/>' + arrow(178, 84, Math.max(0.6, 40 * Ts));
+      g += '<text class="tick" x="10" y="140">side by side</text>';
+      g += '<rect class="matA" x="127" y="150" width="34" height="30"/><rect class="matB" style="fill:' + dark + '" x="127" y="180" width="34" height="30"/>';
+      g += '<rect class="beam" x="20" y="155" width="107" height="20"/><rect class="beam" x="20" y="185" width="107" height="20"/>';
+      g += arrow(161, 165, 20) + '<rect class="beam" x="161" y="' + f(195 - Math.max(0.6, 20 * TB) / 2) + '" width="87" height="' + f(Math.max(0.6, 20 * TB)) + '"/>';
+      g += '<text class="tick" x="144" y="169" text-anchor="middle">A</text><text class="tick" x="144" y="199" text-anchor="middle">B</text>';
+      g += '<text class="tick" x="10" y="236">finely mixed</text><g>';
+      for (var i = 0; i < 12; i++) for (var j = 0; j < 10; j++) g += '<rect x="' + (110 + 5.67 * i).toFixed(1) + '" y="' + (246 + 6 * j) + '" width="5.67" height="6" style="' + ((i + j) % 2 ? 'fill:' + dark : 'fill:rgba(255,255,255,.06)') + '"/>';
+      g += '</g><rect x="110" y="246" width="68" height="60" style="fill:none;stroke:var(--ink-soft);stroke-width:1.2"/>';
+      g += '<rect class="beam" x="20" y="256" width="90" height="40"/>' + arrow(178, 276, Math.max(0.6, 40 * Tm));
+      document.querySelector('#tu-mos-a .plot').innerHTML = g;
+      var X0 = 50, X1 = 285, Y0 = 30, Y1 = 200, ym = 2, xs = [], y1 = [], y2 = [], y3 = [];
+      for (var q = 0; q <= 200; q++) { var a = 4 * q / 200, t = Math.pow(10, -a); xs.push(X0 + (X1 - X0) * a / 4); y1.push(Y1 - (Y1 - Y0) * Math.min(a / 2, ym) / ym); y2.push(Y1 - (Y1 - Y0) * (-Math.log10((1 + t) / 2)) / ym); y3.push(Y1 - (Y1 - Y0) * Amix(a) / ym); }
+      var hh = axes(X0, X1, Y0, Y1, [[0, '0'], [0.25, '1'], [0.5, '2'], [0.75, '3'], [1, '4']], [[0, '0'], [0.25, '0.5'], [0.5, '1'], [0.75, '1.5'], [1, '2']], 'absorbance of material B, ' + SUB('A', 'B'));
+      var yl = Y1 - (Y1 - Y0) * Math.log10(2) / ym;
+      hh += '<line class="c4d" x1="' + X0 + '" y1="' + f(yl) + '" x2="' + X1 + '" y2="' + f(yl) + '"/>';
+      hh += line(xs, y1, 'c2') + line(xs, y3, 'c5d') + line(xs, y2, 'c1');
+      var xx = X0 + (X1 - X0) * aB / 4;
+      hh += '<line class="live-l" x1="' + f(xx) + '" y1="' + Y0 + '" x2="' + f(xx) + '" y2="' + Y1 + '"/><circle class="live-p" style="fill:var(--n)" cx="' + f(xx) + '" cy="' + f(Y1 - (Y1 - Y0) * As / ym) + '" r="4.5"/><circle class="live-p" style="fill:#b48cff" cx="' + f(xx) + '" cy="' + f(Y1 - (Y1 - Y0) * Am / ym) + '" r="4"/><circle class="live-p" style="fill:var(--k)" cx="' + f(xx) + '" cy="' + f(Y1 - (Y1 - Y0) * Ap / ym) + '" r="4.5"/>';
+      document.querySelector('#tu-mos-b .plot').innerHTML = hh;
+    };
+    sl.addEventListener('input', u2); u2();
+  }
+
+  // Figure 5: ADW comparison of averaging procedures
+  var b5 = document.querySelector('[data-tu-avg]');
+  if (b5) {
+    var D = JSON.parse(b5.dataset.r), bt = [].slice.call(b5.querySelectorAll('[data-s]')), S = '300';
+    var nu = function (k) { return D.nu0 + k * D.dnu; };
+    var LO = 940, HI = 1100;
+    var nice = function (v) { var p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; };
+    var fmt = function (v, st) { var dd = Math.max(0, -Math.floor(Math.log10(st) + 1e-9)); return (Math.abs(v) < st / 1e3 ? 0 : v).toFixed(dd).replace('-', '−'); };
+    var plot = function (sel, keys, cls, base) {
+      var X0 = 56, X1 = 285, Y0 = 30, Y1 = 190, D0 = 214, D1 = 286, ks = [], k, j, v, mx = 0, dm = 0;
+      for (k = 0; k < D.n; k++) if (nu(k) >= LO && nu(k) <= HI) ks.push(k);
+      keys.forEach(function (key) { ks.forEach(function (k) { v = D.S[S][key][k] / 1e4; mx = Math.max(mx, v); dm = Math.max(dm, Math.abs(v - D.S[S][base][k] / 1e4)); }); });
+      var st = nice(mx / 4), ym = Math.ceil(mx * 1.05 / st) * st, ds = nice(Math.max(dm, 1e-4) / 2), dy = Math.ceil(dm * 1.05 / ds) * ds || ds;
+      var X = function (n) { return X0 + (X1 - X0) * (n - LO) / (HI - LO); };
+      var h = '<line class="frame" x1="' + X0 + '" y1="' + Y0 + '" x2="' + X0 + '" y2="' + Y1 + '"/><line class="frame" x1="' + X0 + '" y1="' + Y1 + '" x2="' + X1 + '" y2="' + Y1 + '"/>';
+      for (v = 0; v <= ym + 1e-9; v += st) h += '<text class="tick" x="' + (X0 - 6) + '" y="' + f(Y1 - (Y1 - Y0) * v / ym + 4) + '" text-anchor="end">' + fmt(v, st) + '</text>';
+      // difference panel
+      var Dm = (D0 + D1) / 2, DY = function (x) { return Dm - (D1 - D0) / 2 * x / dy; };
+      h += '<line class="frame" x1="' + X0 + '" y1="' + D0 + '" x2="' + X0 + '" y2="' + D1 + '"/><line class="frame" x1="' + X0 + '" y1="' + D1 + '" x2="' + X1 + '" y2="' + D1 + '"/><line class="c4d" x1="' + X0 + '" y1="' + Dm + '" x2="' + X1 + '" y2="' + Dm + '"/>';
+      h += '<text class="tick" x="' + (X0 - 6) + '" y="' + (D0 + 4) + '" text-anchor="end">' + fmt(dy, ds) + '</text><text class="tick" x="' + (X0 - 6) + '" y="' + (Dm + 4) + '" text-anchor="end">0</text><text class="tick" x="' + (X0 - 6) + '" y="' + (D1 + 4) + '" text-anchor="end">−' + fmt(dy, ds) + '</text>';
+      h += '<text class="tick" x="' + (X0 + 4) + '" y="' + (D0 + 9) + '">difference to 1</text>';
+      [960, 1000, 1040, 1080].forEach(function (n) { h += '<text class="tick" x="' + f(X(n)) + '" y="' + (D1 + 16) + '" text-anchor="middle">' + n + '</text>'; });
+      h += '<text class="tick" x="' + ((X0 + X1) / 2) + '" y="' + (D1 + 32) + '" text-anchor="middle">Wavenumber / cm⁻¹</text>';
+      keys.forEach(function (key, j) {
+        var xs = [], ys = [], yd = [];
+        ks.forEach(function (k) { var y = D.S[S][key][k] / 1e4; xs.push(X(nu(k))); ys.push(Y1 - (Y1 - Y0) * y / ym); yd.push(DY(y - D.S[S][base][k] / 1e4)); });
+        h += line(xs, ys, cls[j]); if (key !== base) h += line(xs, yd, cls[j]);
+      });
+      document.querySelector(sel + ' .plot').innerHTML = h;
+    };
+    var u5 = function () {
+      plot('#tu-avg-a', ['R1', 'RB', 'R2', 'R3'], ['c4d', 'c5', 'c2', 'c1'], 'R1');
+      plot('#tu-avg-b', ['A1', 'AB', 'A2', 'A5', 'A3'], ['c4d', 'c5', 'c2', 'c3', 'c1'], 'A1');
+      var mx = function (key) { return (Math.max.apply(null, D.S[S][key]) / 1e4).toFixed(3); };
+      document.getElementById('tu-avg-1').textContent = mx('A1'); document.getElementById('tu-avg-2').textContent = mx('A2'); document.getElementById('tu-avg-5').textContent = mx('AB');
+      document.getElementById('tu-avg-3').textContent = mx('A3'); document.getElementById('tu-avg-4').textContent = mx('A5');
+    };
+    bt.forEach(function (b) { b.addEventListener('click', function () { S = b.dataset.s; press(bt, b); u5(); }); });
+    u5();
+  }
+})();
