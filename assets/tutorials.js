@@ -1095,3 +1095,180 @@
     u5();
   }
 })();
+
+// From Molecules to Spectra 12: why the size of a crystallite matters
+(function () {
+  function f(v) { return v.toFixed(1); }
+  function axes(x0, x1, y0, y1, xt, yt, xl) {
+    var g = '<line class="frame" x1="' + x0 + '" y1="' + y0 + '" x2="' + x0 + '" y2="' + y1 + '"/><line class="frame" x1="' + x0 + '" y1="' + y1 + '" x2="' + x1 + '" y2="' + y1 + '"/>';
+    xt.forEach(function (t) { g += '<text class="tick" x="' + f(x0 + (x1 - x0) * t[0]) + '" y="' + (y1 + 16) + '" text-anchor="middle">' + t[1] + '</text>'; });
+    yt.forEach(function (t) { g += '<text class="tick" x="' + (x0 - 6) + '" y="' + f(y1 - (y1 - y0) * t[0] + 4) + '" text-anchor="end">' + t[1] + '</text>'; });
+    if (xl) g += '<text class="tick" x="' + ((x0 + x1) / 2) + '" y="' + (y1 + 32) + '" text-anchor="middle">' + xl + '</text>';
+    return g;
+  }
+  function line(xs, ys, cls) { var p = []; for (var i = 0; i < xs.length; i++) p.push(f(xs[i]) + ',' + f(ys[i])); return '<polyline class="' + cls + '" points="' + p.join(' ') + '"/>'; }
+  function press(btns, el) { btns.forEach(function (b) { b.setAttribute('aria-pressed', b === el ? 'true' : 'false'); }); }
+  // seeded random numbers, so that the mosaics stay the same
+  function rng(s) { return function () { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; }; }
+
+  // Figure 2: Abbe
+  var b2 = document.querySelector('[data-tu-abbe]');
+  if (b2) {
+    var snu = document.getElementById('tu-ab-nu'), sna = document.getElementById('tu-ab-na'), sa = document.getElementById('tu-ab-a');
+    var FOV = 30, r2 = rng(12), HUE = []; for (var i = 0; i < 1024; i++) HUE.push(Math.floor(r2() * 360));
+    var mosaic = function (id, a, dmin) {
+      var n = Math.ceil(FOV / a), px = 190 / FOV, g = '<defs><clipPath id="' + id + '-c"><rect x="5" y="26" width="190" height="190"/></clipPath><filter id="' + id + '-f" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="' + f(0.5 * dmin * px) + '"/></filter></defs><g clip-path="url(#' + id + '-c)"><g filter="url(#' + id + '-f)">';
+      for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) g += '<rect x="' + f(5 + i * a * px) + '" y="' + f(26 + j * a * px) + '" width="' + f(a * px + 0.4) + '" height="' + f(a * px + 0.4) + '" style="fill:hsl(' + HUE[(i * 31 + j) % 1024] + ',45%,45%)"/>';
+      return g + '</g></g><rect x="5" y="26" width="190" height="190" style="fill:none;stroke:var(--ink-soft)"/>';
+    };
+    var u2 = function () {
+      var nu = +snu.value, na = +sna.value, a = +sa.value, l0 = 1e4 / nu, dv = 0.5 / (2 * na), di = l0 / (2 * na);
+      document.getElementById('tu-ab-nu-o').textContent = nu + ' cm⁻¹'; document.getElementById('tu-ab-na-o').textContent = na.toFixed(2); document.getElementById('tu-ab-a-o').textContent = a.toFixed(1) + ' µm';
+      document.querySelector('#tu-ab-v .plot').innerHTML = mosaic('tu-ab-v', a, dv);
+      document.querySelector('#tu-ab-i .plot').innerHTML = mosaic('tu-ab-i', a, di);
+      // size vs wavelength: row of crystallites, 30 um wide, with the two wavelengths
+      var px = 190 / FOV, g = '', n = Math.ceil(FOV / a);
+      for (var k = 0; k < n; k++) g += '<rect x="' + f(5 + k * a * px) + '" y="150" width="' + f(a * px) + '" height="22" style="fill:hsl(' + HUE[k] + ',45%,45%);stroke:var(--bg);stroke-width:.6"/>';
+      var wv = function (lam, y, cls) { var p = []; for (var x = 0; x <= 190; x++) p.push(f(5 + x) + ',' + f(y - 14 * Math.sin(2 * Math.PI * (x / px) / lam))); return '<polyline class="' + cls + '" points="' + p.join(' ') + '"/>'; };
+      g += wv(l0, 70, 'wave') + wv(l0 / 1.5, 118, 'wave2');
+      g += '<text class="tick" x="5" y="44">' + '<tspan class="mi">λ</tspan><tspan class="sb" dy="4">0</tspan><tspan dy="-4"> = ' + l0.toFixed(1) + ' µm</tspan></text>';
+      g += '<text class="tick" x="5" y="96"><tspan class="mi">λ</tspan><tspan class="sb" dy="4">0</tspan><tspan dy="-4">/</tspan><tspan class="mi">n</tspan> = ' + (l0 / 1.5).toFixed(1) + ' µm</text>';
+      g += '<text class="tick" x="5" y="190">crystallites, <tspan class="mi">a</tspan> = ' + a.toFixed(1) + ' µm</text><line class="frame" x1="5" y1="205" x2="195" y2="205"/><text class="tick" x="100" y="218" text-anchor="middle">30 µm</text>';
+      document.querySelector('#tu-ab-w .plot').innerHTML = g;
+      document.getElementById('tu-ab-dv').textContent = dv.toFixed(2) + ' µm'; document.getElementById('tu-ab-di').textContent = di.toFixed(2) + ' µm';
+      document.getElementById('tu-ab-r').textContent = (a / l0).toFixed(2);
+    };
+    [snu, sna, sa].forEach(function (x) { x.addEventListener('input', u2); }); u2();
+  }
+
+  // Figure 4: one oscillator, three spectra
+  var b4 = document.querySelector('[data-tu-three]');
+  if (b4) {
+    var cd = function (a, b) { var q = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / q, (a[1] * b[0] - a[0] * b[1]) / q]; };
+    var cm = function (a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; };
+    var cs = function (a) { var r = Math.hypot(a[0], a[1]), x = Math.sqrt(Math.max(0, (r + a[0]) / 2)), y = Math.sqrt(Math.max(0, (r - a[0]) / 2)); return [x, a[1] < 0 ? -y : y]; };
+    var Rn = function (n) { var t = cd([1 - n[0], -n[1]], [1 + n[0], n[1]]); return t[0] * t[0] + t[1] * t[1]; };
+    var NU = 200;
+    var three = function (nu, S, g, ei) {
+      var eo = [ei, 0], ee = [ei, 0], den = [1e6 - nu * nu, -g * nu];
+      ee = [ei + cd([S * S, 0], den)[0], cd([S * S, 0], den)[1]];
+      var R1 = Rn(cs([(2 * eo[0] + ee[0]) / 3, (2 * eo[1] + ee[1]) / 3]));
+      var no = cs(eo), sn = [0, 0], sr = 0, p = cm(eo, ee);
+      for (var k = 0; k < NU; k++) {
+        var u = (k + 0.5) / NU, dn = [ee[0] * u * u + eo[0] * (1 - u * u), ee[1] * u * u + eo[1] * (1 - u * u)], n = cs(cd(p, dn));
+        sn[0] += n[0] / NU; sn[1] += n[1] / NU; sr += Rn(n) / NU;
+      }
+      return [R1, Rn([(no[0] + sn[0]) / 2, (no[1] + sn[1]) / 2]), (Rn(no) + sr) / 2];
+    };
+    var ss = document.getElementById('tu-th-s'), sg = document.getElementById('tu-th-g'), se = document.getElementById('tu-th-e'), sv = document.getElementById('tu-th-nu');
+    var u4 = function () {
+      var S = +ss.value, g = +sg.value, ei = +se.value, nv = +sv.value, lo = 900, hi = 1150;
+      document.getElementById('tu-th-s-o').textContent = S + ' cm⁻¹'; document.getElementById('tu-th-g-o').textContent = g + ' cm⁻¹'; document.getElementById('tu-th-e-o').textContent = ei.toFixed(2); document.getElementById('tu-th-nu-o').textContent = nv + ' cm⁻¹';
+      var xs = [], c = [[], [], []], mx = 0, dm = 0, k, q;
+      for (var nu = lo; nu <= hi; nu += 1) { q = three(nu, S, g, ei); xs.push(nu); for (k = 0; k < 3; k++) { c[k].push(q[k]); mx = Math.max(mx, q[k]); } dm = Math.max(dm, Math.abs(q[1] - q[0]), Math.abs(q[2] - q[0])); }
+      var X0 = 50, X1 = 285, Y0 = 30, Y1 = 200, X = function (n) { return X0 + (X1 - X0) * (n - lo) / (hi - lo); };
+      var st = mx > 0.4 ? 0.2 : mx > 0.2 ? 0.1 : 0.05, ym = Math.ceil(mx * 1.05 / st) * st, yt = [];
+      for (var v = 0; v <= ym + 1e-9; v += st) yt.push([v / ym, v.toFixed(2).replace(/0$/, '')]);
+      var xt = [[0, '900'], [0.4, '1000'], [0.8, '1100']];
+      var h = axes(X0, X1, Y0, Y1, xt, yt, 'Wavenumber / cm⁻¹'), cls = ['c4d', 'c2', 'c1'];
+      for (k = 0; k < 3; k++) h += line(xs.map(X), c[k].map(function (y) { return Y1 - (Y1 - Y0) * y / ym; }), cls[k]);
+      var now = three(nv, S, g, ei), xx = X(nv);
+      h += '<line class="live-l" x1="' + f(xx) + '" y1="' + Y0 + '" x2="' + f(xx) + '" y2="' + Y1 + '"/>';
+      document.querySelector('#tu-th-a .plot').innerHTML = h;
+      var dy = Math.max(0.005, Math.ceil(dm * 1.05 * 20) / 20), Ym = (Y0 + Y1) / 2, D = function (y) { return Ym - (Y1 - Y0) / 2 * y / dy; };
+      var h2 = axes(X0, X1, Y0, Y1, xt, [[0, '−' + dy.toFixed(2)], [0.5, '0'], [1, dy.toFixed(2)]], 'Wavenumber / cm⁻¹');
+      h2 += '<line class="c4d" x1="' + X0 + '" y1="' + Ym + '" x2="' + X1 + '" y2="' + Ym + '"/>';
+      h2 += line(xs.map(X), c[1].map(function (y, i) { return D(y - c[0][i]); }), 'c2') + line(xs.map(X), c[2].map(function (y, i) { return D(y - c[0][i]); }), 'c1');
+      h2 += '<line class="live-l" x1="' + f(xx) + '" y1="' + Y0 + '" x2="' + f(xx) + '" y2="' + Y1 + '"/>';
+      document.querySelector('#tu-th-b .plot').innerHTML = h2;
+      document.getElementById('tu-th-r1').textContent = (100 * now[0]).toFixed(2) + ' %'; document.getElementById('tu-th-r2').textContent = (100 * now[1]).toFixed(2) + ' %'; document.getElementById('tu-th-r3').textContent = (100 * now[2]).toFixed(2) + ' %';
+    };
+    [ss, sg, se, sv].forEach(function (x) { x.addEventListener('input', u4); }); u4();
+  }
+
+  // Figure 5: crossed polarizers
+  var b5 = document.querySelector('[data-tu-xpol]');
+  if (b5) {
+    var N = 24, r5 = rng(5), PHI = []; for (var i5 = 0; i5 < N * N; i5++) PHI.push(r5() * Math.PI);
+    var BS = [1, 2, 3, 4, 6, 8, 12], mode = 0, mb = [].slice.call(b5.querySelectorAll('[data-xm]'));
+    var sb = document.getElementById('tu-xp-bs'), sd = document.getElementById('tu-xp-d');
+    var image = function (b, d) { // returns block intensities
+      var s = Math.sin(d / 2), out = [], nb = N / b;
+      for (var I = 0; I < nb; I++) for (var J = 0; J < nb; J++) {
+        var ai = 0, ii = 0;
+        for (var i = 0; i < b; i++) for (var j = 0; j < b; j++) { var a = Math.sin(2 * PHI[(I * b + i) * N + J * b + j]) * s; ai += a; ii += a * a; }
+        out.push(mode ? Math.pow(ai / (b * b), 2) : ii / (b * b));
+      }
+      return out;
+    };
+    var u5 = function () {
+      var b = BS[+sb.value], d = +sd.value * Math.PI / 180, im = image(b, d), nb = N / b, px = 230 / nb, g = '';
+      document.getElementById('tu-xp-b-o').textContent = b; document.getElementById('tu-xp-d-o').textContent = sd.value + '°';
+      im.forEach(function (v, k) { var I = Math.floor(k / nb), J = k % nb, L = Math.round(6 + 90 * v); g += '<rect x="' + f(5 + I * px) + '" y="' + f(5 + J * px) + '" width="' + f(px + 0.3) + '" height="' + f(px + 0.3) + '" style="fill:hsl(45,70%,' + L + '%)"/>'; });
+      g += '<rect x="5" y="5" width="230" height="230" style="fill:none;stroke:var(--ink-soft)"/>';
+      document.querySelector('#tu-xp-a .plot').innerHTML = g;
+      var mean = function (arr) { return arr.reduce(function (x, y) { return x + y; }, 0) / arr.length; };
+      var X0 = 50, X1 = 285, Y0 = 30, Y1 = 190, xs = [], y0 = [], y1 = [], save = mode;
+      for (var k = 0; k < BS.length; k++) { xs.push(X0 + (X1 - X0) * k / (BS.length - 1)); mode = 0; y0.push(mean(image(BS[k], d))); mode = 1; y1.push(mean(image(BS[k], d))); }
+      mode = save;
+      var h = axes(X0, X1, Y0, Y1, BS.map(function (v, k) { return [k / (BS.length - 1), String(v)]; }), [[0, '0'], [0.5, '0.25'], [1, '0.5']], 'crystallites per resolution element, <tspan class="mi">b</tspan>');
+      var Y = function (v) { return Y1 - (Y1 - Y0) * v / 0.5; };
+      h += line(xs, y0.map(Y), 'c2') + line(xs, y1.map(Y), 'c1');
+      var xx = xs[+sb.value], cur = mean(im);
+      h += '<line class="live-l" x1="' + f(xx) + '" y1="' + Y0 + '" x2="' + f(xx) + '" y2="' + Y1 + '"/><circle class="live-p" style="fill:' + (mode ? 'var(--k)' : 'var(--n)') + '" cx="' + f(xx) + '" cy="' + f(Y(cur)) + '" r="4.5"/>';
+      h += '<text class="tick" x="' + (X1 - 4) + '" y="' + f(Math.min(Y(y0[y0.length - 1]) - 6, Y1 - 20)) + '" text-anchor="end">coarser pixels</text><text class="tick" x="' + (X1 - 4) + '" y="' + (Y1 - 6) + '" text-anchor="end">smaller aperture</text>';
+      document.querySelector('#tu-xp-b .plot').innerHTML = h;
+      document.getElementById('tu-xp-t').textContent = cur.toFixed(3); document.getElementById('tu-xp-e').textContent = (0.5 * Math.pow(Math.sin(d / 2), 2)).toFixed(3);
+    };
+    [sb, sd].forEach(function (x) { x.addEventListener('input', u5); });
+    mb.forEach(function (bt) { bt.addEventListener('click', function () { mode = +bt.dataset.xm; press(mb, bt); u5(); }); });
+    u5();
+  }
+})();
+
+// Tutorial 12, Figure 1: field maps of the wire grid (ADW_FW)
+(function () {
+  var fig = document.querySelector('[data-tu-mw]');
+  if (!fig) return;
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var panels = [].slice.call(fig.querySelectorAll('canvas')).map(function (cv) {
+    var c = JSON.parse(cv.getAttribute('data-g')), raw = atob(c.d), q = new Int8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) q[i] = (raw.charCodeAt(i) << 24) >> 24;
+    var cols = Math.round(c.nx * c.span), off = document.createElement('canvas');
+    off.width = cols; off.height = c.nz;
+    return { cv: cv, c: c, q: q, cols: cols, off: off, img: off.getContext('2d').createImageData(cols, c.nz) };
+  });
+  function draw(p, ph) {
+    var c = p.c, q = p.q, im = p.img.data, cs = Math.cos(ph), sn = Math.sin(ph);
+    for (var k = 0; k < c.nz; k++) for (var i = 0; i < p.cols; i++) {
+      var o = 2 * (k * c.nx + (i % c.nx)), v = (q[o] * cs + q[o + 1] * sn) / 127, a = Math.min(1, Math.abs(v)), t = 4 * (k * p.cols + i);
+      var r = v > 0 ? 255 : 90, g = v > 0 ? 140 : 180, b = v > 0 ? 60 : 255;
+      im[t] = 17 + (r - 17) * a; im[t + 1] = 22 + (g - 22) * a; im[t + 2] = 30 + (b - 30) * a; im[t + 3] = 255;
+    }
+    p.off.getContext('2d').putImageData(p.img, 0, 0);
+    var x = p.cv.getContext('2d'), W = p.cv.width, H = p.cv.height, zs = H / (c.z1 - c.z0);
+    x.imageSmoothingEnabled = true; x.fillStyle = '#11161e'; x.fillRect(0, 0, W, H);
+    x.drawImage(p.off, 0, 0, p.cols, c.nz, 0, (c.zd0 - c.z0) * zs, W, (c.zd1 - c.zd0) * zs);
+    x.fillStyle = '#8a94a3';
+    for (var m = 0; m < Math.ceil(c.span) + 1; m++) x.fillRect((m + 0.3) / c.span * W, (c.strip[0] - c.z0) * zs, 0.4 / c.span * W, Math.max(3, (c.strip[1] - c.strip[0]) * zs));
+    // wavelength bar
+    var L = c.lam * zs, y0 = 14, xb = W - 18;
+    x.strokeStyle = '#e8ecf1'; x.lineWidth = 2; x.beginPath(); x.moveTo(xb, y0); x.lineTo(xb, y0 + L); x.moveTo(xb - 6, y0); x.lineTo(xb + 6, y0); x.moveTo(xb - 6, y0 + L); x.lineTo(xb + 6, y0 + L); x.stroke();
+    x.fillStyle = '#e8ecf1'; x.font = 'italic 26px serif'; x.textAlign = 'right'; x.fillText('\u03bb', xb - 10, y0 + L / 2 + 9);
+  }
+  var t0 = null, on = false;
+  function frame(t) {
+    if (!on) return;
+    if (t0 === null) t0 = t;
+    var ph = best + 2 * Math.PI * ((t - t0) / 2400);
+    panels.forEach(function (p) { draw(p, ph); });
+    requestAnimationFrame(frame);
+  }
+  var best = 0, bv = -1; for (var h = 0; h < 24; h++) { var ph = h * Math.PI / 12, p0 = panels[0], e = 0; for (var o = 0; o < p0.q.length; o += 2) { var v = p0.q[o] * Math.cos(ph) + p0.q[o + 1] * Math.sin(ph); e += v * v; } if (e > bv) { bv = e; best = ph; } }
+  panels.forEach(function (p) { draw(p, best); });
+  if (still || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(function (es) {
+    var vis = es.some(function (e) { return e.isIntersecting; });
+    if (vis && !on) { on = true; t0 = null; requestAnimationFrame(frame); } else if (!vis) on = false;
+  }).observe(fig);
+})();
