@@ -1272,3 +1272,137 @@
     if (vis && !on) { on = true; t0 = null; requestAnimationFrame(frame); } else if (!vis) on = false;
   }).observe(fig);
 })();
+
+// From Molecules to Spectra 13: three measurements versus an orientational average
+(function () {
+  function f(v) { return v.toFixed(1); }
+  function C(a, b) { return [a, b || 0]; }
+  function add(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1]]; }
+  function mul(a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; }
+  function dv(a, b) { var q = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / q, (a[1] * b[0] - a[0] * b[1]) / q]; }
+  function sq(a) { var r = Math.hypot(a[0], a[1]), x = Math.sqrt((r + a[0]) / 2), y = Math.sqrt(Math.max(0, (r - a[0]) / 2)); if (a[1] < 0) y = -y; return y < 0 ? [-x, -y] : [x, y]; }
+  function ex(a) { var e = Math.exp(a[0]); return [e * Math.cos(a[1]), e * Math.sin(a[1])]; }
+  function ab2(a) { return a[0] * a[0] + a[1] * a[1]; }
+  var EO = 2.25;
+  function epsE(nu, S, g) { return add(C(2.25), dv(C(S * S), [1e6 - nu * nu, -g * nu])); }
+  function nEx(u, ee) { var n = dv(C(1), sq(add(C(u * u / EO), dv(C(1 - u * u), ee)))); return (n[1] < 0 || (n[1] === 0 && n[0] < 0)) ? [-n[0], -n[1]] : n; }
+  function Tn(n, nu, d) {
+    var k0 = 2 * Math.PI * nu * 1e-4, r = dv(sub(n, C(1)), add(n, C(1))), np1 = add(n, C(1));
+    var pre = dv(mul(C(4), n), mul(np1, np1)), ph = ex(mul([0, k0 * d], n)), ph2 = mul(ph, ph);
+    return ab2(dv(mul(pre, ph), sub(C(1), mul(mul(r, r), ph2))));
+  }
+  function axes(x0, x1, y0, y1, xt, yt, xl) {
+    var g = '<line class="frame" x1="' + x0 + '" y1="' + y0 + '" x2="' + x0 + '" y2="' + y1 + '"/><line class="frame" x1="' + x0 + '" y1="' + y1 + '" x2="' + x1 + '" y2="' + y1 + '"/>';
+    xt.forEach(function (t) { g += '<text class="tick" x="' + f(x0 + (x1 - x0) * t[0]) + '" y="' + (y1 + 16) + '" text-anchor="middle">' + t[1] + '</text>'; });
+    yt.forEach(function (t) { g += '<text class="tick" x="' + (x0 - 6) + '" y="' + f(y1 - (y1 - y0) * t[0] + 4) + '" text-anchor="end">' + t[1] + '</text>'; });
+    if (xl) g += '<text class="tick" x="' + ((x0 + x1) / 2) + '" y="' + (y1 + 32) + '" text-anchor="middle">' + xl + '</text>';
+    return g;
+  }
+  function line(xs, ys, cls) { var p = []; for (var i = 0; i < xs.length; i++) p.push(f(xs[i]) + ',' + f(ys[i])); return '<polyline class="' + cls + '" points="' + p.join(' ') + '"/>'; }
+  function nice(v) { var s = [0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10]; for (var i = 0; i < s.length; i++) if (v / s[i] <= 5) return s[i]; return 20; }
+  function yticks(lo, hi, dig) { var st = nice(hi - lo), t = []; for (var v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) t.push([(v - lo) / (hi - lo), v.toFixed(dig)]); return t; }
+  function bind(ids, fn) { ids.forEach(function (id) { var e = document.getElementById(id); if (e) e.addEventListener('input', fn); }); }
+
+  // Figure 1: sphere of wave-vector directions
+  var fd = document.querySelector('[data-tu-dirs]');
+  if (fd) {
+    var cv = document.getElementById('tu-dirs-c'), cx = cv.getContext('2d'), W = cv.width, R = W / 2 - 14, tilt = 0.35;
+    var ud = function () {
+      var S = +document.getElementById('tu-dirs-s').value, nu = +document.getElementById('tu-dirs-nu').value, ee = epsE(nu, S, 25);
+      document.getElementById('tu-dirs-s-o').textContent = S + ' cm⁻¹'; document.getElementById('tu-dirs-nu-o').textContent = nu + ' cm⁻¹';
+      var n0 = nEx(1, ee)[0], n9 = nEx(0, ee)[0], lo = Math.min(n0, n9), hi = Math.max(n0, n9);
+      var N = 101, LUT = []; for (var k = 0; k < N; k++) LUT.push(nEx(k / (N - 1), ee)[0]);
+      for (k = 0; k < N; k++) { lo = Math.min(lo, LUT[k]); hi = Math.max(hi, LUT[k]); }
+      if (hi - lo < 0.02) { var mid = (hi + lo) / 2; lo = mid - 0.01; hi = mid + 0.01; }
+      var img = cx.createImageData(W, W), d = img.data, ct = Math.cos(tilt), st = Math.sin(tilt);
+      for (var j = 0; j < W; j++) for (var i = 0; i < W; i++) {
+        var x = (i - W / 2) / R, y = (W / 2 - j) / R, rr = x * x + y * y, o = 4 * (j * W + i);
+        if (rr > 1) { d[o + 3] = 0; continue; }
+        var z = Math.sqrt(1 - rr), uz = y * ct + z * st;          // component along the optic axis (tilted towards the viewer)
+        var v = (LUT[Math.round(Math.abs(uz) * (N - 1))] - lo) / (hi - lo), sh = 0.55 + 0.45 * z;
+        d[o] = sh * (90 + 165 * v); d[o + 1] = sh * (180 - 40 * v); d[o + 2] = sh * (255 - 195 * v); d[o + 3] = 255;
+      }
+      cx.clearRect(0, 0, W, W); cx.putImageData(img, 0, 0);
+      cx.strokeStyle = '#e8ecf1'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(W / 2, W / 2 + R * ct * 1.08); cx.lineTo(W / 2, W / 2 - R * ct * 1.08); cx.stroke();
+      cx.fillStyle = '#e8ecf1'; cx.font = '22px sans-serif'; cx.fillText('optic axis', W / 2 + 8, W / 2 - R * ct - 2);
+      document.getElementById('tu-dirs-lo').textContent = lo.toFixed(2); document.getElementById('tu-dirs-hi').textContent = hi.toFixed(2);
+      document.getElementById('tu-dirs-r0').textContent = n0.toFixed(3); document.getElementById('tu-dirs-r9').textContent = n9.toFixed(3);
+    };
+    bind(['tu-dirs-s', 'tu-dirs-nu'], ud); ud();
+  }
+
+  // Figure 2: rotating an orthogonal polarization basis
+  var fb = document.querySelector('[data-tu-basis]');
+  if (fb) {
+    var ub = function () {
+      var t1 = +document.getElementById('tu-bs-t1').value, t2 = +document.getElementById('tu-bs-t2').value, p = +document.getElementById('tu-bs-p').value;
+      document.getElementById('tu-bs-t1-o').textContent = t1.toFixed(2); document.getElementById('tu-bs-t2-o').textContent = t2.toFixed(2); document.getElementById('tu-bs-p-o').textContent = p + '°';
+      var T = function (a) { var c = Math.cos(a * Math.PI / 180); return t1 * c * c + t2 * (1 - c * c); };
+      var xs = [], ts = [], as = [], hi = 0;
+      for (var a = 0; a <= 90; a += 1) { var s1 = T(a) + T(a + 90), s2 = -Math.log10(T(a)) - Math.log10(T(a + 90)); xs.push(a); ts.push(s1); as.push(s2); hi = Math.max(hi, s1, s2); }
+      hi = Math.max(0.5, Math.ceil(hi * 1.1 / nice(hi)) * nice(hi));
+      var x0 = 60, x1 = 540, y0 = 24, y1 = 200, X = function (a) { return x0 + (x1 - x0) * a / 90; }, Y = function (v) { return y1 - (y1 - y0) * v / hi; };
+      var g = axes(x0, x1, y0, y1, [[0, '0°'], [0.25, '22.5°'], [0.5, '45°'], [0.75, '67.5°'], [1, '90°']], yticks(0, hi, 2), 'Rotation angle φ of the orthogonal basis');
+      g += line(xs.map(X), ts.map(Y), 'c2') + line(xs.map(X), as.map(Y), 'c1');
+      var st = T(p) + T(p + 90), sa = -Math.log10(T(p)) - Math.log10(T(p + 90));
+      g += '<line x1="' + f(X(p)) + '" y1="' + y0 + '" x2="' + f(X(p)) + '" y2="' + y1 + '" style="stroke:#f4e04d;stroke-dasharray:3 3"/>';
+      g += '<circle cx="' + f(X(p)) + '" cy="' + f(Y(st)) + '" r="4" class="dot2"/><circle cx="' + f(X(p)) + '" cy="' + f(Y(sa)) + '" r="4" class="dot1"/>';
+      document.querySelector('#tu-bs-a .plot').innerHTML = g;
+      document.getElementById('tu-bs-r1').textContent = st.toFixed(3); document.getElementById('tu-bs-r2').textContent = sa.toFixed(3);
+    };
+    bind(['tu-bs-t1', 'tu-bs-t2', 'tu-bs-p'], ub); ub();
+  }
+
+  // Figure 3: indices versus angle
+  var fn = document.querySelector('[data-tu-nex]');
+  if (fn) {
+    var un = function () {
+      var S = +document.getElementById('tu-nx-s').value, nu = +document.getElementById('tu-nx-nu').value, ee = epsE(nu, S, 25);
+      document.getElementById('tu-nx-s-o').textContent = S + ' cm⁻¹'; document.getElementById('tu-nx-nu-o').textContent = nu + ' cm⁻¹';
+      var th = [], re = [], im = [];
+      for (var k = 0; k <= 90; k++) { var n = nEx(Math.cos(k * Math.PI / 180), ee); th.push(k); re.push(n[0]); im.push(n[1]); }
+      var x0 = 50, x1 = 290, y0 = 30, y1 = 196, X = function (a) { return x0 + (x1 - x0) * a / 90; };
+      [['tu-nx-a', re, 1.5], ['tu-nx-b', im, 0]].forEach(function (q) {
+        var v = q[1], lo = Math.min.apply(null, v.concat([q[2]])), hi = Math.max.apply(null, v.concat([q[2]]));
+        if (hi - lo < 0.05) { hi = lo + 0.05; }
+        var pad = 0.08 * (hi - lo); lo = Math.max(0, lo - pad); hi += pad;
+        var Y = function (w) { return y1 - (y1 - y0) * (w - lo) / (hi - lo); };
+        var g = axes(x0, x1, y0, y1, [[0, '0°'], [1 / 3, '30°'], [2 / 3, '60°'], [1, '90°']], yticks(lo, hi, 2), 'Angle θ to the optic axis');
+        g += '<line class="c4d" x1="' + x0 + '" y1="' + f(Y(q[2])) + '" x2="' + x1 + '" y2="' + f(Y(q[2])) + '"/>';
+        g += line(th.map(X), v.map(Y), 'c1');
+        g += '<circle cx="' + f(X(0)) + '" cy="' + f(Y(v[0])) + '" r="4" class="dot1"/><circle cx="' + f(X(90)) + '" cy="' + f(Y(v[90])) + '" r="4" class="dot1"/>';
+        document.querySelector('#' + q[0] + ' .plot').innerHTML = g;
+      });
+    };
+    bind(['tu-nx-s', 'tu-nx-nu'], un); un();
+  }
+
+  // Figure 4: three averaging procedures
+  var fa = document.querySelector('[data-tu-avg3]');
+  if (fa) {
+    var NU = 400;
+    var three = function (nu, S, g, d) {
+      var ee = epsE(nu, S, g), no = sq(C(EO)), To = Tn(no, nu, d), Te = Tn(sq(ee), nu, d), s = 0;
+      for (var k = 0; k < NU; k++) s += Tn(nEx((k + 0.5) / NU, ee), nu, d);
+      return [(-2 * Math.log10(To) - Math.log10(Te)) / 3, -Math.log10((2 * To + Te) / 3), -Math.log10(0.5 * (To + s / NU))];
+    };
+    var ua = function () {
+      var S = +document.getElementById('tu-a3-s').value, g = +document.getElementById('tu-a3-g').value, d = +document.getElementById('tu-a3-d').value, nu0 = +document.getElementById('tu-a3-nu').value;
+      document.getElementById('tu-a3-s-o').textContent = S + ' cm⁻¹'; document.getElementById('tu-a3-g-o').textContent = g + ' cm⁻¹';
+      document.getElementById('tu-a3-d-o').textContent = d.toFixed(1) + ' µm'; document.getElementById('tu-a3-nu-o').textContent = nu0 + ' cm⁻¹';
+      var xs = [], a1 = [], a2 = [], a3 = [], hi = 0.05;
+      for (var nu = 900; nu <= 1150; nu += 1) { var r = three(nu, S, g, d); xs.push(nu); a1.push(r[0]); a2.push(r[1]); a3.push(r[2]); hi = Math.max(hi, r[0], r[1], r[2]); }
+      hi *= 1.08;
+      var x0 = 60, x1 = 540, y0 = 20, y1 = 200, X = function (v) { return x0 + (x1 - x0) * (v - 900) / 250; }, Y = function (v) { return y1 - (y1 - y0) * Math.min(v, hi) / hi; };
+      var gg = axes(x0, x1, y0, y1, [[0, '900'], [0.4, '1000'], [0.8, '1100']], yticks(0, hi, 2), 'Wavenumber / cm⁻¹');
+      gg += '<text class="ttl" x="' + x0 + '" y="14">Absorbance <tspan class="mi">A</tspan></text>';
+      gg += line(xs.map(X), a1.map(Y), 'c4d') + line(xs.map(X), a2.map(Y), 'c2') + line(xs.map(X), a3.map(Y), 'c1');
+      gg += '<line x1="' + f(X(nu0)) + '" y1="' + y0 + '" x2="' + f(X(nu0)) + '" y2="' + y1 + '" style="stroke:#f4e04d;stroke-dasharray:3 3"/>';
+      document.querySelector('#tu-a3-a .plot').innerHTML = gg;
+      var r0 = three(nu0, S, g, d);
+      document.getElementById('tu-a3-r1').textContent = r0[0].toFixed(4); document.getElementById('tu-a3-r2').textContent = r0[1].toFixed(4); document.getElementById('tu-a3-r3').textContent = r0[2].toFixed(4);
+    };
+    bind(['tu-a3-s', 'tu-a3-g', 'tu-a3-d', 'tu-a3-nu'], ua); ua();
+  }
+})();
